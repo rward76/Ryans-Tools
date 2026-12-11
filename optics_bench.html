@@ -1,4 +1,8 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<style>:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0}[hidden]{display:none!important}</style>
 <title>Optics Bench</title>
+<meta name="claude:search" content="A 2D ray-optics bench for teaching light. A laser on the left fires single, parallel or fanned beams in one color or white light, and a light bulb adds a point source. Place convex and concave lenses, mirrors, prisms, glass blocks, apertures, slits and diffraction gratings to watch refraction, reflection, dispersion and double-slit interference.">
 <meta name="claude:viewport-fit-sides" content="cover">
 <style>
 /* Layout: same shell as Logic Gate Designer and Phase Change Piston — header bar, 384px control rail, framed 2D bench viewport with floating glass overlays. Dark-only by design (laser light reads best on black). */
@@ -109,6 +113,16 @@ main{flex:1;display:flex;min-width:0;background:#11182780;padding:8px}
 .lg{display:flex;align-items:center;gap:8px}
 .lg i{width:18px;height:0;border-top:1.5px dashed var(--g300);flex:none}
 .lg i.f{width:8px;height:8px;border:0;border-radius:50%;background:var(--amber4);margin:0 5px}
+.pwr{background:var(--emerald6);color:#fff;border:0;padding:3px 10px;border-radius:999px;font:700 10.5px var(--f-sans);cursor:pointer;display:flex;align-items:center;gap:5px;transition:background .15s}
+.pwr[aria-pressed=false]{background:var(--g700);color:var(--g400)}
+.pwr i{width:6px;height:6px;border-radius:50%;background:currentColor}
+.hgrp{display:flex;gap:6px;align-items:center}
+#patCv{width:100%;height:170px;display:block;background:var(--g950);border:1px solid var(--g800);border-radius:8px}
+.tgl{background:var(--g800);border:1px solid var(--g700);color:var(--g200);font:600 11px var(--f-sans);padding:4px 11px 4px 10px;border-radius:999px;cursor:pointer;display:flex;align-items:center;gap:7px;transition:border-color .15s,color .15s}
+.tgl:hover{border-color:var(--blue5);color:#fff}
+.tgl:before{content:"";width:5px;height:5px;border-right:1.6px solid currentColor;border-bottom:1.6px solid currentColor;transform:translateY(-2px) rotate(45deg);transition:transform .15s}
+.tgl[aria-expanded=true]:before{transform:translateY(1px) rotate(-135deg)}
+.fbody{display:flex;flex-direction:column;gap:12px}
 .ghost{position:fixed;z-index:50;pointer-events:none;padding:5px 10px;font:600 12px var(--f-mono);border-radius:6px;background:var(--blue6);color:#fff;box-shadow:0 8px 20px #0008;transform:translate(-50%,-130%)}
 @media (max-width:820px){
  html,body{height:auto}
@@ -122,13 +136,15 @@ main{flex:1;display:flex;min-width:0;background:#11182780;padding:8px}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 
+</head><body>
 <header>
   <div class="brand">
     <div class="logo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10 4l6 13H4z"/><path d="M1 12h6.5"/><path d="M14 11l9-3M14.5 12.5l8.5 0.5M15 14l7 4"/></svg></div>
-    <div><h1><span class="grad">Optics Bench</span> <span class="badge-v">v1.0</span></h1></div>
+    <div><h1><span class="grad">Optics Bench</span> <span class="badge-v">v1.8</span></h1></div>
   </div>
   <div class="hctl">
-    <div class="seg" role="group" aria-label="Rotation snap"><span class="lbl">Snap</span><button id="snap0" data-snap="0" aria-pressed="false">Off</button><button id="snap5" data-snap="5" aria-pressed="true">5°</button><button id="snap15" data-snap="15" aria-pressed="false">15°</button></div>
+    <div class="seg" role="group" aria-label="Angle snapping"><span class="lbl">Angle</span><button id="snap0" data-snap="0" aria-pressed="false">Free</button><button id="snap5" data-snap="5" aria-pressed="true">5°</button><button id="snap15" data-snap="15" aria-pressed="false">15°</button><button id="snap45" data-snap="45" aria-pressed="false">45°</button></div>
+    <div class="seg" role="group" aria-label="Position snapping to grid nodes"><span class="lbl">Grid</span><button id="gsnap0" data-gsnap="0" aria-pressed="true">Free</button><button id="gsnap1" data-gsnap="1" aria-pressed="false">1 cm</button><button id="gsnap5" data-gsnap="5" aria-pressed="false">5 cm</button></div>
     <button class="btn-clear" id="clearBtn"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg><span id="clearTxt">Clear bench</span></button>
   </div>
 </header>
@@ -136,34 +152,48 @@ main{flex:1;display:flex;min-width:0;background:#11182780;padding:8px}
 <div class="row">
   <aside>
     <div class="stack">
-      <section class="card" id="laserCard">
-        <div class="card-h"><span class="t"><svg class="i c-amber" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="2" y="9" width="10" height="6" rx="1.5"/><path d="M12 12h10M18 8l3-2M18 16l3 2"/></svg>Laser</span><span class="pill" id="lzPill">white</span></div>
-        <div class="seg wide" role="group" aria-label="Beam pattern"><button id="mSingle" data-mode="single" aria-pressed="true">Single beam</button><button id="mParallel" data-mode="parallel" aria-pressed="false">Parallel</button><button id="mFan" data-mode="fan" aria-pressed="false">Fan</button></div>
-        <div class="chips" id="colChips" role="group" aria-label="Laser color"></div>
-        <div class="ctl" id="rowCount"><label for="lzCount">Beams</label><input type="range" id="lzCount" min="2" max="11" step="1"><output id="oCount"></output></div>
-        <div class="ctl" id="rowSpacing"><label for="lzSpacing">Spacing</label><input type="range" id="lzSpacing" min="0.5" max="4" step="0.25"><output id="oSpacing"></output></div>
-        <div class="ctl" id="rowSpread"><label for="lzSpread">Spread</label><input type="range" id="lzSpread" min="4" max="60" step="1"><output id="oSpread"></output></div>
-        <div class="ctl"><label for="lzAng">Aim</label><input type="range" id="lzAng" min="-90" max="90" step="0.5"><output id="oAng"></output></div>
-        <p class="muted">Drag the laser on the bench to move it. Its round handle rotates it.</p>
-      </section>
 
       <section class="card">
         <div class="card-h"><span class="t"><svg class="i c-blue" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>Parts</span><span class="pill">tap or drag in</span></div>
-        <p class="grp">Lenses &amp; mirrors</p>
+        <p class="grp">Sources &amp; detectors</p>
         <div class="parts g4">
+          <button class="part" data-type="laser" id="pLaser"><svg viewBox="0 0 40 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><rect x="3" y="8" width="17" height="8" rx="1.5"/><path d="M7 10.5h3" stroke-width="1"/><path d="M20 12h17" stroke-width="2.2"/></svg>Laser</button>
+          <button class="part" data-type="bulb" id="pBulb"><svg viewBox="0 0 40 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="20" cy="10" r="6"/><path d="M17.5 16.5v3h5v-3M18 21.5h4"/><path d="M9 10H5M35 10h-4M12 3l-2-2M28 3l2-2" stroke-width="1.2"/></svg>Light bulb</button>
+          <button class="part" data-type="screen" id="pScreen"><svg viewBox="0 0 40 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="18" y="2" width="4" height="20" rx="1"/><circle cx="15" cy="8" r="1.2" fill="#f87171" stroke="none"/><circle cx="15" cy="12" r="1.2" fill="#4ade80" stroke="none"/><circle cx="15" cy="16" r="1.2" fill="#60a5fa" stroke="none"/></svg>Screen</button>
+          <button class="part" data-type="eye" id="pEye"><svg viewBox="0 0 40 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><circle cx="22" cy="12" r="9"/><path d="M14.5 7q-4 5 0 10"/><path d="M16.5 5.5v3M16.5 15.5v3" stroke-width="2.4"/><path d="M19 9q1.4 3 0 6q-1.4-3 0-6z" stroke-width="1"/><path d="M28.5 6q3.5 6 0 12" stroke="#fb7185" stroke-width="2"/></svg>Eye</button>
+        </div>
+        <p class="grp">Lenses, mirrors &amp; stops</p>
+        <div class="parts g3">
           <button class="part" data-type="convex" id="pConvex"><svg viewBox="0 0 40 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M20 2q7 10 0 20q-7-10 0-20z"/></svg>Convex lens</button>
           <button class="part" data-type="concave" id="pConcave"><svg viewBox="0 0 40 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M15 2h10q-5 10 0 20h-10q5-10 0-20z"/></svg>Concave lens</button>
           <button class="part" data-type="mirror" id="pMirror"><svg viewBox="0 0 40 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M20 2v20" stroke-width="2.6"/></svg>Flat mirror</button>
-          <button class="part" data-type="screen" id="pScreen"><svg viewBox="0 0 40 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="18" y="2" width="4" height="20" rx="1"/><circle cx="15" cy="8" r="1.2" fill="#f87171" stroke="none"/><circle cx="15" cy="12" r="1.2" fill="#4ade80" stroke="none"/><circle cx="15" cy="16" r="1.2" fill="#60a5fa" stroke="none"/></svg>Screen</button>
           <button class="part" data-type="cmirror" id="pCmirror"><svg viewBox="0 0 40 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M17 2q9 10 0 20" stroke-width="2.6"/><path d="M23 6l3 2M25 11l3 1M25 15l3 0M23 19l3-1" stroke-width="1"/></svg>Concave mirror</button>
           <button class="part" data-type="vmirror" id="pVmirror"><svg viewBox="0 0 40 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M23 2q-9 10 0 20" stroke-width="2.6"/><path d="M25 4l3 2M21 10l3 1M21 14l3 0M25 20l3-1" stroke-width="1"/></svg>Convex mirror</button>
+          <button class="part" data-type="aperture" id="pAperture"><svg viewBox="0 0 40 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M20 1v8M20 15v8" stroke-width="3.2"/><path d="M6 12h28" stroke-width="1" stroke-dasharray="2 2"/></svg>Aperture</button>
         </div>
-        <p class="grp">Glass</p>
-        <div class="parts g4">
+        <p class="grp">Glass &amp; diffraction</p>
+        <div class="parts g3">
           <button class="part" data-type="prism" id="pPrism"><svg viewBox="0 0 40 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M20 3l10 18h-20z"/></svg>Prism</button>
           <button class="part" data-type="rprism" id="pRprism"><svg viewBox="0 0 40 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M12 3v18h18z"/></svg>Right prism</button>
           <button class="part" data-type="block" id="pBlock"><svg viewBox="0 0 40 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="10" y="6" width="20" height="12" rx="1"/></svg>Glass block</button>
           <button class="part" data-type="halfdisc" id="pHalfdisc"><svg viewBox="0 0 40 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M24 2a10 10 0 0 0 0 20z"/></svg>Half-disc</button>
+          <button class="part" data-type="slits" id="pSlits"><svg viewBox="0 0 40 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M16 1v8.5M16 11v2M16 14.5v8.5" stroke-width="3.2"/><path d="M21 9q5-4 12-6M21 12h13M21 15q5 4 12 6" stroke-width="1"/></svg>Double slit</button>
+          <button class="part" data-type="grating" id="pGrating"><svg viewBox="0 0 40 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="15" y="2" width="4" height="20"/><path d="M15 5h4M15 8h4M15 11h4M15 14h4M15 17h4M15 20h4M6 12h8" stroke-width="1"/><path d="M21 12h13M21 10l11-6M21 14l11 6" stroke-width="1"/></svg>Grating</button>
+        </div>
+      </section>
+
+      <section class="card" id="laserCard" hidden>
+        <div class="card-h"><span class="t"><svg class="i c-amber" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="2" y="9" width="10" height="6" rx="1.5"/><path d="M12 12h10M18 8l3-2M18 16l3 2"/></svg>Light source</span><span class="hgrp"><span class="pill" id="lzPill">white</span><button class="pwr" id="lzPwr" aria-pressed="true" title="Turn this light source on or off"><i></i><span id="lzPwrT">On</span></button></span></div>
+        <div id="lzBody" style="display:flex;flex-direction:column;gap:12px">
+        <div class="seg wide" id="lzModes" role="group" aria-label="Laser beam pattern"><button id="mSingle" data-mode="single" aria-pressed="true">Single</button><button id="mParallel" data-mode="parallel" aria-pressed="false">Parallel</button><button id="mFan" data-mode="fan" aria-pressed="false">Fan</button><button id="mConv" data-mode="converge" aria-pressed="false" title="Beams start spread out and cross at one point ahead">Converge</button></div>
+        <div class="seg wide" id="bzModes" role="group" aria-label="Bulb pattern" hidden><button data-bmode="all" aria-pressed="false">All directions</button><button data-bmode="cone" aria-pressed="false">Cone</button><button data-bmode="parallel" aria-pressed="false">Parallel</button></div>
+        <div class="chips" id="colChips" role="group" aria-label="Laser color"></div>
+        <div class="ctl" id="rowCount"><label for="lzCount" id="lblCount">Beams</label><input type="range" id="lzCount" min="2" max="11" step="1"><output id="oCount"></output></div>
+        <div class="ctl" id="rowSpacing"><label for="lzSpacing">Spacing</label><input type="range" id="lzSpacing" min="0.5" max="4" step="0.25"><output id="oSpacing"></output></div>
+        <div class="ctl" id="rowFocus" hidden><label for="lzFocus">Cross at</label><input type="range" id="lzFocus" min="5" max="150" step="0.2"><output id="oFocus"></output></div>
+        <div class="ctl" id="rowSpread"><label for="lzSpread" id="lblSpread">Spread</label><input type="range" id="lzSpread" min="4" max="60" step="1"><output id="oSpread"></output></div>
+        <div class="ctl"><label for="lzAng">Aim</label><input type="range" id="lzAng" min="-180" max="180" step="0.5"><output id="oAng"></output></div>
+        <p class="muted">These settings belong to the selected laser or bulb. Drag it on the bench to move it; its round handle rotates it.</p>
         </div>
       </section>
 
@@ -172,29 +202,27 @@ main{flex:1;display:flex;min-width:0;background:#11182780;padding:8px}
         <div id="selBody" style="display:flex;flex-direction:column;gap:12px"></div>
       </section>
 
-      <section class="card">
-        <div class="card-h"><span class="t"><svg class="i c-pink" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 18l6-8 5 4 7-9"/><circle cx="9" cy="10" r="1.5"/><circle cx="14" cy="14" r="1.5"/></svg>Ray path</span><span class="pill" id="pathPill">center ray</span></div>
-        <ol class="path" id="pathList"></ol>
-        <div class="lawrow" id="devRow"></div>
-      </section>
-
-      <section class="card">
-        <div class="card-h"><span class="t"><svg class="i c-emerald" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>View</span></div>
-        <div class="toggles">
-          <label class="tog" for="tNormals">Normals &amp; angles on center ray<input type="checkbox" id="tNormals" checked></label>
-          <label class="tog" for="tFocal">Optical axes, F and C points<input type="checkbox" id="tFocal" checked></label>
-          <label class="tog" for="tVirtual">Virtual rays (traced backward)<input type="checkbox" id="tVirtual"></label>
-          <label class="tog" for="tGrid">Centimeter grid<input type="checkbox" id="tGrid" checked></label>
+      <section class="card fold">
+        <div class="card-h"><span class="t"><svg class="i c-emerald" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>View</span><button class="tgl" type="button" aria-expanded="false" aria-controls="viewBody"><span>Show</span></button></div>
+        <div class="fbody" id="viewBody" hidden>
+          <div class="toggles">
+            <label class="tog" for="tNormals">Normals &amp; angles on center ray<input type="checkbox" id="tNormals" checked></label>
+            <label class="tog" for="tFocal">Optical axes, F and C points<input type="checkbox" id="tFocal" checked></label>
+            <label class="tog" for="tVirtual">Virtual rays (traced backward)<input type="checkbox" id="tVirtual"></label>
+            <label class="tog" for="tGrid">Centimeter grid<input type="checkbox" id="tGrid" checked></label>
+          </div>
+          <div class="ctl"><label for="boost">Dispersion</label><input type="range" id="boost" min="1" max="10" step="0.5"><output id="oBoost"></output></div>
+          <p class="muted">Real glass separates colors only slightly. Raise dispersion to exaggerate it. The index at 550&nbsp;nm stays fixed, so green light bends the same either way.</p>
         </div>
-        <div class="ctl"><label for="boost">Dispersion</label><input type="range" id="boost" min="1" max="10" step="0.5"><output id="oBoost"></output></div>
-        <p class="muted">Real glass separates colors only slightly. Raise dispersion to exaggerate it. The index at 550&nbsp;nm stays fixed, so green light bends the same either way.</p>
       </section>
 
-      <section class="card">
-        <div class="card-h"><span class="t"><svg class="i c-amber" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3h6M10 3v6l-5 10a1.5 1.5 0 0 0 1.3 2h11.4a1.5 1.5 0 0 0 1.3-2l-5-10V3"/></svg>Experiments</span><span class="pill">load a setup</span></div>
-        <div class="chips" id="presetChips"></div>
+      <section class="card fold">
+        <div class="card-h"><span class="t"><svg class="i c-amber" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3h6M10 3v6l-5 10a1.5 1.5 0 0 0 1.3 2h11.4a1.5 1.5 0 0 0 1.3-2l-5-10V3"/></svg>Experiments</span><button class="tgl" type="button" aria-expanded="false" aria-controls="expBody"><span>Show</span></button></div>
+        <div class="fbody" id="expBody" hidden>
+          <div class="chips" id="presetChips"></div>
+        </div>
       </section>
-      <p class="keys">Del remove · R / ⇧R rotate · [ ] fine rotate · D duplicate · arrows nudge · Esc deselect · scroll to zoom · drag empty space to pan</p>
+      <p class="keys">Del remove · R / ⇧R rotate · [ ] fine rotate · D duplicate · arrows nudge · hold ⇧ while dragging for 45° and the 5 cm grid · Esc deselect · scroll to zoom · drag empty space to pan</p>
     </div>
   </aside>
 
@@ -229,6 +257,7 @@ const rot=(p,a)=>{const c=Math.cos(a),s=Math.sin(a);return V(p.x*c-p.y*s,p.x*s+p
 const dirOf=d=>V(Math.cos(rad(d)),Math.sin(rad(d)));
 const reflect=(d,n)=>sub(d,mul(n,2*dot(d,n)));
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const SLITWIN=0.6,GFILL=0.35; // slit window half-height (cm); grating line fill fraction
 
 // Cauchy coefficients n = A + B/λ² (λ in µm)
 const MATS={
@@ -265,6 +294,17 @@ function buildSurfaces(els){
    case 'screen':out.push({k:'seg',role:'screen',el,a:W(V(0,-el.len/2)),b:W(V(0,el.len/2)),n:ax});break;
    case 'cmirror':case 'vmirror':{const cc=el.type==='cmirror',R=el.R,h=Math.min(el.len/2,R*0.97);
     out.push({k:'arc',role:'cmirror',el,c:add(C,mul(ax,cc?R:-R)),r:R,ref:cc?mul(ax,-1):ax,cosMax:Math.sqrt(1-(h/R)*(h/R)),concave:cc});break}
+   case 'bulb':case 'laser':break;
+   case 'eye':{const G=eyeGeom(el),Rr=G.R;
+    out.push({k:'arc',role:'screen',el,c:C,r:Rr,ref:ax,cosMax:Math.cos(rad(60))});
+    for(const g of[1,-1])out.push({k:'arc',role:'block',el,c:C,r:Rr,ref:rot(ax,g*rad(100)),cosMax:Math.cos(rad(40))});
+    const pe=Math.sqrt(Math.max(0,Rr*Rr-G.xi*G.xi)),pp=Math.min(el.pupil/2,pe-.05);
+    out.push({k:'seg',role:'block',el,a:W(V(G.xi,pp)),b:W(V(G.xi,pe))},{k:'seg',role:'block',el,a:W(V(G.xi,-pe)),b:W(V(G.xi,-pp))});
+    out.push({k:'seg',role:'lens',el,a:W(V(G.xl,-G.lh/2)),b:W(V(G.xl,G.lh/2)),c:W(V(G.xl,0)),ax,u,f:el.f});break}
+   case 'aperture':{const L=el.len/2,g=Math.min(el.gap/2,L),o=clamp(el.off,-(L-g),L-g);
+    if(o-g>-L+1e-6)out.push({k:'seg',role:'block',el,a:W(V(0,-L)),b:W(V(0,o-g))});
+    if(o+g<L-1e-6)out.push({k:'seg',role:'block',el,a:W(V(0,o+g)),b:W(V(0,L))});break}
+   case 'slits':case 'grating':out.push({k:'seg',role:el.type,el,a:W(V(0,-el.len/2)),b:W(V(0,el.len/2)),c:C,ax,u});break;
    default:{let P=localPoly(el).map(W);if(area(P)<0)P.reverse();
     for(let i=0;i<P.length;i++){const A=P[i],B=P[(i+1)%P.length],e=sub(B,A);out.push({k:'seg',role:'glass',el,a:A,b:B,n:nrm(V(e.y,-e.x)),mat:el.mat})}}
   }
@@ -276,7 +316,7 @@ function arcT(p,d,s){const f=sub(p,s.c),b=dot(f,d),c=dot(f,f)-s.r*s.r,D=b*b-c;if
  for(const t of[-b-q,-b+q]){if(t>EPS){const v=mul(sub(add(p,mul(d,t)),s.c),1/s.r);if(dot(v,s.ref)>=s.cosMax)return t}}return Infinity}
 
 function traceRay(surfs,p,d,lam,boost,log){
- const pts=[p],ev=log?[]:null,virt=[];let end=null;
+ const pts=[p],ev=log?[]:null,virt=[],waves=[],wedges=[];let end=null,spawn=null,wave=false;
  for(let k=0;k<MAXB;k++){
   let bt=Infinity,bs=null;
   for(const s of surfs){const t=s.k==='seg'?segT(p,d,s.a,s.b):arcT(p,d,s);if(t<bt){bt=t;bs=s}}
@@ -298,6 +338,15 @@ function traceRay(surfs,p,d,lam,boost,log){
    ev&&ev.push({k:'reflect',el:bs.el,q,N,ti:deg(Math.acos(Math.min(1,ci)))});
   }else if(r==='screen'){
    end={screen:bs.el,q};ev&&ev.push({k:'screen',el:bs.el,q});break;
+  }else if(r==='block'){
+   end={absorb:bs.el,q};ev&&ev.push({k:'block',el:bs.el,q});break;
+  }else if(r==='slits'){
+   if(Math.abs(dot(sub(q,bs.c),bs.u))>SLITWIN){end={absorb:bs.el,q};ev&&ev.push({k:'block',el:bs.el,q});break}
+   nd=d;wave=true;waves.push({el:bs.el,c:bs.c,d,lam});wedges.push({i:pts.length-1,el:bs.el});
+   ev&&ev.push({k:'slit',el:bs.el,q});
+  }else if(r==='grating'){
+   spawn=gratingOrders(bs,d,lam).map(o=>({...o,p:add(q,mul(o.d,1e-5))}));
+   end={grating:bs.el,q};ev&&ev.push({k:'grating',el:bs.el,q,orders:spawn});break;
   }else{
    const n=nOf(bs.mat,lam,boost),ent=dot(d,bs.n)<0,N=ent?bs.n:mul(bs.n,-1),n1=ent?1:n,n2=ent?n:1,eta=n1/n2;
    const ci=Math.min(1,-dot(d,N)),k2=1-eta*eta*(1-ci*ci),ti=deg(Math.acos(ci));
@@ -306,17 +355,60 @@ function traceRay(surfs,p,d,lam,boost,log){
   }
   d=nd;p=add(q,mul(d,1e-5));
  }
- return {pts,ev,virt,end,d};
+ return {pts,ev,virt,end,d,spawn,waves,wave,wedges:wedges.map(w=>({p:pts[w.i],e:pts[w.i+1]||add(pts[w.i],mul(d,FAR)),el:w.el}))};
+}
+// Transmission grating: orders satisfy sin θm = sin θi + mλ/d; strength from the slit envelope.
+function gratingOrders(bs,d,lam){
+ const n=dot(d,bs.ax)>0?bs.ax:mul(bs.ax,-1),u=bs.u,si=dot(d,u),dg=1e6/bs.el.lines,out=[];let tot=0;
+ for(let m=-8;m<=8;m++){const s=si+m*lam/dg;if(Math.abs(s)>=.999)continue;const b=Math.PI*GFILL*m,w=m?(Math.sin(b)/b)**2:1;if(w<.004)continue;
+  out.push({m,w,s,d:nrm(add(mul(n,Math.sqrt(1-s*s)),mul(u,s)))});tot+=w}
+ out.forEach(o=>o.w/=tot);return out;
+}
+// Follows a ray and every ray a grating splits off from it.
+function traceTree(surfs,p,d,lam,boost,log){
+ const segs=[],waves=[],q=[{p,d,w:1,wave:false,dep:0,main:log}],ev=log?[]:null;let end=null,fd=d,budget=48;
+ while(q.length&&budget-->0){
+  const r=q.shift(),res=traceRay(surfs,r.p,r.d,lam,boost,r.main),wave=r.wave||res.wave;
+  segs.push({pts:res.pts,w:r.w,wave,end:res.end,virt:res.virt,wedges:res.wedges});waves.push(...res.waves);
+  if(r.main){ev.push(...res.ev);end=res.end;fd=res.d}
+  if(res.spawn&&r.dep<4){const mc=r.main?(res.spawn.find(o=>o.m===0)||res.spawn[0]):null;
+   for(const o of res.spawn)q.push({p:o.p,d:o.d,w:r.w*o.w,wave,dep:r.dep+1,main:o===mc})}
+ }
+ return {segs,waves,ev,end:end&&end.grating?null:end,d:fd};
+}
+// Fraunhofer intensity of N slits (width a, spacing d, both µm): [sin β/β]² · [sin Nγ / N sin γ]²
+function slitI(el,si,so,lam){
+ const x=so-si,k=Math.PI/(lam*1e-3),b=k*el.a*x,env=Math.abs(b)<1e-9?1:(Math.sin(b)/b)**2;
+ if(el.n<=1)return env;
+ const g=k*el.d*x,s=Math.sin(g),arr=Math.abs(s)<1e-7?1:(Math.sin(el.n*g)/(el.n*s))**2;
+ return env*arr;
+}
+function waveI(src,P){
+ const el=src.el,ax=dirOf(el.ang),u=V(-ax.y,ax.x),n=dot(src.d,ax)>0?ax:mul(ax,-1),v=nrm(sub(P,src.c));
+ return dot(v,n)<=0?0:slitI(el,dot(src.d,u),dot(v,u),src.lam);
+}
+// Schematic eye, local +x points from cornea toward retina. Cornea and lens power are combined in one thin lens.
+function eyeGeom(el){const D=el.D,R=D/2;return{D,R,xi:-R+.12*D,xl:-R+.2*D,lh:.4*D}}
+const bulbPat=el=>el.pattern||(el.arc>=359.5?'all':'cone');
+function bulbRays(el){
+ const out=[],n=el.rays,pt=bulbPat(el),C=V(el.x,el.y);
+ if(pt==='parallel'){const d=dirOf(el.ang),u=V(-d.y,d.x),sp=el.spacing||1.5;
+  for(let i=0;i<n;i++)out.push({p:add(add(C,mul(d,1.7)),mul(u,(i-(n-1)/2)*sp)),d});
+  return {list:out,main:Math.floor((n-1)/2)}}
+ const full=pt==='all';
+ for(let i=0;i<n;i++){const a=full?el.ang+360*i/n:el.ang+(n>1?(i/(n-1)-.5)*el.arc:0),d=dirOf(a);out.push({p:add(C,mul(d,1.3)),d})}
+ return {list:out,main:full?0:Math.floor((n-1)/2)};
 }
 function beamsOf(L){
  const d=dirOf(L.ang),u=V(-d.y,d.x),o=V(L.x,L.y),out=[],n=L.mode==='single'?1:L.count;
  for(let i=0;i<n;i++){const s=n>1?i/(n-1)-0.5:0;
   if(L.mode==='parallel')out.push({p:add(o,mul(u,s*(n-1)*L.spacing)),d});
   else if(L.mode==='fan')out.push({p:o,d:dirOf(L.ang+s*L.spread)});
+  else if(L.mode==='converge'){const f=Math.max(1,L.focus||40),th=clamp(s*(n-1)*L.spacing/f,-1.4,1.4),F=add(o,mul(d,f)),q=add(F,add(mul(d,-f*Math.cos(th)),mul(u,f*Math.sin(th))));out.push({p:q,d:nrm(sub(F,q))})}
   else out.push({p:o,d});}
  return {list:out,main:Math.floor((n-1)/2)};
 }
-const LASER0={x:0,y:0,ang:0,mode:'single',color:'white',count:7,spacing:2,spread:24};
+const LASER0={on:true,x:0,y:0,ang:0,mode:'single',color:'white',count:7,spacing:2,spread:24,focus:40};
 const PRESETS=[
  {id:'spectrum',name:'Prism spectrum',boost:2.5,laser:{y:-20,ang:34,mode:'single',color:'white'},els:[{type:'prism',x:38,y:2,ang:0,s:18,apex:60,mat:'flint'},{type:'screen',x:78,y:-24,ang:180,len:28}]},
  {id:'converge',name:'Converging lens',boost:1,laser:{mode:'parallel',count:7,spacing:2,color:'red'},els:[{type:'convex',x:35,y:0,ang:0,f:22,h:18}]},
@@ -328,7 +420,16 @@ const PRESETS=[
  {id:'tir',name:'Total internal reflection',boost:1,laser:{mode:'single',color:'red'},els:[{type:'halfdisc',x:45,y:0,ang:48,r:14,mat:'acrylic'}]},
  {id:'retro',name:'Retroreflecting prism',boost:1,laser:{y:-3,mode:'single',color:'violet'},els:[{type:'rprism',x:48,y:0,ang:135,s:18,mat:'crown'}]},
  {id:'block',name:'Glass block',boost:1,laser:{mode:'single',color:'green'},els:[{type:'block',x:42,y:0,ang:25,w:22,h:12,mat:'crown'}]},
- {id:'chroma',name:'Chromatic aberration',boost:8,laser:{mode:'parallel',count:7,spacing:2,color:'white'},els:[{type:'convex',x:30,y:0,ang:0,f:30,h:18}]}
+ {id:'chroma',name:'Chromatic aberration',boost:8,laser:{mode:'parallel',count:7,spacing:2,color:'white'},els:[{type:'convex',x:30,y:0,ang:0,f:30,h:18}]},
+ {id:'dslit',name:'Double slit',boost:1,laser:{mode:'single',color:'green'},els:[{type:'slits',x:22,y:0,ang:0,n:2,a:40,d:200,len:12},{type:'screen',x:82,y:0,ang:180,len:24}]},
+ {id:'sslit',name:'Single slit',boost:1,laser:{mode:'single',color:'red'},els:[{type:'slits',x:22,y:0,ang:0,n:1,a:60,d:200,len:12},{type:'screen',x:82,y:0,ang:180,len:24}]},
+ {id:'wslit',name:'White-light fringes',boost:1,laser:{mode:'single',color:'white'},els:[{type:'slits',x:22,y:0,ang:0,n:2,a:30,d:150,len:12},{type:'screen',x:82,y:0,ang:180,len:24}]},
+ {id:'grating',name:'Grating spectra',boost:1,laser:{mode:'single',color:'white'},els:[{type:'grating',x:25,y:0,ang:0,lines:600,len:12},{type:'screen',x:60,y:0,ang:180,len:80}]},
+ {id:'bulblens',name:'Bulb imaged by a lens',boost:1,laser:{on:false},els:[{type:'bulb',x:0,y:0,ang:0,rays:15,arc:36,color:'yellow'},{type:'convex',x:30,y:0,ang:0,f:20,h:22},{type:'screen',x:90,y:0,ang:180,len:24}]},
+ {id:'eye',name:'Human eye',boost:1,laser:{mode:'converge',count:5,spacing:4,focus:52.8,color:'rainbow'},els:[{type:'eye',x:60,y:0,ang:0,D:24,f:19.2,pupil:4}]},
+ {id:'myopia',name:'Nearsighted eye + glasses',boost:1,laser:{mode:'parallel',count:3,spacing:.6,color:'green'},els:[{...LASER0,type:'laser',x:-12,y:0,ang:0,mode:'converge',count:4,spacing:5,focus:64.8,color:'rainbow'},{type:'eye',x:60,y:0,ang:0,D:24,f:14,pupil:4},{type:'concave',x:42.8,y:0,ang:0,f:41.7,h:10}]},
+ {id:'hyperopia',name:'Farsighted eye + glasses',boost:1,laser:{mode:'parallel',count:3,spacing:.6,color:'green'},els:[{...LASER0,type:'laser',x:-12,y:0,ang:0,mode:'converge',count:4,spacing:5,focus:64.8,color:'rainbow'},{type:'eye',x:60,y:0,ang:0,D:24,f:32,pupil:4},{type:'convex',x:42.8,y:0,ang:0,f:58,h:10}]},
+ {id:'aperture',name:'Aperture and bulb',boost:1,laser:{on:false},els:[{type:'bulb',x:5,y:0,ang:0,rays:48,arc:360,color:'white'},{type:'aperture',x:30,y:0,ang:0,len:30,gap:4,off:0},{type:'screen',x:70,y:0,ang:180,len:40}]}
 ];
 //#PHYS-END
 
@@ -343,7 +444,13 @@ const DEF={
  rprism:{name:'Right-angle prism',short:'Right prism',desc:'A 45-45-90 prism. Light that meets an inside face at 45° exceeds the critical angle of most glass and reflects totally.',make:()=>({s:14,mat:'crown'}),ang:135},
  block:{name:'Glass block',short:'Block',desc:'Parallel faces. The ray leaves in its original direction, shifted sideways by an amount that grows with the angle of incidence.',make:()=>({w:20,h:12,mat:'crown'}),ang:0},
  halfdisc:{name:'Half-disc',short:'Half-disc',desc:'Aim at the center of the flat face and the ray crosses the curved face without bending. Rotate it to find the critical angle.',make:()=>({r:12,mat:'acrylic'}),ang:0},
- screen:{name:'Screen',short:'Screen',desc:'Stops the light and marks where each color lands.',make:()=>({len:24}),ang:180}
+ screen:{name:'Screen',short:'Screen',desc:'Stops the light and marks where each color lands. Light from slits paints its interference pattern on the lit face.',make:()=>({len:24}),ang:180},
+ eye:{name:'Eye',short:'Eye',desc:'A schematic human eye, enlarged about 10× (a real eye is about 2.4 cm long). The cornea and lens focus light together, the iris sets the pupil size, and light lands on the retina at the back. Rays that cross at the lens land upside down, so the image on the retina is inverted; the brain flips it back. Shorten the focal length to make the eye nearsighted, lengthen it for farsighted.',make:()=>({D:24,f:19.2,pupil:4}),ang:0},
+ laser:{name:'Laser',short:'Laser',desc:'Fires one beam, a row of parallel beams, a fan, or converging beams from a curved face centered on their crossing point. Set its color, pattern and power in the Light source card. Add more lasers to combine beams.',make:()=>({on:true,mode:'single',color:'white',count:7,spacing:2,spread:24}),ang:0},
+ bulb:{name:'Light bulb',short:'Bulb',desc:'A small lamp. Shine it in all directions, as a cone like a flashlight, or as parallel rays like a ray box. Set its color, pattern and power in the Light source card.',make:()=>({on:true,pattern:'all',rays:24,arc:60,spacing:1.5,color:'white'}),ang:0},
+ aperture:{name:'Aperture',short:'Aperture',desc:'An opaque stop with an adjustable opening. Light that hits the jaws is absorbed; only rays through the gap continue.',make:()=>({len:20,gap:4,off:0}),ang:0},
+ slits:{name:'Slits',short:'Slits',desc:'Microscopic slits at the center of an opaque slide, drawn enlarged. Light through them spreads by diffraction, and waves from neighboring slits interfere, giving bright fringes where d·sin θ = mλ.',make:()=>({n:2,a:40,d:200,len:12}),ang:0},
+ grating:{name:'Diffraction grating',short:'Grating',desc:'Hundreds of evenly spaced lines per millimeter. Each wavelength leaves in sharp orders at d·sin θ = mλ, so white light spreads into spectra on both sides.',make:()=>({lines:600,len:16}),ang:0}
 };
 const PARAMS={
  convex:[['f','Focal length',4,80,1,'cm'],['h','Height',4,36,1,'cm']],
@@ -355,9 +462,15 @@ const PARAMS={
  rprism:[['s','Leg',6,34,1,'cm']],
  block:[['w','Width',4,44,1,'cm'],['h','Height',3,34,1,'cm']],
  halfdisc:[['r','Radius',4,22,1,'cm']],
- screen:[['len','Length',6,70,1,'cm']]
+ screen:[['len','Length',6,90,1,'cm']],
+ laser:[],
+ eye:[['f','Focal length',5,40,.2,'cm'],['D','Eye length',12,40,1,'cm'],['pupil','Pupil',1,8,.5,'cm']],
+ bulb:[],
+ aperture:[['gap','Opening',0.2,30,0.2,'cm'],['off','Offset',-15,15,0.2,'cm'],['len','Length',4,60,1,'cm']],
+ slits:[['n','Slits',1,10,1,''],['d','Spacing d',20,1000,5,'µm'],['a','Width a',5,200,1,'µm'],['len','Slide length',3,40,1,'cm']],
+ grating:[['lines','Lines / mm',50,1500,50,''],['len','Length',4,40,1,'cm']]
 };
-const COLORS=[{id:'red',nm:'Red',lam:650},{id:'orange',nm:'Orange',lam:605},{id:'yellow',nm:'Yellow',lam:580},{id:'green',nm:'Green',lam:532},{id:'blue',nm:'Blue',lam:470},{id:'violet',nm:'Violet',lam:415},{id:'white',nm:'White',lam:0}];
+const COLORS=[{id:'rainbow',nm:'Rainbow',lam:0},{id:'red',nm:'Red',lam:650},{id:'orange',nm:'Orange',lam:605},{id:'yellow',nm:'Yellow',lam:580},{id:'green',nm:'Green',lam:532},{id:'blue',nm:'Blue',lam:470},{id:'violet',nm:'Violet',lam:415},{id:'white',nm:'White',lam:0}];
 
 function wl2rgb(l){let r=0,g=0,b=0;
  if(l<440){r=-(l-440)/60;b=1}else if(l<490){g=(l-440)/50;b=1}else if(l<510){g=1;b=-(l-510)/20}else if(l<580){r=(l-510)/70;g=1}else if(l<645){r=1;g=-(l-645)/65}else r=1;
@@ -365,7 +478,7 @@ function wl2rgb(l){let r=0,g=0,b=0;
  return [Math.pow(r*f,.8),Math.pow(g*f,.8),Math.pow(b*f,.8)]}
 const css=(c,a=1)=>`rgba(${Math.round(c[0]*255)},${Math.round(c[1]*255)},${Math.round(c[2]*255)},${a})`;
 
-const S={laser:{...LASER0},els:[],sel:null,snap:5,boost:3,show:{normals:true,focal:true,virtual:false,grid:true},nid:1};
+const S={els:[],lastLaser:null,sel:null,snap:5,gsnap:0,boost:3,show:{normals:true,focal:true,virtual:false,grid:true},nid:1};
 const view={cx:48,cy:0,sc:8,fit:8};
 const cv=$('cv'),ctx=cv.getContext('2d');let W=0,H=0,DPR=1,dirty=true,lastTrace=null;
 
@@ -380,39 +493,46 @@ function localBox(el){
   case 'screen':return{x0:-.5,x1:.5,y0:-el.len/2,y1:el.len/2};
   case 'cmirror':{const s=arcSag(el),h=Math.min(el.len/2,el.R*.97);return{x0:-1.2,x1:s+.3,y0:-h,y1:h}}
   case 'vmirror':{const s=arcSag(el),h=Math.min(el.len/2,el.R*.97);return{x0:-s-1.2,x1:.3,y0:-h,y1:h}}
+  case 'eye':{const R=el.D/2;return{x0:-R-.1*el.D,x1:R+1.8,y0:-R,y1:R}}
+  case 'laser':{if(el.mode==='converge'){const{f,tm}=laserArc(el),ys=(f+7)*Math.sin(tm);return{x0:-7,x1:f*(1-Math.cos(tm)),y0:-ys,y1:ys}}const hh=laserHH(el);return{x0:-7,x1:0,y0:-hh,y1:hh}}
+  case 'bulb':{const hw=bulbPat(el)==='parallel'?Math.max(1.4,((el.rays-1)/2)*(el.spacing||1.5)+.5):1.4;return{x0:-2.6,x1:1.8,y0:-hw,y1:hw}}
+  case 'aperture':return{x0:-.5,x1:.5,y0:-el.len/2,y1:el.len/2};
+  case 'slits':case 'grating':return{x0:-.4,x1:.4,y0:-el.len/2,y1:el.len/2};
   default:{const P=localPoly(el);let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;for(const p of P){x0=Math.min(x0,p.x);x1=Math.max(x1,p.x);y0=Math.min(y0,p.y);y1=Math.max(y1,p.y)}return{x0,x1,y0,y1}}
  }
 }
-function laserHH(){const L=S.laser;return L.mode==='parallel'?Math.max(1.3,(L.count-1)*L.spacing/2+0.9):1.3}
+function laserArc(L){const f=Math.max(1,L.focus||40);return{f,tm:Math.min(1.4,laserHH(L)/f)}}
+function laserHH(L){return L.mode==='parallel'||L.mode==='converge'?Math.max(1.3,(L.count-1)*L.spacing/2+0.9):1.3}
 function handleOf(o){
- if(o==='laser'){const L=S.laser,hh=laserHH();const loc=V(-3.5,hh+2.4);return{h:add(V(L.x,L.y),rot(loc,rad(L.ang))),anchor:add(V(L.x,L.y),rot(V(-3.5,hh),rad(L.ang))),off:Math.atan2(loc.y,loc.x)}}
+ if(o.type==='laser'){const L=o;let an;if(L.mode==='converge'){const{f,tm}=laserArc(L);an=V(f-(f+3.5)*Math.cos(tm),(f+3.5)*Math.sin(tm))}else an=V(-3.5,laserHH(L));const loc=add(an,V(0,2.4));return{h:add(V(L.x,L.y),rot(loc,rad(L.ang))),anchor:add(V(L.x,L.y),rot(an,rad(L.ang))),off:Math.atan2(loc.y,loc.x)}}
  const b=localBox(o),loc=V(0,Math.max(Math.abs(b.y0),Math.abs(b.y1))+2.6),C=V(o.x,o.y);
  return{h:add(C,rot(loc,rad(o.ang))),anchor:C,off:Math.PI/2}
 }
 function hitTest(P){
  const pad=7/view.sc;
  const inEl=el=>{const l=rot(sub(P,V(el.x,el.y)),-rad(el.ang)),b=localBox(el);return l.x>=b.x0-pad&&l.x<=b.x1+pad&&l.y>=b.y0-pad&&l.y<=b.y1+pad};
- const L=S.laser,ll=rot(sub(P,V(L.x,L.y)),-rad(L.ang)),hh=laserHH();
- if(S.sel&&S.sel!=='laser'&&inEl(S.sel))return S.sel;
- if(ll.x>=-7-pad&&ll.x<=pad&&Math.abs(ll.y)<=hh+pad)return'laser';
+ if(S.sel&&inEl(S.sel))return S.sel;
  for(let i=S.els.length-1;i>=0;i--)if(inEl(S.els[i]))return S.els[i];
  return null;
 }
 
 /* ---------- light ---------- */
-function samples(){
- const L=S.laser;
- if(L.color!=='white'){const lam=COLORS.find(c=>c.id===L.color).lam,c=wl2rgb(lam),m=Math.max(...c);return{list:[{lam,col:c.map(v=>v/m)}],ref:0,white:false}}
- const N=(L.mode==='single'||L.count<=5)?15:9,raw=[],sum=[0,0,0];
+// Rainbow: each beam gets its own wavelength, violet at one edge to red at the other, so individual beams can be followed.
+function rainbowPer(bi,n){const lam=n>1?415+(650-415)*bi/(n-1):532,c=wl2rgb(lam),m=Math.max(...c);return{list:[{lam,col:c.map(v=>v/m)}],ref:0,white:false,g:1}}
+function samples(color,nr){
+ if(color!=='white'){const lam=color==='rainbow'?532:COLORS.find(c=>c.id===color).lam,c=wl2rgb(lam),m=Math.max(...c);return{list:[{lam,col:c.map(v=>v/m)}],ref:0,white:false}}
+ const N=nr<=5?15:nr<=16?9:7,raw=[],sum=[0,0,0];
  for(let i=0;i<N;i++){const lam=400+300*i/(N-1),c=wl2rgb(lam);raw.push({lam,c});c.forEach((v,j)=>sum[j]+=v)}
  const g=N/3.2;let ref=0,bd=1e9;
  const list=raw.map((r,i)=>{if(Math.abs(r.lam-550)<bd){bd=Math.abs(r.lam-550);ref=i}return{lam:r.lam,col:r.c.map((v,j)=>Math.min(1,v/sum[j]*g))}});
- return{list,ref,white:true};
+ return{list,ref,white:true,g};
 }
 
 /* ---------- render ---------- */
 function resize(){const r=$('vp').getBoundingClientRect();DPR=Math.min(2,window.devicePixelRatio||1);W=Math.max(1,r.width);H=Math.max(1,r.height);cv.width=Math.round(W*DPR);cv.height=Math.round(H*DPR);dirty=true}
 function drawGrid(){
+ if(S.gsnap&&S.gsnap*view.sc>=7){const st=S.gsnap,a=tw(0,0),b=tw(W,H),r=st*view.sc>=14?1.4:1;ctx.fillStyle='rgba(147,197,253,.3)';
+  for(let x=Math.floor(a.x/st)*st;x<=b.x;x+=st)for(let y=Math.floor(b.y/st)*st;y<=a.y;y+=st){const q=ts(V(x,y));ctx.fillRect(q.x-r,q.y-r,2*r,2*r)}}
  if(!S.show.grid)return;
  const a=tw(0,0),b=tw(W,H);let step=view.sc<4?10:5;
  ctx.lineWidth=1;
@@ -423,6 +543,8 @@ function drawGrid(){
 }
 function withLocal(o,fn){const C=ts(V(o.x,o.y));ctx.save();ctx.translate(C.x,C.y);ctx.rotate(-rad(o.ang));ctx.scale(view.sc,-view.sc);fn(1/view.sc);ctx.restore()}
 function drawEl(el,phase){
+ if(el.type==='eye'){drawEye(el,phase);return}
+ if(el.type==='laser'){if(phase===1)drawLaser(el);return}
  const sel=S.sel===el;
  withLocal(el,px=>{
   ctx.lineJoin='round';ctx.lineCap='round';
@@ -444,6 +566,26 @@ function drawEl(el,phase){
     if(cc)ctx.arc(R,0,R,Math.PI-fm,Math.PI+fm);else ctx.arc(-R,0,R,-fm,fm);ctx.stroke()}
   }else if(T==='screen'){
    if(phase===1){const h=el.len/2;ctx.fillStyle='#1f2937';ctx.fillRect(-.45,-h,.9,2*h);ctx.strokeStyle=sel?'#60a5fa':'#6b7280';ctx.lineWidth=(sel?2:1)*px;ctx.strokeRect(-.45,-h,.9,2*h);ctx.strokeStyle='#e5e7eb';ctx.lineWidth=1.5*px;ctx.beginPath();ctx.moveTo(.45,-h);ctx.lineTo(.45,h);ctx.stroke()}
+  }else if(T==='aperture'){
+   if(phase===1){const L=el.len/2,g=Math.min(el.gap/2,L),o=clamp(el.off,-(L-g),L-g);
+    ctx.fillStyle='#1f2937';ctx.strokeStyle=sel?'#60a5fa':'#9ca3af';ctx.lineWidth=(sel?2:1)*px;
+    for(const[y0,y1]of[[-L,o-g],[o+g,L]])if(y1-y0>1e-6){ctx.fillRect(-.5,y0,1,y1-y0);ctx.strokeRect(-.5,y0,1,y1-y0)}
+    ctx.strokeStyle='rgba(251,191,36,.55)';ctx.lineWidth=px;ctx.setLineDash([2*px,2*px]);ctx.beginPath();ctx.moveTo(-1.3,o-g);ctx.lineTo(1.3,o-g);ctx.moveTo(-1.3,o+g);ctx.lineTo(1.3,o+g);ctx.stroke();ctx.setLineDash([])}
+  }else if(T==='slits'){
+   if(phase===1){const L=el.len/2,w=SLITWIN;ctx.fillStyle='#1f2937';ctx.fillRect(-.35,-L,.7,2*L);ctx.strokeStyle=sel?'#60a5fa':'#9ca3af';ctx.lineWidth=(sel?2:1)*px;ctx.strokeRect(-.35,-L,.7,2*L);
+    ctx.fillStyle='#0b1220';ctx.fillRect(-.36,-w,.72,2*w);ctx.strokeStyle='rgba(147,197,253,.6)';ctx.lineWidth=px;ctx.strokeRect(-.36,-w,.72,2*w);
+    const n=el.n,pitch=2*w*.8/Math.max(n,1.5),sw=n>1?pitch*clamp(el.a/el.d,.12,.8):clamp(el.a/100,.06,.9);ctx.fillStyle='#e5e7eb';
+    for(let k=0;k<n;k++){const y=(k-(n-1)/2)*pitch;ctx.fillRect(-.36,y-sw/2,.72,sw)}}
+  }else if(T==='grating'){
+   if(phase===1){const L=el.len/2;ctx.fillStyle='rgba(196,181,253,.16)';ctx.fillRect(-.3,-L,.6,2*L);ctx.strokeStyle=sel?'#60a5fa':'rgba(196,181,253,.85)';ctx.lineWidth=(sel?2:1.2)*px;ctx.strokeRect(-.3,-L,.6,2*L);
+    ctx.strokeStyle='rgba(196,181,253,.45)';ctx.lineWidth=px;ctx.beginPath();const st=Math.max(.2,3*px);for(let y=-L+st/2;y<L;y+=st){ctx.moveTo(-.3,y);ctx.lineTo(.3,y)}ctx.stroke()}
+  }else if(T==='bulb'){
+   const on=el.on!==false,c=on?bulbCol(el):[.32,.34,.4];
+   if(phase===0&&!on){}else if(phase===0){const g=ctx.createRadialGradient(0,0,0,0,0,5);g.addColorStop(0,css(c,.35));g.addColorStop(1,css(c,0));ctx.fillStyle=g;ctx.beginPath();ctx.arc(0,0,5,0,7);ctx.fill()}
+   else{ctx.fillStyle='#4b5563';ctx.strokeStyle=sel?'#60a5fa':'#9ca3af';ctx.lineWidth=(sel?2:1)*px;ctx.fillRect(-2.5,-.7,1.4,1.4);ctx.strokeRect(-2.5,-.7,1.4,1.4);
+    ctx.beginPath();ctx.arc(0,0,1.3,0,7);ctx.fillStyle=css(c,.92);ctx.fill();ctx.stroke();
+    ctx.strokeStyle='rgba(17,24,39,.7)';ctx.lineWidth=1.3*px;ctx.beginPath();ctx.moveTo(-.55,-.35);ctx.lineTo(-.2,.35);ctx.lineTo(.15,-.35);ctx.lineTo(.5,.35);ctx.stroke();
+    if(bulbPat(el)==='parallel'){const hw=((el.rays-1)/2)*(el.spacing||1.5)+.5;ctx.strokeStyle='rgba(107,114,128,.9)';ctx.lineWidth=px;ctx.strokeRect(-2.7,-hw,4.4,2*hw);ctx.strokeStyle=on?'rgba(191,219,254,.85)':'rgba(107,114,128,.9)';ctx.lineWidth=2*px;ctx.beginPath();ctx.moveTo(1.6,-hw);ctx.lineTo(1.6,hw);ctx.stroke()}}
   }else{
    const P=localPoly(el),tint=MATS[el.mat].tint;ctx.beginPath();P.forEach((p,i)=>i?ctx.lineTo(p.x,p.y):ctx.moveTo(p.x,p.y));ctx.closePath();
    if(phase===0){ctx.fillStyle=`rgba(${tint},.13)`;ctx.fill()}
@@ -451,13 +593,39 @@ function drawEl(el,phase){
   }
  });
 }
-function drawLaser(){
- const L=S.laser,hh=laserHH(),sel=S.sel==='laser',sm=samples(),c=sm.white?[1,1,1]:sm.list[0].col;
+function drawEye(el,phase){
+ const sel=S.sel===el,G=eyeGeom(el),{R,D,xi,xl,lh}=G,fa=rad(40),x0=R*Math.cos(Math.PI-fa),y0=R*Math.sin(Math.PI-fa),cf=2*(-R-.08*D)-x0,b=Math.min(lh*.2,1.8);
+ const lensPath=()=>{ctx.beginPath();ctx.moveTo(xl,lh/2);ctx.quadraticCurveTo(xl+2*b,0,xl,-lh/2);ctx.quadraticCurveTo(xl-2*b,0,xl,lh/2);ctx.closePath()};
+ const cornea=()=>{ctx.beginPath();ctx.moveTo(x0,y0);ctx.quadraticCurveTo(cf,0,x0,-y0)};
+ withLocal(el,px=>{
+  ctx.lineCap='round';
+  if(phase===0){ctx.fillStyle='rgba(229,231,235,.045)';ctx.beginPath();ctx.arc(0,0,R,0,7);ctx.fill();cornea();ctx.closePath();ctx.fillStyle='rgba(147,197,253,.09)';ctx.fill();lensPath();ctx.fillStyle='rgba(253,230,138,.15)';ctx.fill();return}
+  ctx.strokeStyle=sel?'#60a5fa':'rgba(229,231,235,.6)';ctx.lineWidth=(sel?2.2:1.4)*px;
+  ctx.beginPath();ctx.arc(0,0,R,rad(60),Math.PI-fa);ctx.stroke();ctx.beginPath();ctx.arc(0,0,R,Math.PI+fa,rad(300));ctx.stroke();
+  ctx.strokeStyle='#fb7185';ctx.lineWidth=Math.max(3*px,.3);ctx.beginPath();ctx.arc(0,0,R,-rad(60),rad(60));ctx.stroke();
+  ctx.strokeStyle='rgba(156,163,175,.7)';ctx.lineWidth=1.2*px;ctx.beginPath();ctx.moveTo(R,.6);ctx.lineTo(R+1.7,.75);ctx.moveTo(R,-.6);ctx.lineTo(R+1.7,-.75);ctx.stroke();
+  ctx.strokeStyle='rgba(147,197,253,.85)';ctx.lineWidth=1.4*px;cornea();ctx.stroke();
+  const pe=Math.sqrt(Math.max(0,R*R-xi*xi)),pp=Math.min(el.pupil/2,pe-.05);ctx.strokeStyle='#b45309';ctx.lineWidth=Math.max(4*px,.45);ctx.lineCap='butt';
+  ctx.beginPath();ctx.moveTo(xi,pp);ctx.lineTo(xi,pe);ctx.moveTo(xi,-pp);ctx.lineTo(xi,-pe);ctx.stroke();
+  lensPath();ctx.strokeStyle='rgba(253,230,138,.85)';ctx.lineWidth=1.3*px;ctx.stroke();
+ });
+ if(phase!==1)return;
+ const C=V(el.x,el.y),ax=dirOf(el.ang),W2=p=>add(C,rot(p,rad(el.ang)));
+ if(S.show.focal)mark(add(W2(V(xl,0)),mul(ax,el.f)),'F','#fbbf24',sel?.95:.6);
+ if(view.sc*D>=120){ctx.font='600 10px ui-monospace,Menlo,monospace';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillStyle='#9ca3af';
+  for(const[t,p]of[['Cornea',V(-R-.1*D,-.5*R)],['Iris',V(xi,R+1.4)],['Lens',V(xl,-lh/2-1.4)],['Retina',V(R+2.6,.62*R)],['Optic nerve',V(R+3.6,-1.6)]]){const q=ts(W2(p));ctx.fillText(t,q.x,q.y)}}
+}
+function drawLaser(L){
+ const hh=laserHH(L),sel=S.sel===L,sm=samples(L.color,1),c=sm.white||L.color==='rainbow'?[1,1,1]:sm.list[0].col;
  withLocal(L,px=>{
+  if(L.mode==='converge'){const{f,tm}=laserArc(L),ys=(f+7)*Math.sin(tm),g=ctx.createLinearGradient(0,ys,0,-ys),te=Math.max(0,tm-.4/f);
+   g.addColorStop(0,'#4b5563');g.addColorStop(.5,'#1f2937');g.addColorStop(1,'#111827');
+   ctx.beginPath();ctx.arc(f,0,f+7,Math.PI-tm,Math.PI+tm);ctx.arc(f,0,f,Math.PI+tm,Math.PI-tm,true);ctx.closePath();ctx.fillStyle=g;ctx.fill();ctx.strokeStyle=sel?'#60a5fa':'#6b7280';ctx.lineWidth=(sel?2:1)*px;ctx.stroke();
+   ctx.beginPath();ctx.arc(f,0,f+.22,Math.PI-te,Math.PI+te);ctx.strokeStyle=L.on?css(c,.95):'#374151';ctx.lineWidth=.45;ctx.lineCap='butt';ctx.shadowColor=css(c,1);ctx.shadowBlur=L.on?12:0;ctx.stroke();ctx.shadowBlur=0;return}
   const g=ctx.createLinearGradient(0,hh,0,-hh);g.addColorStop(0,'#4b5563');g.addColorStop(.5,'#1f2937');g.addColorStop(1,'#111827');
   ctx.fillStyle=g;rr(-7,-hh,7,2*hh,.6);ctx.fill();ctx.strokeStyle=sel?'#60a5fa':'#6b7280';ctx.lineWidth=(sel?2:1)*px;ctx.stroke();
   ctx.fillStyle='#fbbf24';ctx.fillRect(-5.6,-hh+.35,1.1,.32);ctx.fillRect(-5.6,hh-.67,1.1,.32);
-  ctx.fillStyle=css(c,.95);ctx.shadowColor=css(c,1);ctx.shadowBlur=12;ctx.fillRect(-.45,-hh+.4,.45,2*hh-.8);ctx.shadowBlur=0;
+  ctx.fillStyle=L.on?css(c,.95):'#374151';ctx.shadowColor=css(c,1);ctx.shadowBlur=L.on?12:0;ctx.fillRect(-.45,-hh+.4,.45,2*hh-.8);ctx.shadowBlur=0;
  });
  const s=ts(V(L.x,L.y)),bk=ts(add(V(L.x,L.y),rot(V(-3.5,0),rad(L.ang))));
  if(view.sc>4.5){ctx.save();ctx.translate(bk.x,bk.y);let a=-rad(L.ang);if(Math.cos(a)<0)a+=Math.PI;ctx.rotate(a);ctx.fillStyle='#9ca3af';ctx.font='700 9px ui-monospace,Menlo,monospace';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText('LASER',0,0);ctx.restore()}
@@ -479,6 +647,13 @@ function drawAxes(){
   for(const[d,l]of pts)mark(add(C,mul(ax,d)),l,l==='C'?'#c084fc':'#fbbf24',a);
  }
 }
+function sources(){
+ const out=[],cur=curLaser(),ls=S.els.filter(e=>e.type==='laser'&&e.on);
+ if(cur&&cur.on){ls.splice(ls.indexOf(cur),1);ls.unshift(cur)}
+ for(const L of ls){const B=beamsOf(L);out.push({B,sm:samples(L.color,B.list.length),per:L.color==='rainbow'})}
+ for(const el of S.els)if(el.type==='bulb'&&el.on!==false){const B=bulbRays(el);out.push({B,sm:samples(el.color,B.list.length),per:el.color==='rainbow'})}
+ return out;
+}
 function render(){
  dirty=false;
  ctx.setTransform(DPR,0,0,DPR,0,0);ctx.clearRect(0,0,W,H);
@@ -486,31 +661,122 @@ function render(){
  for(const el of S.els)drawEl(el,0);
  drawAxes();
  // rays
- const surfs=buildSurfaces(S.els),B=beamsOf(S.laser),sm=samples(),hits=[];let main=null;
+ const surfs=buildSurfaces(S.els),srcs=sources(),hits=[],virtLines=[],wedges=[],wmap=new Map();let main=null;
  ctx.globalCompositeOperation='lighter';ctx.lineJoin='round';ctx.lineCap='round';
- const glowA=sm.white?.16*3.2/sm.list.length:.16;
- const virtLines=[];
- B.list.forEach((bm,bi)=>{
-  sm.list.forEach((s,si)=>{
-   const isMain=bi===B.main&&si===sm.ref,res=traceRay(surfs,bm.p,bm.d,s.lam,S.boost,isMain);
-   if(isMain)main={res,lam:s.lam};
-   if(res.end&&res.end.screen)hits.push({q:res.end.q,col:s.col});
-   if(si===sm.ref&&S.show.virtual)for(const v of res.virt)virtLines.push({v,col:sm.white?[1,1,1]:s.col});
-   poly(res.pts);ctx.strokeStyle=css(s.col,glowA);ctx.lineWidth=7;ctx.stroke();
-   ctx.strokeStyle=css(s.col,sm.white?1:.95);ctx.lineWidth=1.7;ctx.stroke();
+ srcs.forEach((src,ix)=>{
+  const {B,sm}=src,many=B.list.length>12,glowA=(sm.white?.16*3.2/sm.list.length:.16)*(many?.55:1),lw=many?1.2:1.7;
+  B.list.forEach((bm,bi)=>{
+   const sm=src.per?rainbowPer(bi,B.list.length):src.sm;
+   sm.list.forEach((s,si)=>{
+    const isMain=ix===0&&bi===B.main&&si===sm.ref,T=traceTree(surfs,bm.p,bm.d,s.lam,S.boost,isMain);
+    if(isMain)main={res:T,lam:s.lam,d0:bm.d};
+    const cn=sm.white?s.col.map(v=>v/sm.g):s.col;
+    for(const w of T.waves){const k=w.el.id+'|'+w.lam;let m=wmap.get(k);if(!m){m={el:w.el,c:w.c,ds:V(0,0),lam:w.lam,col:cn};wmap.set(k,m)}m.ds=add(m.ds,w.d)}
+    for(const g of T.segs){
+     const a=Math.pow(g.w,.55);
+     if(g.end&&g.end.screen&&!g.wave)hits.push({q:g.end.q,col:s.col,a,el:g.end.screen,lam:s.lam});
+     if(si===sm.ref&&S.show.virtual)for(const v of g.virt)virtLines.push({v,col:sm.white?[1,1,1]:s.col});
+     for(const wd of g.wedges)wedges.push({p:wd.p,e:wd.e,el:wd.el,lam:s.lam,col:s.col,ga:glowA});
+     poly(g.pts);ctx.strokeStyle=css(s.col,glowA*a);ctx.lineWidth=7;ctx.stroke();
+     ctx.strokeStyle=css(s.col,(sm.white?1:.95)*a*(g.wave?.5:1));ctx.lineWidth=lw;ctx.stroke();
+    }
+   });
   });
  });
- for(const h of hits){const s=ts(h.q),g=ctx.createRadialGradient(s.x,s.y,0,s.x,s.y,9);g.addColorStop(0,css(h.col,.9));g.addColorStop(1,css(h.col,0));ctx.fillStyle=g;ctx.beginPath();ctx.arc(s.x,s.y,9,0,7);ctx.fill()}
+ // diffraction spread behind slits (central envelope plus side lobes)
+ for(const w of wedges){const half=Math.min(1.2,2.5*Math.asin(Math.min(1,w.lam*1e-3/w.el.a))),D=Math.min(400,Math.hypot(w.e.x-w.p.x,w.e.y-w.p.y)),dir=nrm(sub(w.e,w.p)),u=V(-dir.y,dir.x),e=add(w.p,mul(dir,D)),sp=Math.tan(half)*D;
+  poly([w.p,add(e,mul(u,sp)),add(e,mul(u,-sp))]);ctx.closePath();ctx.fillStyle=css(w.col,Math.min(.45,w.ga*1.3));ctx.fill()}
+ for(const h of hits){const s=ts(h.q),g=ctx.createRadialGradient(s.x,s.y,0,s.x,s.y,9);g.addColorStop(0,css(h.col,.9*h.a));g.addColorStop(1,css(h.col,0));ctx.fillStyle=g;ctx.beginPath();ctx.arc(s.x,s.y,9,0,7);ctx.fill()}
  ctx.globalCompositeOperation='source-over';
  if(virtLines.length){ctx.setLineDash([4,4]);ctx.lineWidth=1.2;for(const{v,col}of virtLines){poly([v.q,add(v.q,mul(v.d,-Math.min(80,v.f*2.4)))]);ctx.strokeStyle=css(col,.5);ctx.stroke()}ctx.setLineDash([])}
  for(const el of S.els)drawEl(el,1);
+ const waves=[...wmap.values()].map(m=>({el:m.el,c:m.c,d:nrm(m.ds),lam:m.lam,col:m.col}));
+ for(const el of S.els)if(el.type==='screen')drawPattern(el,waves,surfs);
  if(main&&S.show.normals)drawNormals(main.res.ev);
- drawLaser();
+ if(S.sel&&S.sel.type==='laser'&&S.sel.mode==='converge'){const L=S.sel,q=ts(add(V(L.x,L.y),mul(dirOf(L.ang),L.focus||40)));ctx.strokeStyle='rgba(251,191,36,.95)';ctx.lineWidth=1.6;ctx.beginPath();ctx.moveTo(q.x-5,q.y-5);ctx.lineTo(q.x+5,q.y+5);ctx.moveTo(q.x+5,q.y-5);ctx.lineTo(q.x-5,q.y+5);ctx.stroke()}
  if(S.sel){const H2=handleOf(S.sel),a=ts(H2.anchor),h=ts(H2.h);ctx.strokeStyle='rgba(96,165,250,.6)';ctx.lineWidth=1;ctx.setLineDash([3,3]);ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(h.x,h.y);ctx.stroke();ctx.setLineDash([]);
   ctx.fillStyle='#111827';ctx.strokeStyle='#60a5fa';ctx.lineWidth=1.8;ctx.beginPath();ctx.arc(h.x,h.y,8,0,7);ctx.fill();ctx.stroke();
   ctx.beginPath();ctx.arc(h.x,h.y,3.6,-2.6,1.6);ctx.stroke();ctx.beginPath();ctx.moveTo(h.x+3.6*Math.cos(1.6)-2.6,h.y+3.6*Math.sin(1.6));ctx.lineTo(h.x+3.6*Math.cos(1.6),h.y+3.6*Math.sin(1.6));ctx.lineTo(h.x+3.6*Math.cos(1.6)+.3,h.y+3.6*Math.sin(1.6)-2.6);ctx.stroke()}
- lastTrace=main;updatePath(main,B,sm);updateTitle();
+ lastTrace=main;updateTitle();updateScreenView(waves,surfs,hits);
 }
+
+/* ---------- interference on screens ---------- */
+function screenGeom(el){const ax=dirOf(el.ang),u=V(-ax.y,ax.x),C=V(el.x,el.y);return{ax,u,C,A:add(C,mul(u,-el.len/2)),B:add(C,mul(u,el.len/2))}}
+function clearPath(s,P,surfs,scr){const v=sub(P,s.c),L=Math.hypot(v.x,v.y);if(L<1e-6)return false;const d=mul(v,1/L);
+ for(const f of surfs){if(f.el===s.el||f.el===scr)continue;const t=f.k==='seg'?segT(s.c,d,f.a,f.b):arcT(s.c,d,f);if(t<L-1e-3)return false}return true}
+function patternFor(el,srcs,surfs){const G=screenGeom(el),list=[];
+ for(const s of srcs){const vis=[];let any=false;for(let i=0;i<=16;i++){const ok=clearPath(s,add(G.A,mul(sub(G.B,G.A),i/16)),surfs,el);vis.push(ok);any=any||ok}if(any)list.push({s,vis})}
+ return{G,list}}
+function patternAt(pf,P,t){const out=[0,0,0],vi=Math.round(clamp(t,0,1)*16);
+ for(const o of pf.list){if(!o.vis[vi])continue;const I=waveI(o.s,P);if(I>0){const c=o.s.col;out[0]+=c[0]*I;out[1]+=c[1]*I;out[2]+=c[2]*I}}return out}
+function drawPattern(el,srcs,surfs){
+ const pf=patternFor(el,srcs,surfs);if(!pf.list.length)return;
+ const G=pf.G,a=ts(G.A),b=ts(G.B),Lp=Math.hypot(b.x-a.x,b.y-a.y),n=Math.max(2,Math.min(1600,Math.ceil(Lp))),SS=6,r=Math.atan2(b.y-a.y,b.x-a.x);
+ const s0=pf.list[0].s,side=dot(sub(s0.c,G.C),G.ax)>=0?1:-1,sn=sub(ts(add(G.C,mul(G.ax,side))),ts(G.C)),sg=(-Math.sin(r)*sn.x+Math.cos(r)*sn.y)>=0?1:-1,off=.45*view.sc,bw=Math.max(4,Math.min(10,1.2*view.sc)),y0=sg>0?off:-off-bw;
+ ctx.save();ctx.translate(a.x,a.y);ctx.rotate(r);
+ for(let i=0;i<n;i++){const c=[0,0,0];for(let j=0;j<SS;j++){const t=(i+(j+.5)/SS)/n,v=patternAt(pf,add(G.A,mul(sub(G.B,G.A),t)),t);c[0]+=v[0]/SS;c[1]+=v[1]/SS;c[2]+=v[2]/SS}
+  const k=c.map(v=>1-Math.exp(-2.4*v));if(k[0]+k[1]+k[2]<.02)continue;ctx.fillStyle=css(k);ctx.fillRect(i*Lp/n,y0,Lp/n+.6,bw)}
+ ctx.restore();
+}
+let patAuto=true;
+function niceStep(r){const raw=r/4,p=Math.pow(10,Math.floor(Math.log10(raw)));for(const m of[1,2,5,10])if(m*p>=raw)return m*p;return 10*p}
+// Plot of everything landing on the selected screen: interference fringes from slits, and ray hits in their own colors.
+function updateScreenView(srcs,surfs,hits){
+ const sc=S.sel,pc=$('patCv');if(!sc||sc.type!=='screen'||!pc)return;
+ const pf=patternFor(sc,srcs,surfs),G=pf.G,my=hits.filter(h=>h.el===sc),wave=pf.list.length>0;
+ const sgn=(G.u.y>1e-9||(Math.abs(G.u.y)<=1e-9&&G.u.x>0))?1:-1,vert=Math.abs(G.u.y)>Math.abs(G.u.x);
+ $('patCtl').hidden=!wave;
+ let yc0=0,Wm=sc.len*5,info='',note='',el=null,L=0,lr=550,white=false,base=0;
+ if(wave){const s0=pf.list[0].s;el=s0.el;const dax=dot(s0.d,G.ax);L=Math.abs(dot(sub(s0.c,G.C),G.ax));
+  if(Math.abs(dax)>1e-6){const t=dot(sub(G.C,s0.c),G.ax)/dax;yc0=dot(sub(add(s0.c,mul(s0.d,t)),G.C),G.u)}
+  const lams=[...new Set(pf.list.map(o=>o.s.lam))];white=lams.length>1;lr=white?550:lams[0];base=lr*L/el.a*1e-2;
+  if(patAuto)$('patWin').value=Math.round(40*Math.log10(clamp((el.n===1?2.6:1.6)*base,.2,60)/.2));
+  Wm=.2*Math.pow(10,+$('patWin').value/40);$('oPatWin').textContent=(Wm<10?Wm.toFixed(2):Wm.toFixed(1))+' mm'}
+ const r=pc.getBoundingClientRect();if(r.width<10)return;
+ const dpr=Math.min(2,window.devicePixelRatio||1),Wc=r.width,Hc=170;pc.width=Math.round(Wc*dpr);pc.height=Math.round(Hc*dpr);
+ const g=pc.getContext('2d');g.setTransform(dpr,0,0,dpr,0,0);g.clearRect(0,0,Wc,Hc);
+ const top=10,ph=100,sy=122,sh=22,X=v=>(v+Wm)/(2*Wm)*Wc,posOf=q=>sgn*(dot(sub(q,G.C),G.u)-yc0)*10;
+ g.strokeStyle='rgba(229,231,235,.06)';g.lineWidth=1;for(let k=0;k<=4;k++){const y=Math.round(top+ph*k/4)+.5;g.beginPath();g.moveTo(0,y);g.lineTo(Wc,y);g.stroke()}
+ g.fillStyle='#0b1220';g.fillRect(0,sy,Wc,sh);
+ if(!wave&&!my.length){g.fillStyle='#6b7280';g.font='12px ui-sans-serif,system-ui,sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText('No light reaches this screen',Wc/2,top+ph/2);
+  g.strokeStyle='#374151';g.strokeRect(.5,sy+.5,Wc-1,sh-1);$('patInfo').hidden=true;$('patNote').textContent='Aim a light source at the screen. Each ray that lands shows here in its own color.';return}
+ $('patInfo').hidden=false;
+ if(wave){
+  const N=Math.floor(Wc),SS=4,tot=new Float32Array(N),rgb=new Float32Array(N*3);let mx=0,mc=0;
+  for(let i=0;i<N;i++){for(let j=0;j<SS;j++){const v=-Wm+2*Wm*(i+(j+.5)/SS)/N,yc=yc0+sgn*v/10;if(Math.abs(yc)>sc.len/2)continue;
+    const c=patternAt(pf,add(G.C,mul(G.u,yc)),yc/sc.len+.5);rgb[i*3]+=c[0]/SS;rgb[i*3+1]+=c[1]/SS;rgb[i*3+2]+=c[2]/SS;tot[i]+=(c[0]+c[1]+c[2])/SS}
+   mx=Math.max(mx,tot[i]);mc=Math.max(mc,rgb[i*3],rgb[i*3+1],rgb[i*3+2])}
+  g.beginPath();g.moveTo(0,top+ph);for(let i=0;i<N;i++)g.lineTo(i+.5,top+ph-(mx?tot[i]/mx:0)*ph);g.lineTo(N,top+ph);g.closePath();g.fillStyle='rgba(96,165,250,.16)';g.fill();
+  g.beginPath();for(let i=0;i<N;i++){const y=top+ph-(mx?tot[i]/mx:0)*ph;i?g.lineTo(i+.5,y):g.moveTo(i+.5,y)}g.strokeStyle='#93c5fd';g.lineWidth=1.4;g.stroke();
+  for(let i=0;i<N;i++){const k=mc?1/mc:0,c=[0,1,2].map(j=>Math.round(255*Math.pow(Math.min(1,rgb[i*3+j]*k),.7)));g.fillStyle=`rgb(${c})`;g.fillRect(i,sy,1.2,sh)}
+  const step=el.n>1?lr*L/el.d*1e-2:base,mk=Math.floor(Wm/step);
+  if(mk<60){g.fillStyle=el.n>1?'#fbbf24':'#fb7185';for(let m=-mk;m<=mk;m++){if(el.n===1&&m===0)continue;g.fillRect(X(m*step)-.5,sy-6,1,5)}}
+  const dy=el.n>1?lr*L/el.d*1e-2:0,f=v=>v<1?v.toFixed(3):v.toFixed(2),at=white?' at 550 nm':'';
+  info=(el.n>1?`<div class="big">${f(dy)} mm<small>fringe spacing Δy = λL/d${at}</small></div>`:`<div class="big">${f(2*base)} mm<small>central maximum width 2λL/a${at}</small></div>`)+
+   `<div class="lawrow"><span>Light from</span><b>${nameOf(el)}</b></div><div class="lawrow"><span>Slits → screen distance L</span><b>${f1(L)} cm</b></div><div class="lawrow"><span>Wavelength λ</span><b>${white?'400–700 nm':lr+' nm'}</b></div>`+
+   (el.n>1?`<div class="lawrow"><span>Spacing d · width a</span><b>${el.d} µm · ${el.a} µm</b></div><div class="lawrow"><span>Envelope width 2λL/a</span><b>${f(2*base)} mm</b></div>`:`<div class="lawrow"><span>Slit width a</span><b>${el.a} µm</b></div>`)+
+   (my.length?`<div class="lawrow"><span>Other rays landing</span><b>${my.length}</b></div>`:'');
+  note=(el.n>1?'Amber ticks mark the predicted bright fringes at y = mλL/d.':'Pink ticks mark the predicted dark fringes at y = mλL/a.')+' Zoom into the screen on the bench to see the fringes at true scale.';
+ }
+ // ray hits, drawn in their own colors
+ g.globalCompositeOperation='lighter';
+ for(const h of my){const x=X(posOf(h.q));if(x<-8||x>Wc+8)continue;const a=Math.min(1,h.a),hh=ph*(wave?.35:1)*a;
+  g.fillStyle=css(h.col,.85*a);g.fillRect(x-1,top+ph-hh,2,hh);
+  const gr=g.createRadialGradient(x,sy+sh/2,0,x,sy+sh/2,7);gr.addColorStop(0,css(h.col,.95*a));gr.addColorStop(1,css(h.col,0));g.fillStyle=gr;g.fillRect(x-7,sy,14,sh)}
+ g.globalCompositeOperation='source-over';
+ g.strokeStyle='#374151';g.strokeRect(.5,sy+.5,Wc-1,sh-1);
+ const cm=Wm>30,k=cm?10:1,st=niceStep(2*Wm/k);g.fillStyle='#6b7280';g.font='10px ui-monospace,Menlo,monospace';g.textAlign='center';g.textBaseline='top';
+ for(let v=Math.ceil(-Wm/k/st)*st;v<=Wm/k+1e-9;v+=st){const x=X(v*k);g.fillRect(x-.5,sy+sh,1,3);const z=Math.abs(v)<st*1e-6;g.fillText(z?'0 '+(cm?'cm':'mm'):String(+v.toFixed(3)),clamp(x,10,Wc-10),sy+sh+4)}
+ g.textBaseline='top';g.textAlign='left';g.fillText(vert?'bottom':'left',4,top+2);g.textAlign='right';g.fillText(vert?'top':'right',Wc-4,top+2);
+ if(!wave){const ps=my.map(h=>posOf(h.q)/10),lo=Math.min(...ps),hi=Math.max(...ps),lams=[...new Set(my.map(h=>h.lam))];
+  info=`<div class="big">${my.length}<small>ray${my.length===1?'':'s'} landing</small></div><div class="lawrow"><span>Landing between</span><b>${f1(lo)} and ${f1(hi)} cm</b></div><div class="lawrow"><span>Spread</span><b>${(hi-lo).toFixed(2)} cm</b></div>`;
+  const one=l=>{const q=my.filter(h=>h.lam===l).map(h=>posOf(h.q)/10);return Math.max(...q)-Math.min(...q)<.5};
+  if(lams.length>1&&one(Math.min(...lams))&&one(Math.max(...lams))){const mn=Math.min(...lams),mxl=Math.max(...lams),avg=l=>{const q=my.filter(h=>h.lam===l).map(h=>posOf(h.q)/10);return q.reduce((a,b)=>a+b,0)/q.length};
+   info+=`<div class="lawrow"><span>Violet ${Math.round(mn)} nm ↔ red ${Math.round(mxl)} nm</span><b>${Math.abs(avg(mxl)-avg(mn)).toFixed(2)} cm apart</b></div>`}
+  note=(hi-lo)<.25&&my.length>1?'The rays meet at almost one point, so the image is in focus on this screen.':'Positions are measured along the screen from its center. Move the screen to see the spread change.'}
+ $('patInfo').innerHTML=info;$('patNote').textContent=note;
+}
+
 function drawNormals(ev){
  let n=0;ctx.font='600 10px ui-monospace,Menlo,monospace';ctx.textBaseline='middle';
  for(const e of ev){
@@ -525,33 +791,18 @@ function drawNormals(ev){
 
 /* ---------- side panels ---------- */
 const f1=v=>v.toFixed(1),f3=v=>v.toFixed(3);
-function elLabel(el){const same=S.els.filter(e=>e.type===el.type);return DEF[el.type].name+(same.length>1?' '+(same.indexOf(el)+1):'')}
-function updatePath(main,B,sm){
- const ol=$('pathList');
- $('pathPill').textContent=`center ray · ${Math.round(main?main.lam:550)} nm`;
- if(!main){ol.innerHTML='';return}
- const ev=main.res.ev;
- if(!ev.length){ol.innerHTML='<li><span class="ix">—</span><span><span class="k ab">No contact</span><span class="m">The center ray misses every part. Drag a part into its path.</span></span></li>';$('devRow').innerHTML='';return}
- ol.innerHTML=ev.slice(0,10).map((e,i)=>{
-  const nm=elLabel(e.el);let k,m;
-  if(e.k==='refract'){k=`<span class="k rf">Refract</span> · ${nm}`;m=`n <b>${f3(e.n1)}</b> → <b>${f3(e.n2)}</b> · θ₁ <b>${f1(e.ti)}°</b> θ₂ <b>${f1(e.tt)}°</b>`}
-  else if(e.k==='tir'){k=`<span class="k tir">Total internal reflection</span> · ${nm}`;m=`θ <b>${f1(e.ti)}°</b> &gt; critical <b>${f1(e.crit)}°</b>`}
-  else if(e.k==='reflect'){k=`<span class="k rl">Reflect</span> · ${nm}`;m=`θᵢ = θᵣ = <b>${f1(e.ti)}°</b>`}
-  else if(e.k==='lens'){k=`<span class="k rf">Bend</span> · ${nm}`;m=`turned <b>${f1(e.dev)}°</b>`}
-  else if(e.k==='absorb'){k=`<span class="k ab">Absorbed</span> · back of ${nm}`;m=''}
-  else{k=`<span class="k ab">Lands</span> · ${nm}`;m=''}
-  return `<li><span class="ix">${i+1}</span><span>${k}${m?`<span class="m">${m}</span>`:''}</span></li>`}).join('')+(ev.length>10?`<li><span class="ix">…</span><span class="m">${ev.length-10} more events</span></li>`:'');
- const d0=B.list[B.main].d,d1=main.res.d;let dv=deg(Math.atan2(crs(d0,d1),dot(d0,d1)));
- $('devRow').innerHTML=main.res.end?`<span>Ray ends</span><b>${main.res.end.screen?'on screen':'absorbed'}</b>`:`<span>Total deviation</span><b>${f1(Math.abs(dv))}° ${Math.abs(dv)<.05?'':dv>0?'(turned left)':'(turned right)'}</b>`;
-}
+const fmtP=v=>String(+(+v).toFixed(2));
+function nameOf(el){return el.type==='slits'?(el.n===1?'Single slit':el.n===2?'Double slit':el.n+'-slit'):DEF[el.type].name}
+function bulbCol(el){if(el.color==='white'||el.color==='rainbow')return[1,.96,.85];const r=wl2rgb(COLORS.find(c=>c.id===el.color).lam),m=Math.max(...r);return r.map(v=>v/m)}
+function elLabel(el){const same=S.els.filter(e=>e.type===el.type);return nameOf(el)+(same.length>1?' '+(same.indexOf(el)+1):'')}
 function updateTitle(){
- const L=S.laser,c=COLORS.find(c=>c.id===L.color),dot=$('dot');
- $('vtB').textContent=L.color==='white'?'White light':`${c.nm} · ${c.lam} nm`;
- const mode=L.mode==='single'?'single beam':L.mode==='parallel'?`${L.count} parallel beams`:`fan of ${L.count}`;
- $('vtS').textContent=`· ${mode} · ${S.els.length} part${S.els.length===1?'':'s'}`;
- const col=L.color==='white'?'#fff':css((()=>{const r=wl2rgb(c.lam),m=Math.max(...r);return r.map(v=>v/m)})());
+ const L=curLaser(),dot=$('dot'),cnt=t=>S.els.filter(e=>e.type===t).length,nl=cnt('laser'),nb=cnt('bulb'),np=S.els.length-nl-nb,c=L?COLORS.find(c=>c.id===L.color):null;
+ $('vtB').textContent=!L?(nb?'Light bulb':'No laser'):!L.on?'Laser off':L.color==='white'?'White light':L.color==='rainbow'?'Rainbow beams · 415–650 nm':`${c.nm} · ${c.lam} nm`;
+ const bits=[];if(L&&L.on)bits.push(L.mode==='single'?'single beam':L.mode==='parallel'?`${L.count} parallel beams`:L.mode==='converge'?`${L.count} converging beams`:`fan of ${L.count}`);
+ if(nl>1)bits.push(nl+' lasers');if(nb)bits.push(nb+' bulb'+(nb>1?'s':''));bits.push(np+' part'+(np===1?'':'s'));
+ $('vtS').textContent='· '+bits.join(' · ');
+ const col=!L||!L.on?(nb?'#fde68a':'#4b5563'):L.color==='white'?'#fff':L.color==='rainbow'?'#c084fc':css((()=>{const r=wl2rgb(c.lam),m=Math.max(...r);return r.map(v=>v/m)})());
  dot.style.background=col;dot.style.color=col;
- $('lzPill').textContent=L.color==='white'?'white · 400–700 nm':`${c.lam} nm`;
  $('zLbl').textContent=Math.round(view.sc/view.fit*100)+'%';
 }
 
@@ -559,108 +810,151 @@ function updateTitle(){
 function selHTML(){
  const o=S.sel;
  if(!o){$('selPill').textContent='none';return '<p class="muted">Tap a part on the bench to select it. Drag to move it, or drag its round handle to rotate it.</p>'}
- if(o==='laser'){$('selPill').textContent='laser';return `<p class="selname">Laser</p><p class="desc">Color and beam pattern are in the Laser card above.</p>
-  <div class="ctl"><label for="sAng">Aim</label><input type="range" id="sAng" min="-180" max="180" step="0.5"><output id="oSAng"></output></div>
-  <div class="lawbox"><div class="lawrow"><span>Position</span><b id="sPos"></b></div></div>`}
  const D=DEF[o.type];$('selPill').textContent=D.short.toLowerCase();
- let h=`<p class="selname">${elLabel(o)}</p><p class="desc">${D.desc}</p>`;
+ let h=`<p class="selname" id="selName">${elLabel(o)}</p><p class="desc">${D.desc}</p>`;
  for(const[k,lb,mn,mx,st,u]of PARAMS[o.type])h+=`<div class="ctl"><label for="p_${k}">${lb}</label><input type="range" id="p_${k}" data-k="${k}" data-u="${u}" min="${mn}" max="${mx}" step="${st}"><output id="o_${k}"></output></div>`;
  h+=`<div class="ctl"><label for="sAng">Angle</label><input type="range" id="sAng" min="-180" max="180" step="0.5"><output id="oSAng"></output></div>`;
  if(GLASS[o.type])h+=`<div class="chips" id="matChips">${Object.entries(MATS).map(([k,m])=>`<button class="chip" data-mat="${k}" aria-pressed="${o.mat===k}">${m.name}</button>`).join('')}</div>`;
  h+=`<div class="lawbox" id="sInfo"></div>`;
+ if(o.type==='screen')h+=`<p class="grp" style="margin:4px 0 -4px">Light on this screen</p><canvas id="patCv" aria-label="Light landing across the screen"></canvas>
+  <div id="patCtl" style="display:flex;flex-direction:column;gap:8px"><div class="ctl"><label for="patWin">Window ±</label><input type="range" id="patWin" min="0" max="100" step="1"><output id="oPatWin"></output></div>
+  <div class="chips"><button class="chip" id="patAuto" aria-pressed="${patAuto}">Auto window</button></div></div><div class="lawbox" id="patInfo"></div><p class="muted" id="patNote"></p>`;
  h+=`<div class="btns2"><button class="btn" id="bRotL">↺ 15°</button><button class="btn" id="bRotR">↻ 15°</button><button class="btn" id="bDup">Duplicate</button><button class="btn danger" id="bDel">Delete</button></div>`;
  return h;
 }
 function buildSel(){
  $('selBody').innerHTML=selHTML();const o=S.sel;if(!o)return;
- const ang=$('sAng');ang.oninput=()=>{(o==='laser'?S.laser:o).ang=+ang.value;syncSel();syncLaser();dirty=true};
- if(o==='laser'){syncSel();return}
+ const ang=$('sAng');ang.oninput=()=>{o.ang=+ang.value;syncSel();syncLaser();dirty=true};
  $('selBody').querySelectorAll('input[data-k]').forEach(inp=>inp.oninput=()=>{o[inp.dataset.k]=+inp.value;syncSel();dirty=true});
+ const bc=$('bulbCol');if(bc)bc.onclick=e=>{const b=e.target.closest('[data-bcol]');if(!b)return;o.color=b.dataset.bcol;bc.querySelectorAll('.chip').forEach(c=>c.setAttribute('aria-pressed',c===b));dirty=true};
  const mc=$('matChips');if(mc)mc.onclick=e=>{const b=e.target.closest('[data-mat]');if(!b)return;o.mat=b.dataset.mat;mc.querySelectorAll('.chip').forEach(c=>c.setAttribute('aria-pressed',c===b));syncSel();dirty=true};
  $('bRotL').onclick=()=>{o.ang=normA(o.ang+15);syncSel();dirty=true};
  $('bRotR').onclick=()=>{o.ang=normA(o.ang-15);syncSel();dirty=true};
  $('bDup').onclick=dup;$('bDel').onclick=del;
+ if($('patWin')){$('patWin').oninput=()=>{patAuto=false;$('patAuto').setAttribute('aria-pressed','false');dirty=true};$('patAuto').onclick=()=>{patAuto=!patAuto;$('patAuto').setAttribute('aria-pressed',patAuto);dirty=true}}
  syncSel();
 }
 function syncSel(){
  const o=S.sel;if(!o)return;
- const tgt=o==='laser'?S.laser:o,ang=$('sAng');if(!ang)return;
+ const tgt=o,ang=$('sAng');if(!ang)return;
  if(document.activeElement!==ang)ang.value=tgt.ang;$('oSAng').textContent=f1(tgt.ang)+'°';
- if(o==='laser'){$('sPos').textContent=`x ${f1(S.laser.x)}  y ${f1(S.laser.y)} cm`;return}
- for(const[k]of PARAMS[o.type]){const i=$('p_'+k);if(!i)continue;if(document.activeElement!==i)i.value=o[k];$('o_'+k).textContent=o[k]+i.dataset.u}
+ for(const[k]of PARAMS[o.type]){const i=$('p_'+k);if(!i)continue;if(document.activeElement!==i)i.value=o[k];$('o_'+k).textContent=fmtP(o[k])+i.dataset.u}
+ $('selName').textContent=elLabel(o);
  const T=o.type,box=$('sInfo');let h='';
  if(T==='convex'||T==='concave'){const f=T==='convex'?o.f:-o.f;h=`<div class="big">${f>0?'+':''}${f1(f)} cm<small>focal length</small></div><div class="lawrow"><span>Power P = 1/f</span><b>${f>0?'+':''}${(100/f).toFixed(2)} D</b></div><div class="lawrow"><span>Image of a parallel beam</span><b>${f>0?'real, at F':'virtual, at F'}</b></div>`}
  else if(T==='cmirror'||T==='vmirror'){const f=o.R/2*(T==='cmirror'?1:-1);h=`<div class="big">${f>0?'+':''}${f1(f)} cm<small>f = R / 2</small></div><div class="lawrow"><span>Center of curvature C</span><b>${f1(o.R)} cm ${T==='cmirror'?'in front':'behind'}</b></div>`}
  else if(T==='mirror'){h=`<div class="lawrow"><span>Law of reflection</span><b>θᵢ = θᵣ</b></div><div class="lawrow"><span>Length</span><b>${o.len} cm</b></div>`}
  else if(T==='screen'){h=`<div class="lawrow"><span>Absorbs all light</span><b>${o.len} cm</b></div>`}
+ else if(T==='eye'){const v=.8*o.D,d=o.f-v,ok=Math.abs(d)<.3,X=1/(1/o.f-1/v),g=10-X;
+  h=`<div class="big">${f1(o.f)} cm<small>focal length, cornea + lens</small></div><div class="lawrow"><span>Lens → retina</span><b>${f1(v)} cm</b></div>`+
+   `<div class="lawrow"><span>Distant objects focus</span><b style="color:var(--${ok?'emerald4':'amber3'})">${ok?'on the retina, sharp':f1(Math.abs(d))+' cm '+(d<0?'in front of':'behind')+' the retina'}</b></div>`+
+   (ok?'':`<div class="lawrow"><span>Condition</span><b>${d<0?'nearsighted (myopia)':'farsighted (hyperopia)'}</b></div><div class="lawrow"><span>Glasses 10 cm ahead of lens</span><b>${g<0?'concave':'convex'}, f = ${f1(Math.abs(g))} cm</b></div>`)+
+   `<div class="lawrow"><span>Pupil</span><b>${fmtP(o.pupil)} cm (real ≈ ${(o.pupil*24/o.D).toFixed(1)} mm)</b></div>`}
+ else if(T==='laser'){h=`<div class="lawrow"><span>Color and beam pattern</span><b>Light source card</b></div><div class="lawrow"><span>Power</span><b>${o.on?'on':'off'}</b></div>`+(o.mode==='converge'?`<div class="lawrow"><span>Beams cross</span><b>${fmtP(o.focus||40)} cm ahead (marked ✕)</b></div>`:'')}
+ else if(T==='bulb'){const pt=bulbPat(o);h=`<div class="lawrow"><span>Pattern</span><b>${pt==='all'?'all directions':pt==='cone'?o.arc+'° cone':o.rays+' parallel rays'}</b></div><div class="lawrow"><span>Power</span><b>${o.on!==false?'on':'off'}</b></div><div class="lawrow"><span>Color and pattern</span><b>Light source card</b></div>`}
+ else if(T==='aperture'){h=`<div class="big">${fmtP(Math.min(o.gap,o.len))} cm<small>opening</small></div><div class="lawrow"><span>Jaws</span><b>absorb all light</b></div>`}
+ else if(T==='slits'){const l=.55,t1=deg(Math.asin(Math.min(1,l/o.d))),t0=deg(Math.asin(Math.min(1,l/o.a))),q=o.d/o.a;
+  h=o.n>1?`<div class="big">θ₁ = ${t1.toFixed(3)}°<small>1st bright fringe, 550 nm</small></div>`:`<div class="big">θ₁ = ${t0.toFixed(3)}°<small>1st dark fringe, 550 nm</small></div>`;
+  if(o.n>1)h+=`<div class="lawrow"><span>Envelope 1st dark (sin θ = λ/a)</span><b>${t0.toFixed(3)}°</b></div><div class="lawrow"><span>Ratio d / a</span><b>${q.toFixed(2)}</b></div>`;
+  if(o.n>1&&Math.abs(q-Math.round(q))<1e-6&&q<=12)h+=`<div class="lawrow"><span>Missing orders</span><b style="color:var(--amber3)">m = ±${Math.round(q)}, ±${2*Math.round(q)} …</b></div>`;
+  if(o.n>2)h+=`<div class="lawrow"><span>Faint fringes between peaks</span><b>${o.n-2}</b></div>`}
+ else if(T==='grating'){const dg=1000/o.lines,a=l=>{const x=l/dg;return x<1?deg(Math.asin(x)).toFixed(1)+'°':'none'};
+  h=`<div class="big">d = ${dg.toFixed(3)} µm<small>line spacing</small></div><div class="lawrow"><span>1st order 450 / 550 / 650 nm</span><b>${a(.45)} / ${a(.55)} / ${a(.65)}</b></div><div class="lawrow"><span>Highest order at 550 nm</span><b>m = ${Math.floor(dg/.55-1e-9)}</b></div>`}
  else{const n=l=>nOf(o.mat,l,S.boost),nd=n(589),crit=deg(Math.asin(1/nd));
   h=`<div class="big">n = ${f3(nd)}<small>at 589 nm</small></div><div class="lawrow"><span>Violet 415 / red 650 nm</span><b>${f3(n(415))} / ${f3(n(650))}</b></div><div class="lawrow"><span>Critical angle θc</span><b>${f1(crit)}°</b></div>`;
   if(T==='prism'){const A=rad(o.apex),x=nd*Math.sin(A/2);h+=`<div class="lawrow"><span>Minimum deviation δ</span><b>${x<1?f1(deg(2*Math.asin(x)-A))+'°':'none (TIR)'}</b></div>`}
   if(S.boost>1)h+=`<div class="lawrow"><span>Dispersion</span><b style="color:var(--amber3)">exaggerated ×${S.boost}</b></div>`}
- box.innerHTML=h;
+ box.innerHTML=`<div class="lawrow"><span>Position</span><b>x ${f1(o.x)} · y ${f1(o.y)} cm</b></div>`+h;
 }
 
 /* ---------- laser card ---------- */
+function curSrc(){const s=S.sel;return s&&(s.type==='laser'||s.type==='bulb')?s:null}
 function syncLaser(){
- const L=S.laser;
- ['Single','Parallel','Fan'].forEach(m=>$('m'+m).setAttribute('aria-pressed',L.mode===m.toLowerCase()));
+ $('boost').value=S.boost;$('oBoost').textContent='×'+S.boost;
+ const L=curSrc();$('laserCard').hidden=!L;if(!L)return;
+ const B=L.type==='bulb',lc=COLORS.find(c=>c.id===L.color),on=L.on!==false,pt=B?bulbPat(L):L.mode;
+ $('lzPill').textContent=elLabel(L)+' · '+(L.color==='white'?'400–700 nm':L.color==='rainbow'?'rainbow':lc.lam+' nm');
+ $('lzPwr').setAttribute('aria-pressed',on);$('lzPwrT').textContent=on?'On':'Off';
+ $('lzModes').hidden=B;$('bzModes').hidden=!B;
+ document.querySelectorAll('[data-mode]').forEach(b=>b.setAttribute('aria-pressed',!B&&b.dataset.mode===pt));
+ document.querySelectorAll('[data-bmode]').forEach(b=>b.setAttribute('aria-pressed',B&&b.dataset.bmode===pt));
  $('colChips').querySelectorAll('.chip').forEach(c=>c.setAttribute('aria-pressed',c.dataset.col===L.color));
- $('rowCount').hidden=L.mode==='single';$('rowSpacing').hidden=L.mode!=='parallel';$('rowSpread').hidden=L.mode!=='fan';
+ $('rowCount').hidden=!B&&pt==='single';$('rowSpacing').hidden=!(pt==='parallel'||pt==='converge');$('rowFocus').hidden=B||pt!=='converge';$('rowSpread').hidden=!(pt==='fan'||pt==='cone');
+ $('lblCount').textContent=B?'Rays':'Beams';$('lblSpread').textContent=B?'Cone angle':'Spread';
+ const cnt=$('lzCount'),spr=$('lzSpread');cnt.min=B?4:2;cnt.max=B?72:11;spr.min=B?5:4;spr.max=B?355:60;spr.step=B?5:1;
  const set=(id,v,o,t)=>{if(document.activeElement!==$(id))$(id).value=v;$(o).textContent=t};
- set('lzCount',L.count,'oCount',L.count);set('lzSpacing',L.spacing,'oSpacing',L.spacing+' cm');set('lzSpread',L.spread,'oSpread',L.spread+'°');set('lzAng',clamp(L.ang,-90,90),'oAng',f1(L.ang)+'°');
- set('boost',S.boost,'oBoost','×'+S.boost);
+ const n=B?L.rays:L.count,sp=L.spacing||1.5,a=B?L.arc:L.spread;
+ const fc=L.focus||40;set('lzFocus',fc,'oFocus',fmtP(fc)+' cm');
+ set('lzCount',n,'oCount',n);set('lzSpacing',sp,'oSpacing',sp+' cm');set('lzSpread',a,'oSpread',a+'°');set('lzAng',L.ang,'oAng',f1(L.ang)+'°');
 }
-$('colChips').innerHTML=COLORS.map(c=>{const col=c.lam?css((()=>{const r=wl2rgb(c.lam),m=Math.max(...r);return r.map(v=>v/m)})()):'#fff';
- return `<button class="chip" data-col="${c.id}" aria-pressed="false"><i style="background:${c.lam?col:'linear-gradient(90deg,#f00,#ff0,#0f0,#0ff,#00f,#f0f)'};color:${col}"></i>${c.nm}${c.lam?` <small>${c.lam}</small>`:''}</button>`}).join('');
-$('colChips').onclick=e=>{const b=e.target.closest('[data-col]');if(!b)return;S.laser.color=b.dataset.col;syncLaser();dirty=true};
-document.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>{S.laser.mode=b.dataset.mode;syncLaser();dirty=true});
-[['lzCount','count'],['lzSpacing','spacing'],['lzSpread','spread'],['lzAng','ang']].forEach(([id,k])=>$(id).oninput=()=>{S.laser[k]=+$(id).value;syncLaser();if(S.sel==='laser')syncSel();dirty=true});
+function colChip(c,attr,pr){const col=c.lam?css((()=>{const r=wl2rgb(c.lam),m=Math.max(...r);return r.map(v=>v/m)})()):'#fff';
+ return `<button class="chip" data-${attr}="${c.id}" aria-pressed="${!!pr}"><i style="background:${c.id==='rainbow'?'linear-gradient(180deg,#ff4040,#ffd040,#40ff70,#4090ff,#a040ff)':c.lam?col:'linear-gradient(90deg,#f00,#ff0,#0f0,#0ff,#00f,#f0f)'};color:${col}"></i>${c.nm}${c.lam?` <small>${c.lam}</small>`:''}</button>`}
+$('colChips').innerHTML=COLORS.map(c=>colChip(c,'col',false)).join('');
+function withL(f){const L=curSrc();if(!L)return;f(L);syncLaser();if(S.sel===L)syncSel();dirty=true}
+$('lzPwr').onclick=()=>withL(L=>L.on=!(L.on!==false));
+document.querySelectorAll('[data-bmode]').forEach(b=>b.onclick=()=>withL(L=>{L.pattern=b.dataset.bmode;if(L.pattern==='cone'&&L.arc>=355)L.arc=60;if(L.pattern==='parallel'&&L.rays>15)L.rays=9;if(!L.spacing)L.spacing=1.5}));
+$('colChips').onclick=e=>{const b=e.target.closest('[data-col]');if(b)withL(L=>L.color=b.dataset.col)};
+document.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>withL(L=>L.mode=b.dataset.mode));
+[['lzFocus','focus','focus'],['lzCount','count','rays'],['lzSpacing','spacing','spacing'],['lzSpread','spread','arc'],['lzAng','ang','ang']].forEach(([id,k,kb])=>$(id).oninput=()=>withL(L=>L[L.type==='bulb'?kb:k]=+$(id).value));
 $('boost').oninput=()=>{S.boost=+$('boost').value;syncLaser();syncSel();dirty=true};
 [['tNormals','normals'],['tFocal','focal'],['tVirtual','virtual'],['tGrid','grid']].forEach(([id,k])=>$(id).onchange=()=>{S.show[k]=$(id).checked;dirty=true});
 function syncShow(){$('tNormals').checked=S.show.normals;$('tFocal').checked=S.show.focal;$('tVirtual').checked=S.show.virtual;$('tGrid').checked=S.show.grid}
 
 /* ---------- actions ---------- */
 const normA=a=>{a=((a+180)%360+360)%360-180;return Math.round(a*100)/100};
-function select(o){if(S.sel!==o){S.sel=o;buildSel()}dirty=true}
-function addEl(type,x,y){const el={id:S.nid++,type,x,y,ang:DEF[type].ang,...DEF[type].make()};S.els.push(el);select(el);toast(`Added ${DEF[type].name.toLowerCase()}`)}
-function dup(){const o=S.sel;if(!o||o==='laser')return;const c={...o,id:S.nid++,x:o.x+4,y:o.y-4};S.els.push(c);select(c)}
-function del(){const o=S.sel;if(!o||o==='laser'){if(o==='laser')toast('The laser stays on the bench');return}S.els=S.els.filter(e=>e!==o);select(null)}
+function curLaser(){const s=S.sel;if(s&&s.type==='laser')return s;if(S.lastLaser&&S.els.includes(S.lastLaser))return S.lastLaser;return S.els.find(e=>e.type==='laser')||null}
+function select(o){if(S.sel!==o){S.sel=o;if(o&&o.type==='laser')S.lastLaser=o;buildSel();syncLaser()}dirty=true}
+function addEl(type,x,y){x=snapP(x);y=snapP(y);const el={id:S.nid++,type,x,y,ang:DEF[type].ang,...DEF[type].make()};S.els.push(el);select(el);toast(`Added ${DEF[type].name.toLowerCase()}`)}
+function dup(){const o=S.sel;if(!o)return;const st=S.gsnap||4,c={...o,id:S.nid++,x:snapP(o.x+Math.max(st,4)),y:snapP(o.y-Math.max(st,4))};S.els.push(c);select(c)}
+function del(){const o=S.sel;if(!o)return;S.els=S.els.filter(e=>e!==o);if(S.lastLaser===o)S.lastLaser=null;select(null);syncLaser()}
 let tt;function toast(m){const t=$('toast');t.textContent=m;t.classList.add('show');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('show'),1800)}
 function fitView(){
- const L=S.laser;let x0=L.x-9,x1=L.x+40,y0=L.y-12,y1=L.y+12;
- for(const el of S.els){const b=localBox(el),r=Math.max(Math.abs(b.x0),Math.abs(b.x1),Math.abs(b.y0),Math.abs(b.y1));x0=Math.min(x0,el.x-r);x1=Math.max(x1,el.x+r);y0=Math.min(y0,el.y-r);y1=Math.max(y1,el.y+r)}
- x1+=10;y0-=6;y1+=6;
+ let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;const inc=(x,y,r)=>{x0=Math.min(x0,x-r);x1=Math.max(x1,x+r);y0=Math.min(y0,y-r);y1=Math.max(y1,y+r)};
+ for(const el of S.els){const b=localBox(el);inc(el.x,el.y,Math.max(Math.abs(b.x0),Math.abs(b.x1),Math.abs(b.y0),Math.abs(b.y1)));if(el.type==='laser'){const f=add(V(el.x,el.y),mul(dirOf(el.ang),30));inc(f.x,f.y,6)}}
+ if(x0>x1){x0=-10;x1=60;y0=-25;y1=25}
+ x0-=2;x1+=10;y0-=6;y1+=6;
  const sc=Math.min(W/(x1-x0),H/(y1-y0))*0.94;view.sc=view.fit=clamp(sc,1.5,40);view.cx=(x0+x1)/2;view.cy=(y0+y1)/2;dirty=true;
 }
 function loadPreset(p){
- S.laser={...LASER0,...p.laser};S.els=p.els.map(e=>({id:S.nid++,...e}));S.boost=p.boost||1;
+ const els=p.els.map(e=>({id:S.nid++,...e}));
+ if(!(p.laser&&p.laser.on===false))els.unshift({id:S.nid++,type:'laser',...LASER0,...p.laser});
+ S.els=els;S.lastLaser=null;S.boost=p.boost||1;
  S.show={normals:true,focal:true,virtual:false,grid:S.show.grid,...(p.show||{})};
  S.sel=null;buildSel();syncLaser();syncShow();fitView();
  $('presetChips').querySelectorAll('.chip').forEach(c=>c.setAttribute('aria-pressed',c.dataset.p===p.id));
 }
 $('presetChips').innerHTML=PRESETS.map(p=>`<button class="chip" data-p="${p.id}" aria-pressed="false">${p.name}</button>`).join('');
 $('presetChips').onclick=e=>{const b=e.target.closest('[data-p]');if(b)loadPreset(PRESETS.find(p=>p.id===b.dataset.p))};
-document.querySelectorAll('[data-snap]').forEach(b=>b.onclick=()=>{S.snap=+b.dataset.snap;document.querySelectorAll('[data-snap]').forEach(x=>x.setAttribute('aria-pressed',x===b))});
+const SNAPKEY='opticsBench.snap';
+try{const v=JSON.parse(localStorage.getItem(SNAPKEY)||'null');if(v){if([0,5,15,45].includes(v.a))S.snap=v.a;if([0,1,5].includes(v.g))S.gsnap=v.g}}catch(e){}
+function syncSnap(){document.querySelectorAll('[data-snap]').forEach(x=>x.setAttribute('aria-pressed',+x.dataset.snap===S.snap));document.querySelectorAll('[data-gsnap]').forEach(x=>x.setAttribute('aria-pressed',+x.dataset.gsnap===S.gsnap))}
+function saveSnap(){syncSnap();dirty=true;try{localStorage.setItem(SNAPKEY,JSON.stringify({a:S.snap,g:S.gsnap}))}catch(e){}}
+document.querySelectorAll('[data-snap]').forEach(b=>b.onclick=()=>{S.snap=+b.dataset.snap;saveSnap()});
+document.querySelectorAll('[data-gsnap]').forEach(b=>b.onclick=()=>{S.gsnap=+b.dataset.gsnap;if(S.gsnap)toast(`Parts snap to ${S.gsnap} cm grid nodes as you drag`);saveSnap()});
+syncSnap();
+// Fold-away cards (View, Experiments): closed by default, each viewer's choice remembered.
+const FOLDKEY='opticsBench.folds';let folds={};try{folds=JSON.parse(localStorage.getItem(FOLDKEY)||'{}')||{}}catch(e){}
+document.querySelectorAll('.tgl').forEach(b=>{const body=$(b.getAttribute('aria-controls')),set=o=>{b.setAttribute('aria-expanded',o);b.querySelector('span').textContent=o?'Hide':'Show';body.hidden=!o};
+ set(!!folds[body.id]);b.onclick=()=>{const o=b.getAttribute('aria-expanded')!=='true';set(o);folds[body.id]=o;try{localStorage.setItem(FOLDKEY,JSON.stringify(folds))}catch(e){}}});
 let armT;$('clearBtn').onclick=()=>{const b=$('clearBtn');if(b.classList.contains('arm')){clearTimeout(armT);b.classList.remove('arm');$('clearTxt').textContent='Clear bench';S.els=[];select(null);$('presetChips').querySelectorAll('.chip').forEach(c=>c.setAttribute('aria-pressed','false'));toast('Bench cleared')}else{b.classList.add('arm');$('clearTxt').textContent='Click again to clear';armT=setTimeout(()=>{b.classList.remove('arm');$('clearTxt').textContent='Clear bench'},2500)}};
 
 /* ---------- pointer ---------- */
 let drag=null;
 const ptr=e=>{const r=cv.getBoundingClientRect();return V(e.clientX-r.left,e.clientY-r.top)};
-function snapA(a,shift){const st=shift?15:S.snap;return normA(st?Math.round(a/st)*st:Math.round(a*2)/2)}
+function snapA(a,shift){const st=shift?45:S.snap;return normA(st?Math.round(a/st)*st:Math.round(a*2)/2)}
+function snapP(v,shift){const st=shift?5:S.gsnap;return st?Math.round(v/st)*st:Math.round(v*10)/10}
 cv.addEventListener('pointerdown',e=>{
  const s=ptr(e),P=tw(s.x,s.y);cv.setPointerCapture(e.pointerId);
  if(S.sel){const h=ts(handleOf(S.sel).h);if(Math.hypot(h.x-s.x,h.y-s.y)<13){drag={mode:'rot',o:S.sel};cv.classList.add('dragging');return}}
  const hit=hitTest(P);
- if(hit){select(hit);const t=hit==='laser'?S.laser:hit;drag={mode:'move',o:t,off:sub(P,V(t.x,t.y))};cv.classList.add('dragging')}
+ if(hit){select(hit);const t=hit;drag={mode:'move',o:t,off:sub(P,V(t.x,t.y))};cv.classList.add('dragging')}
  else drag={mode:'pan',s,c:V(view.cx,view.cy),moved:false};
 });
 cv.addEventListener('pointermove',e=>{
  if(!drag){const s=ptr(e),P=tw(s.x,s.y);let over=!!hitTest(P);if(S.sel){const h=ts(handleOf(S.sel).h);if(Math.hypot(h.x-s.x,h.y-s.y)<13)over=true}cv.style.cursor=over?'pointer':'grab';return}
  const s=ptr(e),P=tw(s.x,s.y);
- if(drag.mode==='move'){drag.o.x=Math.round((P.x-drag.off.x)*10)/10;drag.o.y=Math.round((P.y-drag.off.y)*10)/10;syncSel()}
- else if(drag.mode==='rot'){const H2=handleOf(drag.o),t=drag.o==='laser'?S.laser:drag.o,c=drag.o==='laser'?H2.anchor:V(t.x,t.y);
-  if(drag.o==='laser'){const L=S.laser;t.ang=snapA(deg(Math.atan2(P.y-L.y,P.x-L.x)-H2.off),e.shiftKey)}
-  else t.ang=snapA(deg(Math.atan2(P.y-c.y,P.x-c.x)-H2.off),e.shiftKey);
+ if(drag.mode==='move'){drag.o.x=snapP(P.x-drag.off.x,e.shiftKey);drag.o.y=snapP(P.y-drag.off.y,e.shiftKey);syncSel()}
+ else if(drag.mode==='rot'){const H2=handleOf(drag.o),t=drag.o;t.ang=snapA(deg(Math.atan2(P.y-t.y,P.x-t.x)-H2.off),e.shiftKey);
   syncSel();syncLaser()}
  else{const dx=s.x-drag.s.x,dy=s.y-drag.s.y;if(Math.abs(dx)+Math.abs(dy)>3)drag.moved=true;view.cx=drag.c.x-dx/view.sc;view.cy=drag.c.y+dy/view.sc}
  dirty=true;
@@ -686,13 +980,13 @@ document.querySelectorAll('.part').forEach(b=>{
 window.addEventListener('keydown',e=>{
  const inField=e.target.tagName==='INPUT';const o=S.sel;
  if(e.key==='Escape'){select(null);return}
- if(!o)return;const t=o==='laser'?S.laser:o;
+ if(!o)return;const t=o;
  if((e.key==='Delete'||e.key==='Backspace')&&!inField){e.preventDefault();del();return}
  if((e.key==='r'||e.key==='R')&&!inField){const st=S.snap||1;t.ang=normA(t.ang+(e.shiftKey?-st:st))}
  else if(e.key==='['&&!inField)t.ang=normA(t.ang+.5);
  else if(e.key===']'&&!inField)t.ang=normA(t.ang-.5);
  else if((e.key==='d'||e.key==='D')&&!inField&&!e.metaKey&&!e.ctrlKey){dup();return}
- else if(e.key.startsWith('Arrow')&&!inField){e.preventDefault();const st=e.shiftKey?2:.5;if(e.key==='ArrowLeft')t.x-=st;if(e.key==='ArrowRight')t.x+=st;if(e.key==='ArrowUp')t.y+=st;if(e.key==='ArrowDown')t.y-=st;t.x=Math.round(t.x*10)/10;t.y=Math.round(t.y*10)/10}
+ else if(e.key.startsWith('Arrow')&&!inField){e.preventDefault();const st=S.gsnap?S.gsnap*(e.shiftKey?5:1):(e.shiftKey?2:.5);if(e.key==='ArrowLeft')t.x-=st;if(e.key==='ArrowRight')t.x+=st;if(e.key==='ArrowUp')t.y+=st;if(e.key==='ArrowDown')t.y-=st;t.x=snapP(t.x);t.y=snapP(t.y)}
  else return;
  syncSel();syncLaser();dirty=true;
 });
@@ -702,3 +996,5 @@ new ResizeObserver(()=>{const first=W<=1;resize();if(first)fitView()}).observe($
 resize();loadPreset(PRESETS[0]);
 (function loop(){if(dirty)render();requestAnimationFrame(loop)})();
 </script>
+
+</body></html>

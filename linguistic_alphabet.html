@@ -197,7 +197,7 @@ table.ipa{border-collapse:separate;border-spacing:0;margin:0 auto;font-size:clam
 <header>
   <div class="brand">
     <div class="logo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10c0-4 3.6-7 8-7s8 3 8 7c0 2-1 3.6-2.4 4.6L18 21h-5l-1-3"/><path d="M8.5 11.5c1.2 1.4 2.4 2 3.6 2s2.2-.6 3-1.6"/><path d="M2 15.5h1.5M2 18.5h3"/></svg></div>
-    <h1><span class="grad">Linguistic Alphabet</span> <span class="badge-v">v1.5</span></h1>
+    <h1><span class="grad">Linguistic Alphabet</span> <span class="badge-v">v1.7</span></h1>
   </div>
   <div class="hctl">
     <div class="seg" role="group" aria-label="View" data-seg="mode"><button data-v="C">Consonants</button><button data-v="V">Vowels</button><button data-v="W">Word Builder</button></div>
@@ -720,20 +720,21 @@ function audioInit(){
   const fin=ctx.createGain();vG.connect(fin);aG.connect(fin);
   const bp=[500,1500,2500].map(f=>{const b=ctx.createBiquadFilter();b.type='bandpass';b.frequency.value=f;fin.connect(b);const g=ctx.createGain();g.gain.value=1;b.connect(g);g.connect(master);return [b,g]});
   const nf=ctx.createBiquadFilter();nf.type='bandpass';nf.frequency.value=260;nf.Q.value=4;const nG=ctx.createGain();nG.gain.value=0;fin.connect(nf);nf.connect(nG);nG.connect(master);
-  const nz=noise(),fF=ctx.createBiquadFilter(),fF2=ctx.createBiquadFilter();fF.type=fF2.type='bandpass';fF.frequency.value=4000;fF2.frequency.value=7000;
+  const nz0=noise(),hp1=ctx.createBiquadFilter(),hp2=ctx.createBiquadFilter();hp1.type=hp2.type='highpass';hp1.frequency.value=hp2.frequency.value=300;hp1.Q.value=hp2.Q.value=.6;nz0.connect(hp1);hp1.connect(hp2);const nz=hp2;
+  const fF=ctx.createBiquadFilter(),fF2=ctx.createBiquadFilter();fF.type=fF2.type='bandpass';fF.frequency.value=4000;fF2.frequency.value=7000;
   const fG=ctx.createGain(),fG2=ctx.createGain();fG.gain.value=fG2.gain.value=0;nz.connect(fF);nz.connect(fF2);fF.connect(fG);fF2.connect(fG2);
   /* mG: frication amplitude-modulated by the glottal pulses (voiced fricatives buzz *through* the hiss, as in real speech) */
   const mG=ctx.createGain();mG.gain.value=1;const dG=ctx.createGain();dG.gain.value=0;osc.connect(dG);dG.connect(mG.gain);
-  fG.connect(mG);fG2.connect(mG);const fMix=ctx.createGain();fMix.gain.value=.45;mG.connect(fMix);fMix.connect(comp);
-  AU.P={f0:osc.frequency,vA:vG.gain,aA:aG.gain,fA:fG.gain,fF:fF.frequency,fQ:fF.Q,fB:fG2.gain,fF2:fF2.frequency,fQ2:fF2.Q,fM:dG.gain,F1:bp[0][0].frequency,F2:bp[1][0].frequency,F3:bp[2][0].frequency,Q1:bp[0][0].Q,Q2:bp[1][0].Q,Q3:bp[2][0].Q,A1:bp[0][1].gain,A2:bp[1][1].gain,A3:bp[2][1].gain,nA:nG.gain};
+  fG.connect(mG);fG2.connect(mG);const fLP=ctx.createBiquadFilter();fLP.type='lowpass';fLP.frequency.value=10000;fLP.Q.value=.5;const fMix=ctx.createGain();fMix.gain.value=.34;mG.connect(fLP);fLP.connect(fMix);fMix.connect(comp);
+  AU.P={f0:osc.frequency,vA:vG.gain,aA:aG.gain,fA:fG.gain,fF:fF.frequency,fQ:fF.Q,fB:fG2.gain,fF2:fF2.frequency,fQ2:fF2.Q,fM:dG.gain,hF1:hp1.frequency,hF2:hp2.frequency,F1:bp[0][0].frequency,F2:bp[1][0].frequency,F3:bp[2][0].frequency,Q1:bp[0][0].Q,Q2:bp[1][0].Q,Q3:bp[2][0].Q,A1:bp[0][1].gain,A2:bp[1][1].gain,A3:bp[2][1].gain,nA:nG.gain};
   return ctx;
 }
-const pval=(p,k)=>k==='Q1'?p.F1/80:k==='Q2'?p.F2/100:k==='Q3'?p.F3/150:p[k];
-const baseP=()=>({f0:F0B(),vA:0,aA:0,fA:0,fF:4000,fQ:1,fB:0,fF2:7000,fQ2:1,fM:0,F1:500,F2:1500,F3:2500,A1:1,A2:.9,A3:.6,nA:0});
+const pval=(p,k)=>k==='hF1'||k==='hF2'?p.hF:k==='Q1'?p.F1/80:k==='Q2'?p.F2/100:k==='Q3'?p.F3/150:p[k];
+const baseP=()=>({f0:F0B(),vA:0,aA:0,fA:0,fF:4000,fQ:1,fB:0,fF2:7000,fQ2:1,fM:0,hF:300,F1:500,F2:1500,F3:2500,A1:1,A2:.9,A3:.6,nA:0});
 const CLICK={'ʘ':[1100,1.2,2.75,.012],'ǀ':[4200,1,2.75,.03],'ǃ':[2000,5,3.75,.008],'ǂ':[3000,3,3.5,.008],'ǁ':[3600,1,2.75,.03]};
 const BURST={ep:[900,1,1.5],bl:[900,.8,2.5],ld:[1200,.7,1.5],dn:[4500,1,2.0],al:[4200,1.3,2.5],pa:[3000,2,2.5],rf:[2800,2,2.25],pl:[3300,2,2.25],vl:[1900,3,2.75],uv:[1300,2.5,2.25],ph:[1100,1.5,1.5]};
-const FRIC={bl:[1000,.7,.06,3000,.6,.03],ld:[1800,.6,.035,7000,.8,.05],dn:[2600,.6,.025,7500,.8,.04],al:[5600,1.7,.21,8200,1.3,.11],pa:[2700,1.9,.23,4800,1.3,.10],rf:[2300,1.9,.20,4200,1.3,.08],alp:[3800,1.9,.20,6000,1.3,.08],pl:[3600,2.2,.18,5600,1.3,.06],vl:[1600,2.6,.30,3200,1.6,.10],uv:[1100,2.6,.30,2500,1.6,.10],ph:[1000,1.3,.24,2200,1,.10],ep:[900,1.1,.28,2000,1,.10],lv:[1200,1.1,.18,3000,1,.06],sx:[2000,1.6,.34,3600,1.5,.14],lat:[4300,1.4,.2,6500,1.1,.08]};
-const fz2=(z,v,fs)=>({fA:z[2]*(v?.6:1),fF:z[0]*fs,fQ:z[1],fB:z[5]*(v?.6:1),fF2:z[3]*fs,fQ2:z[4],fM:v?.8:0});
+const FRIC={bl:[1000,.7,.06,3000,.6,.03,500],ld:[1800,.6,.035,7000,.8,.05,1400],dn:[2600,.6,.025,7500,.8,.04,1800],al:[5600,1.7,.21,8200,1.3,.11,3600],pa:[2700,1.9,.23,4800,1.3,.10,1800],rf:[2300,1.9,.20,4200,1.3,.08,1600],alp:[3800,1.9,.20,6000,1.3,.08,2600],pl:[3600,2.2,.18,5600,1.3,.06,2400],vl:[1600,2.6,.30,3200,1.6,.10,800],uv:[1100,2.6,.30,2500,1.6,.10,600],ph:[1000,1.3,.24,2200,1,.10,500],ep:[900,1.1,.28,2000,1,.10,450],lv:[1200,1.1,.18,3000,1,.06,700],sx:[2000,1.6,.34,3600,1.5,.14,1400],lat:[4300,1.4,.2,6500,1.1,.08,2400]};
+const fz2=(z,v,fs)=>({fA:z[2]*(v?.6:1),fF:z[0]*fs,fQ:z[1],fB:z[5]*(v?.6:1),fF2:z[3]*fs,fQ2:z[4],fM:v?.8:0,hF:z[6]*fs});
 const NAS={bl:1000,ld:1100,al:1500,rf:1450,pl:2100,vl:1950,uv:1300};
 const APX={'ɥ':[280,1800,2200],w:[300,700,2200],'ʍ':[300,700,2200],j:[280,2250,2900],'ɹ':[350,1150,1550],'ɻ':[350,1300,1700],l:[380,1000,2700],'ɭ':[360,1200,2300],'ʎ':[300,2100,2800],'ʟ':[350,1100,2400],'ʋ':[350,1200,2300],'ɰ':[320,1250,2400]};
 function locus(place,nv,fs){
@@ -752,17 +753,17 @@ function buildFrames(segs,slow){
   const nextV=i=>{for(let k=i+1;k<N;k++)if(segs[k].ph.type!=='C')return fv(segs[k].ph);return null};
   segs.forEach((sg,i)=>{
     const ph=sg.ph,prog=N>1?i/(N-1):0,f0=F0*(1.1-.22*prog)*(sg.stress?1.13:1);
-    const t0=t;let tmid=null;
+    const t0=t;let tmid=null;const H=sg.hold||1;
     if(ph.type!=='C'){
       const A=ph.type==='D'?VW[ph.parts[0]]:ph,B=ph.type==='D'?VW[ph.parts[1]]:null;
       let dur=sg.dur||(sg.stress?.2:.14);if(i===N-1)dur+=.07;if(B)dur+=.08;
-      key(.035,Object.assign(fv(A),{vA:1,aA:0,fA:0,fB:0,fM:0,nA:0,A2:.9,A3:.6,f0}));
+      key(.035,Object.assign(fv(A),{vA:1,aA:0,fA:0,fB:0,fM:0,nA:0,hF:300,A2:.9,A3:.6,f0}));
       if(B){key(dur*.3);tmid=t;key(dur*.5,Object.assign(fv(B),{f0:f0*.95}));key(Math.max(.001,dur*.2-.035))}
       else key(dur-.035,{f0:f0*.96});
     }else{
       const c=ph,v=c.v,m=c.manner,nv=nextV(i)||{F1:500*fs,F2:1500*fs,F3:2500*fs},L=locus(c.place,nextV(i),fs);
       if(m==='pl'||m==='af'){
-        key(.02,{vA:v?.12:0,aA:0,fA:0,nA:0,F1:220*fs,F2:L[0],F3:L[1],f0});key(.05);
+        key(.02,{vA:v?.12:0,aA:0,fA:0,nA:0,hF:300,F1:220*fs,F2:L[0],F3:L[1],f0});key(.05);
         if(c.s!=='ʔ'){
           const b=BURST[c.place]||BURST.al;
           key(.003,{fA:b[2],fF:b[0]*fs,fQ:b[1]});key(.012,{fA:b[2]*.5});
@@ -774,31 +775,31 @@ function buildFrames(segs,slow){
         }else key(.01);
       }else if(m==='ck'){
         const z=CLICK[c.s]||CLICK['ǃ'];
-        key(.02,{vA:0,aA:0,fA:0,nA:0,f0});key(.05);key(.004,{fA:z[2],fF:z[0]*fs,fQ:z[1]});key(z[3],{fA:z[2]*.4});key(.008,{fA:0});key(.035);
+        key(.02,{vA:0,aA:0,fA:0,nA:0,hF:300,f0});key(.05);key(.004,{fA:z[2],fF:z[0]*fs,fQ:z[1]});key(z[3],{fA:z[2]*.4});key(.008,{fA:0});key(.035);
       }else if(m==='im'){
         const b=BURST[c.place]||BURST.al;
-        key(.02,{vA:.45,aA:0,fA:0,nA:0,F1:220*fs,F2:L[0],F3:L[1],f0:f0*.95});key(.05,{f0:f0*.8});key(.003,{fA:.5,fF:b[0]*fs,fQ:b[1]});key(.01,{fA:0,f0});
+        key(.02,{vA:.45,aA:0,fA:0,nA:0,hF:300,F1:220*fs,F2:L[0],F3:L[1],f0:f0*.95});key(.05,{f0:f0*.8});key(.003,{fA:.5,fF:b[0]*fs,fQ:b[1]});key(.01,{fA:0,f0});
       }else if(m==='ej'){
-        if(c.s==='sʼ'){key(.02,{vA:0,aA:0,fA:0,nA:0,f0});key(.03);key(.008,Object.assign(fz2(FRIC.al,0,fs),{fA:.9}));key(.065);key(.012,{fA:0,fB:0});key(.05)}
-        else{const b=BURST[c.place]||BURST.al;key(.02,{vA:0,aA:0,fA:0,nA:0,F1:220*fs,F2:L[0],F3:L[1],f0});key(.05);key(.004,{fA:b[2]*1.2,fF:b[0]*fs,fQ:b[1]});key(.01,{fA:b[2]*.6});key(.005,{fA:0});key(.055)}
+        if(c.s==='sʼ'){key(.02,{vA:0,aA:0,fA:0,nA:0,hF:300,f0});key(.03);key(.008,Object.assign(fz2(FRIC.al,0,fs),{fA:.9}));key(.065);key(.012,{fA:0,fB:0});key(.05)}
+        else{const b=BURST[c.place]||BURST.al;key(.02,{vA:0,aA:0,fA:0,nA:0,hF:300,F1:220*fs,F2:L[0],F3:L[1],f0});key(.05);key(.004,{fA:b[2]*1.2,fF:b[0]*fs,fQ:b[1]});key(.01,{fA:b[2]*.6});key(.005,{fA:0});key(.055)}
       }else if(m==='lt'){key(.015,{vA:.25,F1:280*fs,F2:1000*fs,F3:L[1],fA:0,aA:0,nA:0,f0});key(.015);
       }else if(m==='na'){
-        key(.03,{vA:.6,nA:.6,F1:260*fs,F2:(NAS[c.place]||1500)*fs,F3:2400*fs,A2:.25,A3:.15,fA:0,aA:0,f0});key(.07);key(.01,{nA:0,A2:.9,A3:.6});
+        key(.03,{vA:.6,nA:.6,F1:260*fs,F2:(NAS[c.place]||1500)*fs,F3:2400*fs,A2:.25,A3:.15,fA:0,aA:0,f0});key(.07*H);key(.01,{nA:0,A2:.9,A3:.6});
       }else if(m==='fr'||m==='lf'){
-        if(c.place==='gl'){key(.03,Object.assign({aA:v?1.6:2.6,vA:v?.35:0,fA:0,nA:0,f0},nv));key(.08)}
+        if(c.place==='gl'){key(.03,Object.assign({aA:v?1.6:2.6,vA:v?.35:0,fA:0,nA:0,hF:300,f0},nv));key(.08*H)}
         else{const z=(m==='lf'?FRIC.lat:FRIC[c.place])||FRIC.al,ap=APX[c.s];
           const o=Object.assign(fz2(z,v,fs),{vA:v?.32:0,aA:0,nA:0,F1:300*fs,F2:L[0],F3:L[1],f0});
           if(ap)Object.assign(o,{F1:ap[0]*fs,F2:ap[1]*fs,F3:ap[2]*fs});
-          key(.035,o);key(v?.075:.095);key(.03,{fA:0,fB:0,fM:0});}
+          key(.035,o);key((v?.075:.095)*H);key(.03,{fA:0,fB:0,fM:0});}
       }else if(m==='ap'||m==='la'){
         const ap=APX[c.s]||[350,1200,2400];
-        key(.04,{vA:.75,aA:0,fA:0,nA:0,F1:ap[0]*fs,F2:ap[1]*fs,F3:ap[2]*fs,A3:(c.s==='ɹ'||c.s==='ɻ')?.4:.5,f0});key(.05);key(.001,{A3:.6});
+        key(.04,{vA:.75,aA:0,fA:0,nA:0,hF:300,F1:ap[0]*fs,F2:ap[1]*fs,F3:ap[2]*fs,A3:(c.s==='ɹ'||c.s==='ɻ')?.4:.5,f0});key(.05*H);key(.001,{A3:.6});
       }else if(m==='tp'){key(.015,{vA:.2,F1:250*fs,F2:L[0],F3:L[1],fA:0,aA:0,nA:0,f0});key(.015)}
-      else if(m==='tr'){key(.01,{fA:0,aA:0,nA:0,f0,F2:L[0],F3:L[1]});for(let r=0;r<3;r++){key(.012,{vA:.15,F1:250*fs});key(.01);key(.012,{vA:.75,F1:450*fs});key(.01)}}
+      else if(m==='tr'){key(.01,{fA:0,aA:0,nA:0,f0,F2:L[0],F3:L[1]});for(let r=0;r<Math.round(3*H);r++){key(.012,{vA:.15,F1:250*fs});key(.01);key(.012,{vA:.75,F1:450*fs});key(.01)}}
     }
     segT.push({i:sg.i,t0,t1:t,tmid,ph});
   });
-  key(.06,{vA:0,aA:0,fA:0,nA:0});
+  key(.06,{vA:0,aA:0,fA:0,nA:0,hF:300});
   return {fr,segT};
 }
 let PLAY=null;
@@ -1069,7 +1070,7 @@ function buildChart(){
   $('cNP').innerHTML=[['Clicks',['ʘ','ǀ','ǃ','ǂ','ǁ']],['Voiced implosives',['ɓ','ɗ','ʄ','ɠ','ʛ']],['Ejectives',['pʼ','tʼ','kʼ','sʼ']]].map(g=>`<div class="others"><span class="lab">${g[0]}</span>${g[1].map(sb).join('')}</div>`).join('');
   $('cOthers').innerHTML='<span class="lab">Other symbols</span>'+['w','ʍ','ɥ','ʜ','ʢ','ʡ','ɕ','ʑ','ɺ','ɧ'].map(sb).join('')+'<span class="lab" style="margin-left:10px">Affricates</span>'+['tʃ','dʒ','ts','dz'].map(sb).join('');
   $('vC').addEventListener('click',e=>{
-    const b=e.target.closest('.sym');if(b){showC(b.dataset.s);playC(b.dataset.s,'best');return}
+    const b=e.target.closest('.sym');if(b){showC(b.dataset.s);playC(b.dataset.s,'alone');return}
     const th=e.target.closest('th[data-place],th[data-manner]');if(th)showTerm(th.dataset.place,th.dataset.manner);
   });
 }
@@ -1092,7 +1093,7 @@ function playC(s,how){
   stopRec();
   let segs;
   if(how==='ctx')segs=[{ph:a,stress:1,i:0},{ph:c,i:1},{ph:a,i:2}];
-  else{segs=[{ph:c,i:0}];if(STOPLIKE.includes(c.manner))segs.push({ph:schwa,i:1,dur:.12})}
+  else segs=[{ph:c,i:0,hold:4}];
   playSegs(segs,{rest:stateFor(c)});
 }
 function showC(s,quiet){
@@ -1108,12 +1109,12 @@ function showC(s,quiet){
    <div class="chip"><b>${mn[0]}</b><span>${mn[1]}</span></div>
   </div>
   <div class="ex">Heard in: ${c.ex}</div>
-  <div class="btns">${REC[c.s]?'<button class="btn pri" id="pR">▶ Recording</button>':''}<button class="btn${REC[c.s]?'':' pri'}" id="pA">▶ Synth [a${esc(c.s)}a]</button><button class="btn" id="pB">▶ ${STOPLIKE.includes(c.manner)?'['+esc(c.s)+'ə]':'Alone'}</button>${pair?`<button class="btn" id="pP">Pair: ${esc(pair.s)}</button>`:''}</div>
+  <div class="btns"><button class="btn pri" id="pB">▶ Alone</button><button class="btn" id="pA">▶ Between vowels [a${esc(c.s)}a]</button>${REC[c.s]?'<button class="btn" id="pR" title="Wikimedia Commons recording; some include vowels">▶ Recording</button>':''}${pair?`<button class="btn" id="pP">Pair: ${esc(pair.s)}</button>`:''}</div>
   <div class="recstat" id="recStat"></div>
-  <div class="note">${c.eng?'<b>English sound.</b> Try it in the Word Builder.':ALLO[c.s]?ALLO[c.s]+' Find it in the Word Builder palette.':'<b>Not an English phoneme</b> — but it is a real speech sound in other languages. Switch the Word Builder to <b>All IPA</b> to use it.'} The voice is a simple <b>formant synthesizer</b>: buzz from the “vocal folds” shaped by tuned filters, plus hiss for fricatives. The <b>Synth</b> buttons use a simple formant synthesizer — robotic on purpose, so you hear the ingredients; <b>Recording</b> plays a real phonetician.</div>`;
+  <div class="note">${c.eng?'<b>English sound.</b> Try it in the Word Builder.':ALLO[c.s]?ALLO[c.s]+' Find it in the Word Builder palette.':'<b>Not an English phoneme</b> — but it is a real speech sound in other languages. Switch the Word Builder to <b>All IPA</b> to use it.'} The voice is a simple <b>formant synthesizer</b>: buzz from the “vocal folds” shaped by tuned filters, plus hiss for fricatives. The <b>Alone</b> and <b>Between vowels</b> use a simple formant synthesizer — robotic on purpose, so you hear the ingredients. Stops like /p/ are only a short burst on their own; hear them between vowels to catch them clearly. <b>Recording</b> plays a real phonetician (some recordings include vowels).</div>`;
   $('pA').onclick=()=>playC(s,'ctx');$('pB').onclick=()=>playC(s,'alone');
   if($('pR'))$('pR').onclick=()=>{AUD==='rec'?playRec(REC[s],()=>playC(s,'ctx')):playRec(REC[s],()=>playC(s,'ctx'))};
-  if(pair)$('pP').onclick=()=>{showC(pair.s);playC(pair.s,'best')};
+  if(pair)$('pP').onclick=()=>{showC(pair.s);playC(pair.s,'alone')};
 }
 function showTerm(place,manner){
   clearHL();markSel(null);SEL.c=null;
@@ -1124,7 +1125,7 @@ function showTerm(place,manner){
     vtSet(stateFor(list.find(c=>c.place==='al')||list[0]))}
   $('pinfo').innerHTML=`<div class="sec">${place?'Place of articulation':'Manner of articulation'}</div><div class="nm" style="font-size:20px">${title}</div><div class="ex">${desc}</div>
    <div class="sec">Sounds in this ${place?'column':'row'}</div><div class="wl">${list.map(c=>`<button data-s="${c.s}" style="font-family:var(--f-ipa);font-size:16px">${esc(c.s)}</button>`).join('')}</div>`;
-  $('pinfo').querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{showC(b.dataset.s);playC(b.dataset.s,'best')});
+  $('pinfo').querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{showC(b.dataset.s);playC(b.dataset.s,'alone')});
 }
 
 /* ---------- Vowel chart ---------- */

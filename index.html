@@ -170,7 +170,7 @@ const ABOUT = {
   ]
 };
 // Categories appear on the page in this order. Each tool uses one of these names.
-const CATEGORIES = ["Biology", "Chemistry", "Physics", "Engineering", "Math", "Computing & Simulation", "Arts"];
+const CATEGORIES = ["Biology", "Chemistry", "Physics", "Engineering", "Math", "Computer Science", "Simulation", "Arts"];
 // Card icons, copied from each app's own header logo. To use an image file instead, set a tool's icon to its path, e.g. icon: "cell_tour_icon.svg"
 const ICONS = {
   cell: "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\"><ellipse cx=\"12\" cy=\"12\" rx=\"10\" ry=\"8\"/><circle cx=\"10\" cy=\"11\" r=\"3.2\"/><path d=\"M16 8.5c1.2.4 1.8 1.3 1.6 2.4M15.5 15.5h2\"/></svg>",
@@ -200,22 +200,35 @@ const ICONS = {
   flask: "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M9 3h6M10 3v6.2L4.6 18.4A1.7 1.7 0 0 0 6.1 21h11.8a1.7 1.7 0 0 0 1.5-2.6L14 9.2V3\"/><path d=\"M7.5 14h9\"/></svg>",
   protein: "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M3.5 20.5h3.4V9.4h2.1L5.2 3.6 1.4 9.4h2.1z\" fill=\"currentColor\" stroke-width=\"1\"/><path d=\"M10.3 3.5h3.4v11.1h2.1l-3.8 5.8-3.8-5.8h2.1z\" fill=\"currentColor\" stroke-width=\"1\" opacity=\".8\"/><path d=\"M17.1 20.5h3.4V9.4h2.1l-3.8-5.8-3.8 5.8h2.1z\" fill=\"currentColor\" stroke-width=\"1\"/></svg>",
   ipa: "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M4 10c0-4 3.6-7 8-7s8 3 8 7c0 2-1 3.6-2.4 4.6L18 21h-5l-1-3\"/><path d=\"M8.5 11.5c1.2 1.4 2.4 2 3.6 2s2.2-.6 3-1.6\"/><path d=\"M2 15.5h1.5M2 18.5h3\"/></svg>",
+  sketch: "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M18.4 3.6a2 2 0 0 1 2.8 2.8L11 16.6 7.4 13z\"/><path d=\"M7.4 13c-2 0-3.4 1.6-3.4 3.4 0 1.4-.6 2.6-2 3.6 3.6.6 8 0 8-3.4z\"/></svg>",
+  sorting: "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.2\" stroke-linecap=\"round\"><path d=\"M4 20v-3M9 20v-7M14 20v-10M19 20V5\"/></svg>",
+  matrix: "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M6 3H3v18h3M18 3h3v18h-3\"/><circle cx=\"9\" cy=\"8\" r=\"1.3\" fill=\"currentColor\"/><circle cx=\"15\" cy=\"8\" r=\"1.3\" fill=\"currentColor\"/><circle cx=\"9\" cy=\"16\" r=\"1.3\" fill=\"currentColor\"/><circle cx=\"15\" cy=\"16\" r=\"1.3\" fill=\"currentColor\"/><path d=\"M9 8l6 8M15 8l-6 8\" stroke-width=\"1.1\" opacity=\".7\"/></svg>",
+  graphth: "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\"><path d=\"M6 6l12 2M6 6l3 12M18 8l-9 10M18 8l1 9\"/><circle cx=\"6\" cy=\"6\" r=\"2.4\" fill=\"currentColor\"/><circle cx=\"18\" cy=\"8\" r=\"2.4\" fill=\"currentColor\"/><circle cx=\"9\" cy=\"18\" r=\"2.4\" fill=\"currentColor\"/><circle cx=\"19\" cy=\"17\" r=\"2.4\" fill=\"currentColor\"/></svg>",
+  cipher: "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><rect x=\"5\" y=\"11\" width=\"14\" height=\"10\" rx=\"2\"/><path d=\"M8 11V7.5a4 4 0 0 1 8 0V11\"/><circle cx=\"12\" cy=\"15.3\" r=\"1.3\" fill=\"currentColor\"/><path d=\"M12 16.6v2\"/></svg>",
+  prob: "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><rect x=\"3\" y=\"3\" width=\"18\" height=\"18\" rx=\"4\"/><circle cx=\"8\" cy=\"8\" r=\"1.3\" fill=\"currentColor\"/><circle cx=\"12\" cy=\"12\" r=\"1.3\" fill=\"currentColor\"/><circle cx=\"16\" cy=\"16\" r=\"1.3\" fill=\"currentColor\"/></svg>",
+  circuit: "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M2 12h4l1.5-4 3 8 3-8 3 8 1.5-4h4\"/></svg>",
+  flow: "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\"><path d=\"M2 7c2.5-2.5 4.5 2.5 7 0s4.5-2.5 7 0 4.5 2.5 6 0\"/><path d=\"M2 12.5c2.5-2.5 4.5 2.5 7 0s4.5-2.5 7 0 4.5 2.5 6 0\"/><path d=\"M2 18c2.5-2.5 4.5 2.5 7 0s4.5-2.5 7 0 4.5 2.5 6 0\"/></svg>",
+  qbox: "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\"><path d=\"M4 4v16h16V4\"/><path d=\"M4 13c2.7-7 5.3-7 8 0s5.3 7 8 0\"/></svg>",
+  rocket: "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M3 8h7l3 2.5h1.5L20 6v12l-5.5-4.5H13L10 16H3z\"/><path d=\"M3 8v8\"/><path d=\"M21.5 9.5l1.5-.8M21.5 14.5l1.5.8M22 12h1.5\"/></svg>",
+  figure: "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><rect x=\"3\" y=\"4\" width=\"18\" height=\"16\" rx=\"2\"/><circle cx=\"8.5\" cy=\"10\" r=\"2.5\"/><path d=\"M13 15l3-4 3 4z\"/><path d=\"M6 16.5h4\"/></svg>",
   music: "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M9 18V5l12-2v13\"/><circle cx=\"6\" cy=\"18\" r=\"3\"/><circle cx=\"18\" cy=\"16\" r=\"3\"/></svg>"
 };
 // Ribbons a tool can carry through its status field. status: "default" isn't listed here, so it shows no ribbon. To add another, add a line here and a matching .ribbon-<key> style.
 const RIBBONS = { "new": "New", "half-baked": "Half-baked" };
 const TOOLS = [
   // ---- Biology ----
-  { title: "Cell Tour", icon: ICONS.cell, version: "v4.1", category: "Biology", href: "cell_tour.html", status: "default",
+  { title: "Cell Tour", icon: ICONS.cell, version: "v, category: "Biology", href: "cell_tour.html", status: "default",
     desc: "Take a guided tour of a cell and its organelles." },
-  { title: "Human Cell Tour", icon: ICONS.humancell, version: "v1.7", category: "Biology", href: "human_cell_tour.html", status: "default",
+  { title: "Human Cell Tour", icon: ICONS.humancell, version: "v1.8", category: "Biology", href: "human_cell_tour.html", status: "default",
     desc: "Take a guided tour of different types of human cells." },
-  { title: "Anatomy Tour", icon: ICONS.anatomy, version: "v2.6", category: "Biology", href: "anatomy_tour.html", status: "default",
+  { title: "Anatomy Tour", icon: ICONS.anatomy, version: "v2.", category: "Biology", href: "anatomy_tour.html", status: "default",
     desc: "Explore the organ systems of the human body layer by layer." },
   { title: "Cloning Workbench", icon: ICONS.cloning, version: "v3.1", category: "Biology", href: "cloning_workbench.html", status: "default",
     desc: "Walk through molecular cloning: digest, react, assemble, transform." },
   { title: "Protein Structure Viewer", icon: ICONS.protein, version: "v1.7", category: "Biology", href: "protein_structure_viewer.html", status: "default",
     desc: "Explore the chemical structure of proteins." },
+  { title: "Figure Builder", icon: ICONS.figure, version: "v1.6", category: "Biology", href: "figure_builder.html", status: "default",
+    desc: "Assemble scientific figures from recolorable icons, then export them as PNG or SVG." },
   // ---- Chemistry ----
   { title: "Molecular Modeling Kit", icon: ICONS.molecule, version: "v4.3", category: "Chemistry", href: "molecular_modeling_kit.html", status: "default",
     desc: "Build, analyze, and react molecule in 3D." },
@@ -223,28 +236,36 @@ const TOOLS = [
     desc: "See how spherical harmonics leads to the shapes of atomic orbitals." },
   { title: "Reaction Vessel", icon: ICONS.equilibrium, version: "v1.7", category: "Chemistry", href: "reaction_vessel.html", status: "default",
     desc: "Simulate dynamic chemical equilibrium in reversible reactions." },
-  { title: "Solutions Calculator", icon: ICONS.flask, version: "v2.7", category: "Chemistry", href: "solutions_calculator.html", status: "default",
+  { title: "Solutions Calculator", icon: ICONS.flask, version: "v2.9", category: "Chemistry", href: "solutions_calculator.html", status: "default",
     desc: "Work through dimensional analysis, molarity, and dilution." },
   // ---- Physics ----
   { title: "Phase Change Piston", icon: ICONS.piston, version: "v2.1", category: "Physics", href: "phase_change_piston.html", status: "default",
     desc: "Heat, cool, and compress a gas in a piston to change phases." },
-  { title: "Optics Bench", icon: ICONS.optics, version: "v1.0", category: "Physics", href: "optics_bench.html", status: "half-baked",
+  { title: "Optics Bench", icon: ICONS.optics, version: "v1.8", category: "Physics", href: "optics_bench.html", status: "default",
     desc: "Trace light rays through lenses and mirrors." },
   { title: "Solar System Builder", icon: ICONS.orbits, version: "v2.1", category: "Physics", href: "solar_system_builder.html", status: "default",
     desc: "Explore the solar system or make your own." },
+  { title: "Circuit Builder", icon: ICONS.circuit, version: "v1.0", category: "Physics", href: "circuit_builder.html", status: "half-baked",
+    desc: "Wire up batteries, resistors and capacitors, and read the current, voltage and power in each part." },
+  { title: "Flow Tank", icon: ICONS.flow, version: "v1.0", category: "Physics", href: "flow_tank.html", status: "half-baked",
+    desc: "Build your own 2D fluid systems and watch the flow, pressure, vortices and drag." },
+  { title: "Particle in a Box", icon: ICONS.qbox, version: "v1.0", category: "Physics", href: "particle_in_a_box.html", status: "half-baked",
+    desc: "Explore quantum wavefunctions and energy levels in 1D and 2D boxes, wave packets and finite wells." },
   // ---- Engineering ----
-  { title: "Bridge & Tower Lab", icon: ICONS.bridge, version: "v1.4", category: "Engineering", href: "bridge_tower_lab.html", status: "half-baked",
+  { title: "Bridge & Tower Lab", icon: ICONS.bridge, version: "v1.8", category: "Engineering", href: "bridge_tower_lab.html", status: "half-baked",
     desc: "Build bridges and towers from beams and cables, load them with weights, and see where they fail." },
-  { title: "Simple Machines Lab", icon: ICONS.machines, version: "v1.0", category: "Engineering", href: "simple_machines_lab.html", status: "half-baked",
+  { title: "Simple Machines Lab", icon: ICONS.machines, version: "v1.7", category: "Engineering", href: "simple_machines_lab.html", status: "half-baked",
     desc: "Explore levers, pulleys, wedges, screws and inclined planes, and measure their mechanical advantage." },
   { title: "Gear Train", icon: ICONS.gears, version: "v2.1", category: "Engineering", href: "gear_train.html", status: "default",
     desc: "Build simple gear trains." },
+  { title: "Rocket Test Stand", icon: ICONS.rocket, version: "v1.0", category: "Engineering", href: "rocket_test_stand.html", status: "half-baked",
+    desc: "Fire a rocket engine on a test stand and see how the nozzle and propellant shape its thrust." },
   // ---- Math ----
   { title: "Graphing Calculator", icon: ICONS.graph, version: "v2.8", category: "Math", href: "graphing_calculator.html", status: "default",
     desc: "Plot and explore equations and functions in 2D." },
   { title: "Fourier Transform Playground", icon: ICONS.fourier, version: "v3.1", category: "Math", href: "fourier_transform_playground.html", status: "default",
     desc: "Analyze signals with fourier transforms up to 3 dimensions." },
-  { title: "Complex Plane Grapher", icon: ICONS.complex, version: "v1.3", category: "Math", href: "complex_plane_grapher.html", status: "half-baked",
+  { title: "Complex Plane Grapher", icon: ICONS.complex, version: "v1.3", category: "Math", href: "complex_plane_grapher.html", status: "default",
     desc: "Graph functions of a complex variable." },
   { title: "Fractal Garden", icon: ICONS.fractal, version: "v1.0", category: "Math", href: "fractal_garden.html", status: "half-baked",
     desc: "Make pretty shapes." },
@@ -252,22 +273,35 @@ const TOOLS = [
     desc: "Make classical Euclidean constructions with only a straightedge and a compass." },
   { title: "Magnet Tiles", icon: ICONS.magnet, version: "v2.1", category: "Math", href: "magnet_tiles.html", status: "default",
     desc: "Shapes! and colors!!" },
-  // ---- Computing & Simulation ----
-  { title: "Logic Gate Designer", icon: ICONS.logic, version: "v1.7", category: "Computing & Simulation", href: "logic_gate_designer.html", status: "half-baked",
+  { title: "Matrix Learner", icon: ICONS.matrix, version: "v1.0", category: "Math", href: "matrix_learner.html", status: "half-baked",
+    desc: "Learn the linear algebra behind machine learning: transformations, regression, classifiers, neural networks and PCA." },
+  { title: "Graph Theory Playground", icon: ICONS.graphth, version: "v1.1", category: "Math", href: "graph_theory_playground.html", status: "new",
+    desc: "Build graphs of nodes and edges and run classic graph algorithms on them." },
+  { title: "Probability Playground", icon: ICONS.prob, version: "v1.1", category: "Math", href: "probability_playground.html", status: "new",
+    desc: "Run random experiments and watch the results converge on the theoretical distributions." },
+  // ---- Computer Science ----
+  { title: "Logic Gate Designer", icon: ICONS.logic, version: "v1.7", category: "Computer Science", href: "logic_gate_designer.html", status: "default",
     desc: "Wire up logic gates to build and test digital circuits." },
-  { title: "Conway’s Multiverse", icon: ICONS.life, version: "v1.1", category: "Computing & Simulation", href: "conways_multiverse.html", status: "default",
+  { title: "Sorting Visualizer", icon: ICONS.sorting, version: "v1.0", category: "Computer Science", href: "sorting_visualizer.html", status: "half-baked",
+    desc: "Step through sorting algorithms or race them, and see how their work grows with Big-O." },
+  { title: "Codes & Ciphers", icon: ICONS.cipher, version: "v1.3", category: "Computer Science", href: "codes_ciphers.html", status: "half-baked",
+    desc: "Encrypt with classic ciphers, crack them with codebreaking tools, and explore modern cryptography." },
+  // ---- Simulation ----
+  { title: "Conway’s Multiverse", icon: ICONS.life, version: "v1.1", category: "Simulation", href: "conways_multiverse.html", status: "default",
     desc: "Run Conway's Game of Life, or change the rules." },
-  { title: "Particle Life", icon: ICONS.particles, version: "v1.1", category: "Computing & Simulation", href: "particle_life.html", status: "default",
+  { title: "Particle Life", icon: ICONS.particles, version: "v1.1", category: "Simulation", href: "particle_life.html", status: "default",
     desc: "Set attraction rules between particle types and watch lifelike patterns self-organize." },
-  { title: "World Builder", icon: ICONS.world, version: "v1.0", category: "Computing & Simulation", href: "world_builder.html", status: "half-baked",
+  { title: "World Builder", icon: ICONS.world, version: "v1.0", category: "Simulation", href: "world_builder.html", status: "half-baked",
     desc: "Build a planet: sculpt continents, pick its star, tilt and atmosphere, and see plates, currents and climate zones." },
   // ---- Arts ----
-  { title: "Music Theory Composer", icon: ICONS.music, version: "v3.6", category: "Arts", href: "music_theory_composer.html", status: "half-baked",
+  { title: "Music Theory Composer", icon: ICONS.music, version: "v3.7", category: "Arts", href: "music_theory_composer.html", status: "half-baked",
     desc: "Make harmonies and rhythms" },
   { title: "Color Theory Palette", icon: ICONS.color, version: "v2.0", category: "Arts", href: "color_theory_palette.html", status: "default",
     desc: "Mix light and paint, build palettes on the color wheel, and check them in colorblind and black-and-white views." },
-  { title: "Linguistic Alphabet", icon: ICONS.ipa, version: "v1.5", category: "Arts", href: "linguistic_alphabet.html", status: "half-baked",
-    desc: "Learn the sounds of the International Phonetic Alphabet, then string them into real words." }
+  { title: "Linguistic Alphabet", icon: ICONS.ipa, version: "v1.7", category: "Arts", href: "linguistic_alphabet.html", status: "half-baked",
+    desc: "Learn the sounds of the International Phonetic Alphabet, then string them into real words." },
+  { title: "Sketch Studio", icon: ICONS.sketch, version: "v1.0", category: "Arts", href: "sketch_studio.html", status: "half-baked",
+    desc: "Draw and paint with pressure-sensitive brushes, layers, symmetry and QuickShape." }
   // Add a tool by copying a line above: title, version (optional), category, href (path to the HTML file), desc
   // status: "default" (no ribbon), "new" or "half-baked" (ribbon on the corner of the tile)
 ];

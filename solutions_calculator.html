@@ -63,9 +63,22 @@ main{flex:1;display:flex;min-height:0;padding:8px;padding-left:max(8px,env(safe-
 .uw.x:after{transform:rotate(-13deg) scaleX(1)}
 .uw.x .tu{color:var(--g500)}
 .uw.px .tu{text-decoration:underline dotted var(--g500);text-underline-offset:.25em}
+.term[data-ti] .tst[data-act]{cursor:pointer}
+.term[data-ti] .tst[data-act]:hover{text-decoration:underline dotted}
 .tst{font:700 .4em var(--f-sans);text-transform:uppercase;letter-spacing:.05em;color:var(--g500);max-width:16em;text-align:center;line-height:1.3;margin-top:.3em;white-space:nowrap}
 .tst.ok,.tst.given{color:var(--emerald4)}.tst.warn{color:var(--amber3)}.tst.bad{color:var(--rose4)}.tst.info{color:var(--g400)}
-.tx{color:var(--g500);font:600 1.1em var(--f-mono);flex:none}
+.tx{color:var(--g500);font:600 1.1em var(--f-mono);flex:none;display:inline-flex;flex-direction:column;align-items:center;white-space:nowrap}
+.tx small{font:600 .42em var(--f-sans);color:var(--g500);letter-spacing:.03em;margin-top:.15em}
+.term.tcard{padding:.55em .45em;min-width:0}
+.ptype{display:flex;flex-direction:column;gap:.12em}
+.ptype button{border:0;border-radius:.4em;background:transparent;color:var(--g400);cursor:pointer;font:600 .5em var(--f-sans);padding:.4em .8em;text-align:left;white-space:nowrap}
+.ptype button:hover{color:#fff;background:var(--g800)}
+.ptype button.on{background:var(--blue6);color:#fff}
+.tname{background:transparent;border:1px solid transparent;border-radius:.35em;padding:.1em .3em;font:600 .55em var(--f-sans);color:var(--g300);text-align:center;width:12em}
+.tname:hover{border-color:var(--g700)}.tname:focus{border-color:var(--blue5);background:var(--g900);outline:none}
+.tname::-webkit-calendar-picker-indicator{display:none!important}
+.term.mid .tout{color:var(--blue3)}
+.tst .nc{text-transform:none}
 .addt{border:1.5px dashed var(--g600);background:transparent;color:var(--g400);border-radius:.6em;width:2.6em;height:2.6em;cursor:pointer;display:grid;place-items:center;font:500 1.1em var(--f-sans);line-height:1;flex:none;padding:0;transition:border-color .15s,background .15s,color .15s}
 .addt:hover{border-color:var(--blue5);color:#fff;background:#3b82f61a}
 .wsres{display:flex;align-items:baseline;gap:.3em;padding:.5em .7em;border-radius:.6em;background:#05966914;border:1px solid #05966977;flex:none;white-space:nowrap}
@@ -116,16 +129,16 @@ main{flex:1;display:flex;min-height:0;padding:8px;padding-left:max(8px,env(safe-
 <header>
   <div class="brand">
     <div class="logo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3h6M10 3v6.2L4.6 18.4A1.7 1.7 0 0 0 6.1 21h11.8a1.7 1.7 0 0 0 1.5-2.6L14 9.2V3"/><path d="M7.5 14h9"/></svg></div>
-    <h1><span class="grad">Solutions Calculator</span> <span class="badge-v">v2.7</span></h1>
+    <h1><span class="grad">Solutions Calculator</span> <span class="badge-v">v2.9</span></h1>
   </div>
   <div class="hctl">
-    <div class="seg" role="group" aria-label="Calculator" data-seg="mode"><button data-v="da">Dimensional analysis</button><button data-v="mol">Molarity</button><button data-v="dil">Dilution</button></div>
+    <div class="seg" role="group" aria-label="Calculator" data-seg="mode"><button data-v="da">Dimensional analysis</button><button data-v="mol">Molarity</button><button data-v="dil">Dilution</button><button data-v="ph">pH</button></div>
     <div class="seg" role="group" aria-label="Significant figures" data-seg="sig"><span class="lbl">Sig figs</span><button data-v="1">On</button><button data-v="0">Off</button></div>
     <button class="btn hreset" id="resetBtn" style="font-size:12px;background:var(--g700);color:var(--g100);border:0;padding:6px 14px;border-radius:8px;font-weight:600;cursor:pointer">Reset</button>
   </div>
 </header>
 <main><section class="ws" aria-label="Calculator workspace"><div class="terms" id="terms"></div></section></main>
-<datalist id="unitList"></datalist><datalist id="fList"></datalist>
+<datalist id="unitList"></datalist><datalist id="fList"></datalist><datalist id="phA"></datalist><datalist id="phB"></datalist><datalist id="phBuf"></datalist>
 <script>
 (()=>{
 'use strict';
@@ -255,7 +268,9 @@ const pairKey=(a,b)=>[a,b].sort().join('>');
 const DEF=()=>({mode:'da',sig:'1',
   da:{terms:[{nv:'2.50',nu:'lb',dv:'',du:''},{nv:'453.592',nu:'g',dv:'1',du:'lb'},{nv:'1',nu:'kg',dv:'1000',du:'g'}],goal:''},
   mo:{solve:'c',mmk:'f',bp:'3000',strand:'ds',pm:'50',pmU:'kDa',amt:'5.84',amtU:'g',f:'NaCl',vol:'250.0',volU:'mL',c:'0.400',cU:'M'},
-  dl:{solve:'v1',c1:'2.00',c1U:'M',v1:'12.5',v1U:'mL',c2:'0.100',c2U:'M',v2:'250.0',v2U:'mL'}});
+  dl:{solve:'v1',c1:'2.00',c1U:'M',v1:'12.5',v1U:'mL',c2:'0.100',c2U:'M',v2:'250.0',v2U:'mL'},
+  ph:{type:'sa',sa:{c:'0.010',cU:'M',n:'1'},sb:{c:'0.0050',cU:'M',n:'2'},wa:{c:'0.10',cU:'M',name:'acetic acid',k:'1.8e-5',km:'Ka'},
+    wb:{c:'0.10',cU:'M',name:'ammonia',k:'1.8e-5',km:'Kb'},bf:{name:'acetic acid',k:'4.76',km:'pKa',a:'0.15',aU:'M',ha:'0.10',haU:'M'},cv:{q:'pH',v:'3.50'}}});
 let S=DEF(),CUR=null;
 const SF=()=>S.sig==='1';
 function minSf(list){let best=null;list.forEach(x=>{if(x&&x[0]>0&&(!best||x[0]<best[0]))best=x});return best}
@@ -290,9 +305,13 @@ function termStatus(T,i,mm){
   const top=`${T.t.nv} ${T.t.nu}`.trim(),bot=T.hasDen?`${String(T.t.dv).trim()||1} ${T.t.du}`.trim():'';
   if(T.conv)return{c:'ok',t:T.conv.text,long:T.conv.abs?`Temperature scales have different zeros, so this converts with ${T.conv.text} instead of multiplying.`:'For a temperature change only the size of the degree matters.',lim:false};
   if(T.bad.length)return{c:'bad',t:'check the number',long:'A number in this term can’t be read.',lim:false};
+  if(i>0&&T.t.ex)return{c:'ok',t:'exact (marked) ✓',long:'You marked this factor as exact (a definition or a count), so it doesn’t limit sig figs. Click its label to undo.',lim:false};
   if(i===0)return{c:'given',t:'given',long:`Start with the given quantity: ${top}${bot?' per '+bot:''}.`,lim:true};
   if(!T.n.length&&!T.d.length)return{c:'info',t:'add units',long:'This term has no units yet.',lim:true};
-  const s1=x=>x.length===1&&x[0].id&&x[0].e===1?x[0].id:null,ua=s1(T.n),ub=s1(T.d);
+  /* look at the term's net units, so "mg/g" typed in one box counts the same as mg over g */
+  const net={};let odd=false;[[T.n,1],[T.d,-1]].forEach(([L,sg])=>L.forEach(tk=>{if(!tk.id){odd=true;return}net[tk.id]=(net[tk.id]||0)+sg*tk.e}));
+  const ks=Object.keys(net).filter(k=>net[k]),up=ks.filter(k=>net[k]===1),dn=ks.filter(k=>net[k]===-1);
+  const ua=!odd&&ks.length===2&&up.length===1&&dn.length===1?up[0]:null,ub=ua?dn[0]:null;
   if(ua&&ub){const ratio=T.nv/T.dv,ca=catOf(ua),cb=catOf(ub);
     if(ua===ub)return{c:'warn',t:'same unit top & bottom',long:'The same unit on top and bottom cancels itself, so this term changes nothing about the units.',lim:true};
     if(ca===cb){const ex=conv(1,ub,ua,[]),eq=ex>=1?`1 ${ul(ub)} = ${fmtT(ex,0)} ${ul(ua)}`:`1 ${ul(ua)} = ${fmtT(1/ex,0)} ${ul(ub)}`;
@@ -364,7 +383,7 @@ function buildWS(){
       `<div class="tside"><input class="tv" data-f="nv" value="${esc(t.nv)}" placeholder="#" inputmode="decimal" aria-label="Term ${i+1} top number"${ia}><span class="uw"><input class="tu" data-f="nu" value="${esc(t.nu)}" placeholder="unit" list="unitList" aria-label="Term ${i+1} top unit"${ia}></span></div>`+
       `<div class="tline"></div>`+
       `<div class="tside den"><input class="tv" data-f="dv" value="${esc(t.dv)}" placeholder="1" inputmode="decimal" aria-label="Term ${i+1} bottom number"${ia}><span class="uw"><input class="tu" data-f="du" value="${esc(t.du)}" placeholder="per…" list="unitList" aria-label="Term ${i+1} bottom unit"${ia}></span></div>`+
-      `<div class="tst"></div></div>`});
+      `<div class="tst"${i?' data-act="exact" title="Click to mark this factor as exact (a definition or a count, like 12 eggs = 1 dozen)"':''}></div></div>`});
   h+=`<button class="addt" data-act="add" title="Add a term" aria-label="Add a term">+</button><span class="tx">=</span><div class="wsres" id="wsRes"></div>`;
   $('terms').innerHTML='<div class="trow" id="trow">'+h+'</div>';$('terms').querySelectorAll('.tv,.tu').forEach(setW)}
 
@@ -512,15 +531,84 @@ function paintDil(){
   if(R.lim&&SF())lines.push(`${R.sf} sig figs, from ${esc(R.lim[1])}`);
   sub.innerHTML=lines.join('<br>');CUR=R;fitTerms()}
 
+
+/* ---------- pH ---------- */
+const KW=1e-14;
+/* typical 25 °C textbook values; any can be overwritten */
+const WA={'acetic acid':1.8e-5,'formic acid':1.8e-4,'benzoic acid':6.3e-5,'lactic acid':1.4e-4,'hydrofluoric acid':6.8e-4,'nitrous acid':4.5e-4,'hypochlorous acid':3.0e-8,'hydrocyanic acid':4.9e-10,'carbonic acid':4.3e-7,'phosphoric acid':7.5e-3,'ammonium':5.6e-10};
+const WB={ammonia:1.8e-5,methylamine:4.4e-4,trimethylamine:6.4e-5,hydrazine:1.3e-6,pyridine:1.7e-9,aniline:4.3e-10};
+const BUF={'acetic acid':4.76,'phosphate (H₂PO₄⁻/HPO₄²⁻)':7.21,'bicarbonate (H₂CO₃/HCO₃⁻)':6.35,'ammonium':9.25,'Tris':8.07,'HEPES':7.48,'MES':6.15,'citric acid (pKa1)':3.13};
+const PT=[['sa','strong acid'],['sb','strong base'],['wa','weak acid'],['wb','weak base'],['bf','buffer'],['cv','pH ↔ [H⁺]']];
+const PQ={pH:'pH',pOH:'pOH',H:'[H⁺] M',OH:'[OH⁻] M'};
+const decOfS=x=>{x=String(x).trim();const m=x.match(/\.(\d*)$/);return m?m[1].length:0};
+const nc=s=>s.replace(/(pOH|pH|pKa|pKb|Ka|Kb|H₂SO₄|Ca\(OH\)₂|\[[^\]]+\]|H⁺|OH⁻|= x)/g,'<span class="nc">$1</span>');
+const opL=(s,l)=>`<span class="tx">${s}${l?`<small>${l}</small>`:''}</span>`;
+function typeCard(){return `<div class="term tcard"><div class="ptype">${PT.map(([k,l])=>`<button class="${S.ph.type===k?'on':''}" data-act="phtype" data-v="${k}">${l}</button>`).join('')}</div></div>`}
+function concCard(path,cap){const [t,f]=path.split('.'),o=S.ph[t];return `<div class="term"><div class="tside">${inH(path,o[f],cap)}${selH(path+'U','conc',o[f+'U'])}</div><div class="tst">${nc(cap)}</div></div>`}
+function nCard(path,unit,cap){const [t,f]=path.split('.');return `<div class="term"><div class="tside">${inH(path,S.ph[t][f],cap)}<span class="tunit">${unit}</span></div><div class="tst">${nc(cap)}</div></div>`}
+function outCard(k,cap,ans){return `<div class="term ${ans?'out':'mid'}"><div class="tbar">${ans?'<span class="ans">answer</span>':''}</div><div class="tside"><output class="tout" data-o="${k}">—</output></div><div class="tsub" data-sub="${k}"></div><div class="tst">${nc(cap)}</div></div>`}
+function kCard(t){const o=S.ph[t],base=t==='wb',K=base?['Kb','pKb']:['Ka','pKa'],list=t==='bf'?'phBuf':base?'phB':'phA';
+  return `<div class="term"><div class="tbar">${K.map(k=>`<button class="sv${o.km===k?' on':''}" data-act="km" data-v="${k}" style="text-transform:none">${k}</button>`).join('')}</div>`+
+    `<input class="tname" data-f="${t}.name" value="${esc(o.name)}" placeholder="${base?'base':'acid'} (optional)" list="${list}" aria-label="Name"${IA}>`+
+    `<div class="tside"><span class="tunit">${o.km} =</span>${inH(t+'.k',o.k,o.km)}</div><div class="tst">${base?'base strength':'acid strength'}</div></div>`}
+function buildPH(){const t=S.ph.type,T=typeCard();
+  if(t==='sa')return T+concCard('sa.c','acid concentration')+opL('×')+nCard('sa.n','H⁺/acid','H⁺ per acid (2 for H₂SO₄)')+opL('=')+outCard('H','[H⁺]')+opL('→','−log')+outCard('pH','pH',1);
+  if(t==='sb')return T+concCard('sb.c','base concentration')+opL('×')+nCard('sb.n','OH⁻/base','OH⁻ per base (2 for Ca(OH)₂)')+opL('=')+outCard('OH','[OH⁻]')+opL('→','−log')+outCard('pOH','pOH')+opL('→','14 −')+outCard('pH','pH',1);
+  if(t==='wa')return T+concCard('wa.c','acid concentration')+opL('&')+kCard('wa')+opL('→','solve for x')+outCard('H','[H⁺] = x')+opL('→','−log')+outCard('pH','pH',1);
+  if(t==='wb')return T+concCard('wb.c','base concentration')+opL('&')+kCard('wb')+opL('→','solve for x')+outCard('OH','[OH⁻] = x')+opL('→','−log')+outCard('pOH','pOH')+opL('→','14 −')+outCard('pH','pH',1);
+  if(t==='bf')return T+kCard('bf')+opL('+ log (')+concCard('bf.a','[A⁻] base form')+opL('÷')+concCard('bf.ha','[HA] acid form')+opL(')')+opL('=')+outCard('pH','pH',1);
+  const o=S.ph.cv;return T+`<div class="term"><div class="tside">${inH('cv.v',o.v,'value')}<select class="tsel" data-f="cv.q" aria-label="Quantity">${Object.keys(PQ).map(k=>`<option value="${k}"${o.q===k?' selected':''}>${PQ[k]}</option>`).join('')}</select></div><div class="tst">known</div></div>`+opL('=')+outCard('main',o.q==='pH'||o.q==='pOH'?'[H⁺]':'pH',1)}
+const toM=(v,u)=>v*CG[u][1];
+const kOf=o=>{const x=pnum(o.k);if(isNaN(x))return NaN;return o.km[0]==='p'?10**-x:x>0?x:NaN};
+const kSf=o=>o.km[0]==='p'?decOfS(o.k)||1:sigFigs(o.k);
+function computePH(){
+  const P=S.ph,t=P.type,R={bad:[],out:{},sub:{}},sfOn=SF();
+  const need=(path,ok)=>{if(!ok)R.bad.push(path);return ok};
+  const pHf=(v,dp)=>sfOn?v.toFixed(Math.max(dp,0)):String(+v.toFixed(4));
+  const mf=(v,sf)=>fmtH(v,sfOn?sf:0)+' M';
+  if(t==='sa'||t==='sb'){const o=P[t],c=pnum(o.c),n=pnum(o.n);
+    need(t+'.c',c>0);need(t+'.n',n>0);if(R.bad.length)return R.err='Enter positive numbers.',R;
+    const C=toM(c,o.cU)*n,X=(C+Math.sqrt(C*C+4*KW))/2,sf=sigFigs(o.c);
+    const H=t==='sa'?X:KW/X,OH=KW/H,pH=-Math.log10(H),pOH=14-pH;
+    if(t==='sa'){R.out.H=mf(H,sf);R.sub.H=C<1e-6?'includes the H⁺ from water':`= ${esc(o.c)} ${esc(ul(o.cU))} × ${esc(o.n)}`}
+    else{R.out.OH=mf(OH,sf);R.sub.OH=C<1e-6?'includes the OH⁻ from water':`= ${esc(o.c)} ${esc(ul(o.cU))} × ${esc(o.n)}`;R.out.pOH=pHf(pOH,sf)}
+    R.out.pH=pHf(pH,sf);R.sub.pH=`pOH ${pHf(pOH,sf)} · [OH⁻] ${mf(OH,sf)}`+(sfOn?`<br>${sf} sig fig${sf>1?'s':''} → ${sf} decimal place${sf>1?'s':''}`:'');R.ans=pH;return R}
+  if(t==='wa'||t==='wb'){const o=P[t],c=pnum(o.c),K=kOf(o);
+    need(t+'.c',c>0);need(t+'.k',K>0);if(R.bad.length)return R.err='Enter a positive concentration and K.',R;
+    const C=toM(c,o.cU);let x=(-K+Math.sqrt(K*K+4*K*C))/2;const ion=x;if(x<1e-6)x=Math.sqrt(K*C+KW);
+    const sf=Math.min(sigFigs(o.c),kSf(o)),H=t==='wa'?x:KW/x,OH=KW/H,pH=-Math.log10(H),pOH=14-pH,k=t==='wa'?'H':'OH',KN=t==='wa'?'Ka':'Kb';
+    R.out[k]=mf(x,sf);
+    R.sub[k]=`x² / (C − x) = ${KN}<br>${(100*ion/C).toPrecision(2)}% ${t==='wa'?'ionized':'protonated'} · shortcut √(${KN}·C) = ${fmtH(Math.sqrt(K*C),sfOn?sf:3)}`+(o.km[0]==='p'?`<br>${KN} = 10<sup>−${esc(o.k)}</sup> = ${fmtH(K,3)}`:'');
+    if(t==='wb')R.out.pOH=pHf(pOH,sf);
+    R.out.pH=pHf(pH,sf);R.sub.pH=`pOH ${pHf(pOH,sf)} · [H⁺] ${mf(H,sf)}`;R.ans=pH;return R}
+  if(t==='bf'){const o=P.bf,K=kOf(o),a=pnum(o.a),h=pnum(o.ha);
+    need('bf.k',K>0);need('bf.a',a>0);need('bf.ha',h>0);if(R.bad.length)return R.err='Enter positive values.',R;
+    const pKa=-Math.log10(K),r=toM(a,o.aU)/toM(h,o.haU),pH=pKa+Math.log10(r),dp=Math.min(o.km==='pKa'?decOfS(o.k):sigFigs(o.k),sigFigs(o.a),sigFigs(o.ha));
+    R.out.pH=pHf(pH,dp);
+    R.sub.pH=`pKa ${pKa.toFixed(2)} + log(${fmtH(r,3)})`+(Math.abs(pH-pKa)>1?`<br><span class="w">more than 1 unit from the pKa: a weak buffer</span>`:'<br>within pKa ± 1: a good buffer');R.ans=pH;return R}
+  const o=P.cv,v=pnum(o.v);
+  if(o.q==='H'||o.q==='OH'){if(!need('cv.v',v>0))return R.err='Concentrations must be positive.',R}else if(!need('cv.v',!isNaN(v)))return R.err='Enter a number.',R;
+  let pH;if(o.q==='pH')pH=v;else if(o.q==='pOH')pH=14-v;else if(o.q==='H')pH=-Math.log10(v);else pH=14+Math.log10(v);
+  const H=10**-pH,OH=KW/H,pOH=14-pH;
+  if(o.q==='pH'||o.q==='pOH'){const sf=Math.max(decOfS(o.v),1);R.out.main=mf(H,sf);R.sub.main=`pH ${esc(o.q==='pH'?o.v:pHf(pH,sf))} · pOH ${esc(o.q==='pOH'?o.v:pHf(pOH,sf))}<br>[OH⁻] ${mf(OH,sf)}`+(sfOn?`<br>${decOfS(o.v)} decimal places → ${sf} sig figs`:'')}
+  else{const sf=sigFigs(o.v);R.out.main=pHf(pH,sf);R.sub.main=`pOH ${pHf(pOH,sf)}<br>[H⁺] ${mf(H,sf)} · [OH⁻] ${mf(OH,sf)}`}
+  R.ans=pH;return R}
+function paintPH(){const R=computePH(),T=$('terms');
+  T.querySelectorAll('input[data-f]').forEach(el=>el.classList.toggle('bad',R.bad.includes(el.dataset.f)));
+  T.querySelectorAll('[data-o]').forEach(el=>{el.innerHTML=R.err?'—':(R.out[el.dataset.o]||'—')});
+  T.querySelectorAll('[data-sub]').forEach(el=>{const k=el.dataset.sub;el.innerHTML=R.err&&el.closest('.out')?`<span class="w">${R.err}</span>`:R.err?'':(R.sub[k]||'')});
+  T.querySelectorAll('.term.out').forEach(c=>c.classList.toggle('err',!!R.err));
+  CUR=R;fitTerms()}
+
 /* ---------- Page build / paint ---------- */
 function build(){
   let h;if(S.mode==='da'){buildWS();return}
-  h=S.mode==='mol'?buildMol():buildDil();
+  h=S.mode==='mol'?buildMol():S.mode==='ph'?buildPH():buildDil();
   $('terms').innerHTML='<div class="trow" id="trow">'+h+'</div>';
   $('terms').querySelectorAll('.tv,.tf').forEach(setW)}
 function paint(){
   if(S.mode==='da'){if($('terms').querySelectorAll('.term[data-ti]').length!==S.da.terms.length)buildWS();CUR=computeWS();renderDA(CUR)}
-  else if(S.mode==='mol')paintMol();else paintDil()}
+  else if(S.mode==='mol')paintMol();else if(S.mode==='ph')paintPH();else paintDil()}
 function rebuild(){build();paint()}
 function syncHeader(){document.querySelectorAll('[data-seg]').forEach(g=>{const v=String(S[g.dataset.seg]);g.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===v))});document.body.dataset.m=S.mode}
 
@@ -546,10 +634,14 @@ function autoFill(i){const t=S.da.terms[i],blank=x=>['','1'].includes(String(x).
 
 /* ---------- Events ---------- */
 document.addEventListener('click',e=>{const b=e.target.closest('[data-seg] button');if(!b)return;S[b.parentElement.dataset.seg]=b.dataset.v;syncHeader();rebuild()});
-$('resetBtn').addEventListener('click',()=>{const d=DEF(),m=S.mode;if(m==='da')S.da={terms:[{nv:'',nu:'',dv:'',du:''}],goal:''};else S[{mol:'mo',dil:'dl'}[m]]=d[{mol:'mo',dil:'dl'}[m]];rebuild();if(m==='da')focusTerm(0,'nv')});
+$('resetBtn').addEventListener('click',()=>{const d=DEF(),m=S.mode;if(m==='da')S.da={terms:[{nv:'',nu:'',dv:'',du:''}],goal:''};else S[{mol:'mo',dil:'dl',ph:'ph'}[m]]=d[{mol:'mo',dil:'dl',ph:'ph'}[m]];rebuild();if(m==='da')focusTerm(0,'nv')});
 $('terms').addEventListener('input',e=>{const el=e.target,f=el.dataset.f;if(!f)return;
-  if(S.mode==='da'){const i=+el.closest('.term').dataset.ti;S.da.terms[i][f]=el.value;if(f==='nu'||f==='du')autoFill(i)}
+  if(S.mode==='da'){const i=+el.closest('.term').dataset.ti;S.da.terms[i][f]=el.value;if(f==='nu'||f==='du'){S.da.terms[i].ex=false;autoFill(i)}}
   else if(S.mode==='mol')S.mo[f]=el.value;
+  else if(S.mode==='ph'){const [t,k]=f.split('.');S.ph[t][k]=el.value;
+    if(k==='name'){const nm=el.value.trim(),o=S.ph[t],tab=t==='bf'?BUF:t==='wb'?WB:WA,hit=Object.keys(tab).find(x=>x.toLowerCase()===nm.toLowerCase());
+      if(hit){const v=tab[hit],p=o.km[0]==='p';o.k=t==='bf'?(p?v.toFixed(2):(10**-v).toPrecision(2)):(p?(-Math.log10(v)).toFixed(2):String(v));const ki=el.closest('.term').querySelector(`[data-f="${t}.k"]`);ki.value=o.k;setW(ki)}}
+    if(k==='q'){rebuild();return}}
   else S.dl[f]=el.value;
   if(el.tagName==='INPUT')setW(el);paint()});
 $('terms').addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b)return;const act=b.dataset.act;
@@ -557,10 +649,14 @@ $('terms').addEventListener('click',e=>{const b=e.target.closest('[data-act]');i
     if(CUR&&!CUR.err&&CUR.ans!=null&&isFinite(CUR.ans))st[st.solve]=CUR.sf?CUR.ans.toPrecision(CUR.sf):String(+CUR.ans.toPrecision(6));
     st.solve=b.dataset.k;rebuild();return}
   if(act==='mmk'){S.mo.mmk=b.dataset.v;rebuild();return}
+  if(act==='phtype'){S.ph.type=b.dataset.v;rebuild();return}
+  if(act==='km'){const t=S.ph.type,o=S.ph[t],to=b.dataset.v;if(o.km!==to){const x=pnum(o.k);
+    if(!isNaN(x))o.k=to[0]==='p'?(x>0?(-Math.log10(x)).toFixed(2):o.k):(10**-x).toPrecision(2);o.km=to}rebuild();return}
   if(act==='strand'){S.mo.strand=b.dataset.v;rebuild();return}
   if(S.mode!=='da')return;const T=S.da.terms;
   if(act==='add'){T.push({nv:'1',nu:'',dv:'1',du:''});rebuild();focusTerm(T.length-1,'nu');return}
   const i=+b.closest('.term').dataset.ti;
+  if(act==='exact'){const st=CUR&&CUR.terms[i]&&CUR.terms[i].st;if(T[i].ex||(st&&st.lim)){T[i].ex=!T[i].ex;paint()}return}
   if(act==='flip'){const t=T[i];T[i]={nv:String(t.dv).trim()||'1',nu:t.du,dv:t.nv,du:t.nu}}
   else if(act==='del')T.splice(i,1);
   else if(act==='left'&&i>0)[T[i-1],T[i]]=[T[i],T[i-1]];
@@ -569,6 +665,7 @@ $('terms').addEventListener('click',e=>{const b=e.target.closest('[data-act]');i
   rebuild();const nb=$('terms').querySelector(`.term[data-ti="${Math.min(i,T.length-1)}"] [data-act="${act}"]`);if(nb&&act!=='del')nb.focus()});
 new ResizeObserver(()=>fitTerms()).observe($('terms'));
 $('unitList').innerHTML=[...new Set(Object.keys(U).map(ul).concat(['M','mM','µM','molecules','atoms','formula units']))].map(x=>`<option value="${esc(x)}"></option>`).join('');
+[['phA',WA],['phB',WB],['phBuf',BUF]].forEach(([id,o])=>$(id).innerHTML=Object.keys(o).map(n=>`<option value="${esc(n)}"></option>`).join(''));
 $('fList').innerHTML=PRE.map(p=>`<option value="${esc(p[1])}">${esc(p[0])}</option>`).join('');
 syncHeader();rebuild();
 window.__S=()=>S;window.__R=()=>CUR;

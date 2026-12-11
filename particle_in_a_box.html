@@ -1,0 +1,686 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Particle in a Box</title>
+<style>
+:root{color-scheme:dark;--g950:#030712;--g900:#111827;--g800:#1f2937;--g700:#374151;--g600:#4b5563;--g500:#6b7280;--g400:#9ca3af;--g300:#d1d5db;--g200:#e5e7eb;--g100:#f3f4f6;--blue7:#1d4ed8;--blue6:#2563eb;--blue5:#3b82f6;--blue4:#60a5fa;--blue3:#93c5fd;--purple6:#9333ea;--purple4:#c084fc;--pink4:#f472b6;--emerald5:#10b981;--emerald4:#34d399;--amber3:#fcd34d;--amber4:#fbbf24;--rose4:#fb7185;--pos:#60a5fa;--neg:#fb7185;--node:#fbbf24;--f-sans:ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;--f-mono:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,"Liberation Mono",monospace}
+[hidden]{display:none!important}
+html,body{height:100%;margin:0}
+body{background:var(--g950);color:var(--g100);font-family:var(--f-sans);font-size:14px;display:flex;flex-direction:column;overflow:hidden}
+*,*:before,*:after{box-sizing:border-box}
+button,select,output{font:inherit;color:inherit}
+button:focus-visible,input:focus-visible{outline:2px solid var(--blue5);outline-offset:2px}
+::-webkit-scrollbar{width:6px;height:6px}::-webkit-scrollbar-track{background:var(--g900)}::-webkit-scrollbar-thumb{background:var(--g700);border-radius:3px}
+svg.i{width:14px;height:14px;flex:none}
+header{background:var(--g900);border-bottom:1px solid var(--g800);padding-block:10px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;flex:none}
+.brand{display:flex;align-items:center;gap:12px;min-width:0}
+.logo{background:linear-gradient(to top right,var(--blue6),var(--purple6));padding:8px;border-radius:8px;box-shadow:0 10px 15px -3px #0006;display:grid;place-items:center}
+.logo svg{width:20px;height:20px;color:#fff}
+h1{margin:0;font-size:18px;font-weight:700;line-height:1.4;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+h1 .grad{background:linear-gradient(to right,var(--blue4),var(--purple4),var(--pink4));-webkit-background-clip:text;background-clip:text;color:transparent}
+.badge-v{font-size:12px;font-weight:600;padding:2px 8px;border-radius:4px;background:#1e3a8a99;color:var(--blue3);border:1px solid var(--blue7)}
+.hctl{display:flex;align-items:center;flex-wrap:wrap;justify-content:flex-end;gap:12px}
+.seg{display:flex;align-items:center;background:var(--g800);border:1px solid var(--g700);border-radius:8px;padding:4px;font-size:12px;flex-wrap:wrap}
+.seg .lbl{color:var(--g400);padding:0 8px;font-weight:500}
+.seg button{background:transparent;border:0;padding:4px 10px;border-radius:4px;color:var(--g300);cursor:pointer;transition:color .15s,background .15s}
+.seg button:hover{color:#fff}
+.seg button[aria-pressed=true]{background:var(--blue6);color:#fff;font-weight:600;box-shadow:0 1px 3px #0006}
+.seg button:disabled{opacity:.35;cursor:not-allowed}
+.seg.wide{display:grid;grid-auto-flow:column;grid-auto-columns:1fr}
+.row{flex:1;display:flex;overflow:hidden;min-height:0;padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inset-right,0px)}
+aside{width:384px;background:var(--g900);border-right:1px solid var(--g800);overflow-y:auto;flex:none}
+.stack{padding:16px;display:flex;flex-direction:column;gap:20px}
+.card{background:#1f293799;padding:14px;border-radius:12px;border:1px solid rgba(55,65,81,.6);display:flex;flex-direction:column;gap:12px}
+.card-h{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.card-h .t{font-size:12px;font-weight:700;color:var(--g200);text-transform:uppercase;letter-spacing:.05em;display:flex;align-items:center;gap:8px}
+.fold{flex:none;height:24px;display:flex;align-items:center;gap:4px;font:600 11px var(--f-sans);border:1px solid var(--g700);border-radius:6px;background:var(--g900);color:var(--g400);cursor:pointer;padding:0 6px 0 9px;transition:color .15s,border-color .15s}
+.fold:hover{color:#fff;border-color:var(--g500)}
+.fold svg{width:14px;height:14px;transition:transform .2s}
+.fold-card.folded .fold svg{transform:rotate(180deg)}
+.fold-card.folded .cbody{display:none}
+.cbody{display:flex;flex-direction:column;gap:12px}
+.pill{font-size:10px;background:var(--g700);color:var(--g300);padding:2px 8px;border-radius:999px;font-family:var(--f-mono);white-space:nowrap}
+.c-blue{color:var(--blue4)}.c-purple{color:var(--purple4)}.c-emerald{color:var(--emerald4)}.c-amber{color:var(--amber4)}.c-rose{color:var(--rose4)}
+.qrow{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.ql{display:flex;align-items:baseline;gap:8px;font-size:12px;color:var(--g400)}
+.ql b{font:700 15px var(--f-mono);color:#fff;font-style:italic}
+.ql b sub{font-size:.7em}
+.stepper{display:flex;align-items:center;background:var(--g900);border:1px solid var(--g700);border-radius:8px;overflow:hidden}
+.stepper button{width:32px;height:30px;border:0;background:transparent;color:var(--g300);font:600 16px var(--f-mono);cursor:pointer}
+.stepper button:hover{background:var(--g700);color:#fff}
+.stepper button:disabled{opacity:.3;cursor:not-allowed;background:transparent}
+.stepper output{min-width:34px;text-align:center;font:700 15px var(--f-mono);color:var(--blue3);border-inline:1px solid var(--g700);line-height:30px}
+.mchips{display:flex;flex-wrap:wrap;gap:5px}
+.mchip{font-size:11.5px;font-weight:600;background:var(--g800);color:var(--g300);border:1px solid var(--g700);border-radius:999px;padding:4px 10px;cursor:pointer;display:flex;gap:6px;align-items:baseline;white-space:nowrap}
+.mchip .mv{font:500 10px var(--f-mono);color:var(--g500)}
+.mchip:hover{border-color:var(--g600)}
+.mchip:disabled{opacity:.3;cursor:not-allowed}
+.mchip[aria-pressed=true]{background:#9333ea40;border-color:var(--purple4);color:#f3e8ff}
+.mchip[aria-pressed=true] .mv{color:#d8b4fe}
+.mname{font-size:11px;font-weight:700;color:var(--amber3);text-transform:uppercase;letter-spacing:.05em;margin:0;display:flex;align-items:center;gap:8px}
+.formula{font-size:32px;font-weight:700;line-height:1.1;margin:6px 0 4px;color:#fff;font-style:italic}
+.formula sub{font-size:.5em;vertical-align:-.2em;margin-left:2px;color:var(--g300);font-style:normal}
+.eq{margin:4px 0 0;font:12px var(--f-mono);color:var(--g300);line-height:1.5}
+.eq.dim{color:var(--g400);font-size:11.5px}
+.eq sub,.eq sup{font-size:.75em}
+dl.stats{display:grid;grid-template-columns:1fr auto;margin:0;font-size:12px}
+dl.stats dt,dl.stats dd{padding:6px 0;border-top:1px solid rgba(55,65,81,.6);margin:0}
+dl.stats dt{color:var(--g400)}
+dl.stats dd{font-family:var(--f-mono);font-variant-numeric:tabular-nums;text-align:right;color:var(--g200);font-size:11.5px;padding-left:10px}
+dl.stats sub,dl.stats sup{font-size:.75em}
+.ctl{display:flex;flex-direction:column;gap:6px}
+.ctl label,.ctl-l{display:flex;align-items:baseline;font-size:12px;color:var(--g300)}
+.ctl label output,.ctl-l output{margin-left:auto;padding-left:10px}
+.ctl output{font:11.5px var(--f-mono);color:var(--blue3)}
+.ctl sub{font-size:.75em}
+input[type=range]{width:100%;accent-color:var(--blue5);margin:0}
+input[type=range]:disabled{opacity:.35}
+.toggles{display:flex;flex-direction:column;gap:9px;font-size:12px}
+.tog{display:flex;align-items:center;justify-content:space-between;gap:10px;color:var(--g300);cursor:pointer}
+.tog input{width:16px;height:16px;accent-color:var(--emerald5);cursor:pointer;margin:0;flex:none}
+.tog sup,.tog sub{font-size:.7em}
+.muted{color:var(--g500);font-size:11px;margin:0;line-height:1.5}
+.muted b{color:var(--g300)}
+.status{background:var(--g950);padding:10px;border-radius:8px;border:1px solid var(--g800);font:11px var(--f-mono);color:var(--g400);display:flex;align-items:center;gap:6px}
+.status svg{width:12px;height:12px;flex:none;color:var(--emerald4)}
+.keys{font:10px/1.7 var(--f-mono);color:var(--g500);padding:0 4px;margin-top:-10px}
+main{flex:1;display:flex;min-width:0;background:#11182780;padding:8px}
+.vp{flex:1;position:relative;background:radial-gradient(ellipse at 50% 45%,#0b1424 0%,var(--g950) 70%);border:1px solid var(--g800);border-radius:12px;overflow:hidden;min-height:0}
+.vp:before{content:"";position:absolute;inset:0;background-image:linear-gradient(rgba(229,231,235,.045) 1px,transparent 1px),linear-gradient(90deg,rgba(229,231,235,.045) 1px,transparent 1px);background-size:32px 32px;pointer-events:none}
+#cv{position:relative;display:block;width:100%;height:100%;touch-action:manipulation}
+.float{position:absolute;z-index:2;background:#111827e6;-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);border:1px solid var(--g700);border-radius:8px;box-shadow:0 10px 15px -3px #00000080}
+.vp-title{top:12px;left:12px;padding:6px 12px;font-size:12px;display:flex;align-items:center;gap:8px;pointer-events:none;max-width:calc(100% - 24px)}
+.vp-title b{color:var(--g200);font-style:italic}
+.vp-title sub,.vp-title sup{font-size:.75em}
+.dot{width:10px;height:10px;border-radius:50%;background:linear-gradient(135deg,var(--pos) 50%,var(--neg) 50%);flex:none}
+.vp-tool{top:50px;left:12px;padding:4px 10px;font:11px var(--f-mono);color:var(--g400);pointer-events:none;max-width:calc(100% - 24px)}
+.vp-tool b{color:var(--blue3);font-weight:600}
+.vp-tool sub{font-size:.75em}
+.toast{top:12px;right:12px;padding:6px 12px;font-size:12px;color:var(--amber3);opacity:0;transform:translateY(-4px);transition:opacity .2s,transform .2s;max-width:45%;pointer-events:none}
+.toast.show{opacity:1;transform:none}
+.play{left:12px;bottom:12px;display:flex;align-items:center;gap:2px;padding:4px}
+.play button{width:28px;height:28px;border-radius:6px;border:0;background:transparent;color:var(--g300);cursor:pointer;font:600 13px var(--f-mono);display:grid;place-items:center}
+.play button:hover{background:var(--g700);color:#fff}
+.play span{font:10px var(--f-mono);color:var(--g500);padding:0 6px;min-width:46px;text-align:center}
+.leg{right:12px;bottom:12px;padding:6px 10px;display:flex;flex-wrap:wrap;gap:4px 12px;font-size:11px;color:var(--g300);max-width:calc(100% - 220px);justify-content:flex-end;pointer-events:none}
+.leg:empty{display:none}
+.lg{display:flex;align-items:center;gap:6px;white-space:nowrap}
+.lg i{display:inline-block;flex:none}
+.lg sup,.lg sub{font-size:.75em}
+i.sq{width:11px;height:11px;border-radius:3px}
+i.ln{width:16px;height:0;border-top:2px solid}
+i.dl{width:16px;height:0;border-top:2px dashed}
+i.dt{width:9px;height:9px;border-radius:50%}
+.swatch{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:-2px;margin:0 2px;border:1px solid #fff4}
+.btn{font-size:11.5px;background:var(--g700);color:var(--g100);border:0;padding:7px 10px;border-radius:8px;font-weight:600;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:6px;transition:background .15s}
+.btn:hover{background:var(--g600)}
+.btn:disabled{opacity:.35;cursor:not-allowed}
+.btn.imp{background:var(--blue6);color:#fff}
+.btn.imp:hover{background:var(--blue5)}
+.navrow{display:flex;gap:8px}
+.navrow .btn{flex:1}
+.fitbadge{font:11px var(--f-mono);padding:6px 10px;border-radius:8px;border:1px solid;line-height:1.5}
+.fitbadge b{color:#fff;font-weight:600}
+.fitbadge sub,.fitbadge sup{font-size:.75em}
+.fitbadge.ok{color:var(--emerald4);border-color:#10b98166;background:#10b98114}
+.fitbadge.bad{color:var(--rose4);border-color:#fb718566;background:#fb718514}
+.fitbadge.info{color:var(--blue3);border-color:#3b82f666;background:#3b82f614}
+.steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px}
+.stp{border:1px solid var(--g700);background:var(--g900);border-radius:8px;padding:6px 2px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:2px;color:var(--g400);font-size:10.5px;transition:border-color .15s,background .15s}
+.stp b{font:700 13px var(--f-mono);color:var(--g300)}
+.stp:hover{border-color:var(--g500)}
+.stp[aria-pressed=true]{border-color:var(--emerald5);background:#10b98122;color:#d1fae5}
+.stp[aria-pressed=true] b,.stp.done b{color:var(--emerald4)}
+.story h3{margin:0;font-size:15px;color:#fff;text-wrap:balance}
+.story p.txt{margin:0;font-size:12.5px;line-height:1.6;color:var(--g300)}
+.story p.txt b{color:#fff}
+.story sub,.story sup{font-size:.75em}
+.mixrow{display:grid;grid-template-columns:26px 1fr 40px;align-items:center;gap:8px;font:11.5px var(--f-mono);color:var(--g300)}
+.mixrow output{color:var(--blue3);text-align:right}
+@media(max-width:820px){html,body{height:auto}body{overflow:auto}.row{flex-direction:column;overflow:visible}main{order:-1;flex:none;height:62vh;min-height:380px}aside{width:100%;border-right:0;border-top:1px solid var(--g800);overflow:visible}.vp-tool{display:none}.leg{left:12px;right:12px;bottom:52px;max-width:none;justify-content:flex-start}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header>
+ <div class="brand"><div class="logo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 4v16h16V4"/><path d="M4 13c2.7-7 5.3-7 8 0s5.3 7 8 0"/></svg></div>
+ <div><h1><span class="grad">Particle in a Box</span> <span class="badge-v">v1.0</span></h1></div></div>
+ <div class="hctl">
+  <div class="seg" role="group" aria-label="View" id="viewSeg"><span class="lbl">View</span><button data-view="build">Build</button><button data-view="box1">1D box</button><button data-view="packet">Wave packet</button><button data-view="box2">2D box</button><button data-view="finite">Finite well</button></div>
+  <div class="seg" role="group" aria-label="Show" id="showSeg"><span class="lbl">Show</span><button data-show="psi">ψ</button><button data-show="prob">|ψ|²</button><button data-show="both">Both</button></div>
+ </div>
+</header>
+<div class="row">
+<aside><div class="stack">
+
+ <!-- BUILD STORY -->
+ <section class="card story" data-v="build">
+  <div class="card-h"><span class="t"><svg class="i c-emerald" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 12c2.5-6 5-6 7.5 0s5 6 7.5 0 3.5-4 5-2"/></svg>Build the quantum box</span><span class="pill" id="stepPill"></span></div>
+  <div class="steps" id="steps"><button class="stp" data-s="1"><b>1</b>Fit</button><button class="stp" data-s="2"><b>2</b>Momentum</button><button class="stp" data-s="3"><b>3</b>Energy</button><button class="stp" data-s="4"><b>4</b>Probability</button></div>
+  <h3 id="stTitle"></h3>
+  <p class="txt" id="stText"></p>
+  <div class="ctl" id="lamCtl"><label for="lamR">Wavelength λ <output id="lamV"></output></label><input type="range" id="lamR" min="0.25" max="2.6" step="0.002"><div class="fitbadge" id="lamFit"></div></div>
+  <div class="ctl" id="bnCtl"><span class="ctl-l"><span>Quantum number <i>n</i></span><output id="bnV"></output></span><div class="mchips" id="bnRow"></div></div>
+  <div class="ctl" id="bLCtl"><label for="bLR">Box length L <output id="bLV"></output></label><input type="range" id="bLR" min="0.2" max="3" step="0.01"></div>
+  <div class="navrow" id="bDetRow"><button class="btn imp" data-det="1">Detect once</button><button class="btn imp" data-det="200">Detect ×200</button><button class="btn" data-det="0">Clear</button></div>
+  <div class="fitbadge ok" id="stBadge"></div>
+  <div class="navrow" id="jumpRow"><button class="btn imp" id="goBox">Explore the 1D box →</button></div>
+  <div class="navrow"><button class="btn" id="stPrev">← Back</button><button class="btn" id="stNext">Next →</button></div>
+ </section>
+
+ <!-- 1D STATE -->
+ <section class="card" data-v="box1">
+  <div class="card-h"><span class="t"><svg class="i c-blue" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4v16h16V4"/><path d="M4 12c4-7 12-7 16 0"/></svg>Quantum state</span><span class="pill" id="b1Pill"></span></div>
+  <div class="qrow"><div class="ql"><b>n</b><span>quantum number</span></div><div class="stepper"><button id="nDn" aria-label="Decrease n">−</button><output id="nVal">1</output><button id="nUp" aria-label="Increase n">+</button></div></div>
+  <div class="ctl"><label for="LR">Box length L <output id="LV"></output></label><input type="range" id="LR" min="0.1" max="5" step="0.01"></div>
+  <div class="toggles">
+   <label class="tog"><span>Stack levels (textbook diagram)</span><input type="checkbox" id="tStack"></label>
+   <label class="tog"><span>Animate phase e<sup>−iE<sub>n</sub>t/ħ</sup></span><input type="checkbox" id="tAnim"></label>
+   <label class="tog"><span>Classical probability</span><input type="checkbox" id="tClass"></label>
+   <label class="tog"><span>Mark nodes</span><input type="checkbox" id="tNodes"></label>
+  </div>
+ </section>
+
+ <!-- DETECT -->
+ <section class="card" data-v="box1 box2">
+  <div class="card-h"><span class="t"><svg class="i c-purple" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/></svg>Measure position</span><span class="pill" id="detPill">0 hits</span></div>
+  <div class="navrow"><button class="btn imp" data-det="1">Detect once</button><button class="btn imp" data-det="100">×100</button><button class="btn imp" data-det="1000">×1000</button><button class="btn" data-det="0">Clear</button></div>
+  <p class="muted" id="detHint">Each detection collapses the wave to one spot. One hit looks random; many hits trace out |ψ|².</p>
+ </section>
+
+ <!-- SPECTROSCOPY -->
+ <section class="card fold-card" data-v="box1" id="specCard">
+  <div class="card-h"><span class="t"><svg class="i c-amber" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 12c1.5-4 3-4 4.5 0s3 4 4.5 0 3-4 4.5 0 3 4 4.5 0"/><path d="M20 9l2 3-2 3"/></svg>Light &amp; transitions</span><button class="fold" aria-expanded="true" aria-label="Hide transitions"><span class="fl">Hide</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="m6 9 6 6 6-6"/></svg></button></div>
+  <div class="cbody">
+   <label class="tog"><span>Fill levels with electrons (2 per level)</span><input type="checkbox" id="tSpec"></label>
+   <div class="qrow" id="neRow"><div class="ql"><b>N</b><span>electrons in the box</span></div><div class="stepper"><button id="neDn" aria-label="Fewer electrons">−</button><output id="neVal">4</output><button id="neUp" aria-label="More electrons">+</button></div></div>
+   <div class="qrow" id="niRow"><div class="ql"><b>n<sub>i</sub></b><span>start level</span></div><div class="stepper"><button id="niDn" aria-label="Lower start level">−</button><output id="niVal">1</output><button id="niUp" aria-label="Raise start level">+</button></div></div>
+   <div class="qrow" id="nfRow"><div class="ql"><b>n<sub>f</sub></b><span>end level</span></div><div class="stepper"><button id="nfDn" aria-label="Lower end level">−</button><output id="nfVal">2</output><button id="nfUp" aria-label="Raise end level">+</button></div></div>
+   <div class="mchips"><button class="mchip" id="preButa">Butadiene<span class="mv">4 π e⁻ · 0.578 nm</span></button><button class="mchip" id="preDye">Long dye<span class="mv">10 π e⁻ · 1.4 nm</span></button></div>
+   <div class="fitbadge info" id="specFit"></div>
+  </div>
+ </section>
+
+ <!-- PACKET -->
+ <section class="card" data-v="packet">
+  <div class="card-h"><span class="t"><svg class="i c-blue" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 18h3c2 0 3-12 7-12s5 12 7 12h3"/></svg>Initial state</span><span class="pill" id="pkPill"></span></div>
+  <div class="seg wide" id="pmSeg" role="group" aria-label="Packet type"><button data-pm="gauss">Gaussian packet</button><button data-pm="mix">Mix levels</button></div>
+  <div id="gaussCtl" class="cbody">
+   <div class="ctl"><label for="x0R">Start position x<sub>0</sub> <output id="x0V"></output></label><input type="range" id="x0R" min="0.1" max="0.9" step="0.005"></div>
+   <div class="ctl"><label for="sgR">Width σ <output id="sgV"></output></label><input type="range" id="sgR" min="0.025" max="0.2" step="0.001"></div>
+   <div class="ctl"><label for="k0R">Kick (momentum) n<sub>0</sub> <output id="k0V"></output></label><input type="range" id="k0R" min="-24" max="24" step="0.5"></div>
+  </div>
+  <div id="mixCtl" class="cbody"></div>
+  <div class="ctl"><span class="ctl-l"><span>Jump to time</span><output id="tauV"></output></span><div class="navrow"><button class="btn" data-jump="0">0</button><button class="btn" data-jump="0.25">T/4</button><button class="btn" data-jump="0.5">T/2</button><button class="btn" data-jump="1">T</button></div></div>
+  <div class="toggles">
+   <label class="tog" id="clTog"><span>Classical particle</span><input type="checkbox" id="tBall"></label>
+   <label class="tog"><span>Quantum carpet |Ψ(x,t)|²</span><input type="checkbox" id="tCarpet"></label>
+  </div>
+  <p class="muted" id="pkHint"></p>
+ </section>
+
+ <!-- 2D -->
+ <section class="card" data-v="box2">
+  <div class="card-h"><span class="t"><svg class="i c-blue" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="1"/><path d="M12 3v18M3 12h18" stroke-dasharray="2 2"/></svg>Quantum state</span><span class="pill" id="b2Pill"></span></div>
+  <div class="qrow"><div class="ql"><b>n<sub>x</sub></b><span>half-waves across</span></div><div class="stepper"><button id="nxDn" aria-label="Decrease nx">−</button><output id="nxVal">1</output><button id="nxUp" aria-label="Increase nx">+</button></div></div>
+  <div class="qrow"><div class="ql"><b>n<sub>y</sub></b><span>half-waves up</span></div><div class="stepper"><button id="nyDn" aria-label="Decrease ny">−</button><output id="nyVal">1</output><button id="nyUp" aria-label="Increase ny">+</button></div></div>
+  <div class="ctl"><label for="LxR">Width L<sub>x</sub> <output id="LxV"></output></label><input type="range" id="LxR" min="0.3" max="3" step="0.01"></div>
+  <div class="ctl"><label for="LyR">Height L<sub>y</sub> <output id="LyV"></output></label><input type="range" id="LyR" min="0.3" max="3" step="0.01"></div>
+  <div class="toggles">
+   <label class="tog"><span>Square box (L<sub>y</sub> = L<sub>x</sub>)</span><input type="checkbox" id="tSq"></label>
+   <label class="tog"><span>Nodal lines</span><input type="checkbox" id="tNodes2"></label>
+  </div>
+  <div class="ctl" id="mixCtl2"><label for="mixR">Mix with <span id="mixName"></span> <output id="mixV"></output></label><input type="range" id="mixR" min="0" max="180" step="1"><p class="muted">Degenerate states have the same energy, so any mixture of them is also a stationary state. Watch the nodal lines rotate and reconnect.</p></div>
+ </section>
+
+ <!-- FINITE -->
+ <section class="card" data-v="finite">
+  <div class="card-h"><span class="t"><svg class="i c-blue" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 6h6v12h8V6h6"/></svg>Finite well</span><span class="pill" id="fwPill"></span></div>
+  <div class="ctl"><label for="V0R">Well depth V<sub>0</sub> <output id="V0V"></output></label><input type="range" id="V0R" min="0.1" max="20" step="0.05"></div>
+  <div class="ctl"><label for="LfR">Well width L <output id="LfV"></output></label><input type="range" id="LfR" min="0.2" max="3" step="0.01"></div>
+  <div class="ctl"><span class="ctl-l"><span>Bound state</span><output id="fnV"></output></span><div class="mchips" id="fnRow"></div></div>
+  <div class="toggles">
+   <label class="tog"><span>Show all bound states</span><input type="checkbox" id="tFall"></label>
+   <label class="tog"><span>Compare infinite-well levels</span><input type="checkbox" id="tFinf"></label>
+  </div>
+  <p class="muted">The walls are now only V<sub>0</sub> high. Inside a wall the wave cannot oscillate; it decays exponentially instead. The leak lets the wave relax to a longer wavelength, so every level sits <b>below</b> its infinite-well partner.</p>
+ </section>
+
+ <!-- PARTICLE -->
+ <section class="card fold-card" id="partCard">
+  <div class="card-h"><span class="t"><svg class="i c-purple" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4"/><circle cx="12" cy="12" r="9" stroke-dasharray="2 3"/></svg>Particle</span><button class="fold" aria-expanded="true" aria-label="Hide particle"><span class="fl">Hide</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="m6 9 6 6 6-6"/></svg></button></div>
+  <div class="cbody">
+   <div class="mchips" id="partRow"><button class="mchip" data-m="1">Electron e⁻<span class="mv">1 mₑ</span></button><button class="mchip" data-m="206.768">Muon μ⁻<span class="mv">207 mₑ</span></button><button class="mchip" data-m="1836.15">Proton p⁺<span class="mv">1836 mₑ</span></button></div>
+   <div class="ctl"><label for="massR">Mass m <output id="massV"></output></label><input type="range" id="massR" min="-1" max="3.5" step="0.005"></div>
+   <p class="muted">Every energy scales as 1/m: heavier particles have levels packed closer together, and behave more classically.</p>
+  </div>
+ </section>
+
+ <!-- INFO -->
+ <section class="card fold-card" id="infoCard">
+  <div class="card-h"><p class="mname"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4v16h16V4"/><path d="M8 16V9M12 16V7M16 16v-5"/></svg><span id="kind"></span></p><button class="fold" aria-expanded="true" aria-label="Hide details"><span class="fl">Hide</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="m6 9 6 6 6-6"/></svg></button></div>
+  <div class="cbody"><div><p class="formula" id="fName"></p><p class="eq" id="fEq"></p><p class="eq dim" id="fEq2"></p></div><dl class="stats" id="stats"></dl></div>
+ </section>
+
+ <div class="status"><svg viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="12" r="6"/></svg><span id="status">Ready</span></div>
+ <div class="keys" id="keys"></div>
+</div></aside>
+<main><div class="vp" id="vp"><canvas id="cv"></canvas>
+ <div class="float vp-title"><span class="dot"></span><span id="vtTitle"></span></div>
+ <div class="float vp-tool" id="vtTool"></div>
+ <div class="float toast" id="toast"></div>
+ <div class="float play" id="play"><button id="pBtn" aria-label="Play or pause">❚❚</button><button id="pRst" aria-label="Restart time" title="Restart">⟲</button><button id="pSlow" aria-label="Slower">−</button><span id="pSpd">1×</span><button id="pFast" aria-label="Faster">+</button></div>
+ <div class="float leg" id="legend"></div>
+</div></main>
+</div>
+
+<script>
+(function(){"use strict";
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const H=6.62607015e-34,HB=H/(2*Math.PI),ME=9.1093837015e-31,EV=1.602176634e-19,HCNM=1239.84198,PI=Math.PI,TAU=2*PI;
+const SANS='ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif',MONO='ui-monospace,SFMono-Regular,Menlo,Consolas,monospace';
+const POS='#60a5fa',NEG='#fb7185',NODE='#fbbf24',PROB='#34d399',PURP='#c084fc';
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const SPEEDS=[.25,.5,1,2,4,8,16];
+const S={view:'build',show:'both',mass:1,playing:!RM,spd:2,vt:0,
+ step:1,lam:1.4,bn:2,bL:1,
+ n:1,L:1,stack:false,anim:true,classical:true,nodes:true,
+ spec:false,ne:4,ni:1,nf:2,
+ pm:'gauss',x0:.3,sig:.06,n0:10,amps:[1,.8,0,0,0,0],tau:0,ball:true,carpet:true,
+ nx:2,ny:1,Lx:1,Ly:1,sq:true,mix:0,nodes2:true,
+ V0:3,Lf:1,fn:1,fall:true,finf:true};
+const STEPS=[null,'Only some waves fit','Wavelength sets momentum','Momentum sets energy','Where is the particle?'];
+
+/* ---------- formatting ---------- */
+const SUPM={'-':'⁻','0':'⁰','1':'¹','2':'²','3':'³','4':'⁴','5':'⁵','6':'⁶','7':'⁷','8':'⁸','9':'⁹'};
+const SUBM='₀₁₂₃₄₅₆₇₈₉';
+const sub=n=>String(n).split('').map(d=>SUBM[d]||d).join('');
+function sig(v,d=3){if(!isFinite(v))return'–';if(v===0)return'0';const a=Math.abs(v);let s;if(a>=1e5||a<1e-3){const [m,e]=v.toExponential(d-1).split('e');s=m+'×10'+String(+e).split('').map(c=>SUPM[c]).join('')}else s=String(+v.toPrecision(d));return s.replace('-','−')}
+function fE(e){const a=Math.abs(e);if(a<1e-3)return sig(e*1e6)+' µeV';if(a<1)return sig(e*1e3)+' meV';if(a<1e3)return sig(e)+' eV';if(a<1e6)return sig(e/1e3)+' keV';return sig(e/1e6)+' MeV'}
+function fT(s){const a=Math.abs(s);if(a<1e-15)return sig(s*1e18)+' as';if(a<1e-12)return sig(s*1e15)+' fs';if(a<1e-9)return sig(s*1e12)+' ps';if(a<1e-6)return sig(s*1e9)+' ns';return sig(s*1e6)+' µs'}
+function fL(nm){return nm<1?sig(nm*1000)+' pm':sig(nm)+' nm'}
+const fN=v=>v.toFixed(2)+' nm';
+function fMass(m){return m>=100?Math.round(m)+' mₑ':sig(m)+' mₑ'}
+const mkg=()=>S.mass*ME;
+const E1=L=>H*H/(8*mkg()*(L*1e-9)**2)/EV;           // ground-state energy of a 1D box, eV
+function specColor(nm){if(nm<380||nm>750)return null;let r=0,g=0,b=0;if(nm<440){r=-(nm-440)/60;b=1}else if(nm<490){g=(nm-440)/50;b=1}else if(nm<510){g=1;b=-(nm-510)/20}else if(nm<580){r=(nm-510)/70;g=1}else if(nm<645){r=1;g=-(nm-645)/65}else r=1;const f=nm<420?.3+.7*(nm-380)/40:nm>700?.3+.7*(750-nm)/50:1;const c=v=>Math.round(255*Math.pow(Math.max(0,v*f),.8));return`rgb(${c(r)},${c(g)},${c(b)})`}
+function colorName(nm){if(nm<380)return'ultraviolet';if(nm>750)return'infrared';return nm<450?'violet':nm<485?'blue':nm<500?'cyan':nm<565?'green':nm<590?'yellow':nm<625?'orange':'red'}
+const photonCol=nm=>specColor(nm)||(nm<380?'#a78bfa':'#f87171');
+
+/* ---------- canvas ---------- */
+const vp=$('#vp'),cv=$('#cv'),ctx=cv.getContext('2d');
+let W=300,HH=300,DPR=1,dirty=true,hatch=null,hits=[];
+function mkHatch(){const c=document.createElement('canvas');c.width=c.height=8;const g=c.getContext('2d');g.fillStyle='#1a2230';g.fillRect(0,0,8,8);g.strokeStyle='#4b5563';g.lineWidth=1.1;g.beginPath();g.moveTo(-2,10);g.lineTo(10,-2);g.moveTo(6,10);g.lineTo(10,6);g.moveTo(-2,2);g.lineTo(2,-2);g.stroke();hatch=ctx.createPattern(c,'repeat')}
+function resize(){const r=vp.getBoundingClientRect();W=Math.max(10,r.width);HH=Math.max(10,r.height);DPR=Math.min(2,window.devicePixelRatio||1);cv.width=Math.round(W*DPR);cv.height=Math.round(HH*DPR);ctx.setTransform(DPR,0,0,DPR,0,0);mkHatch();dirty=true}
+new ResizeObserver(resize).observe(vp);
+function layout(side){const narrow=W<560,top=W<820?68:96,bot=W<820?(narrow?104:96):56,pad=16;const sw=side?(narrow?104:172):0;const r={x:pad,y:top,w:W-2*pad-(sw?sw+14:0),h:Math.max(80,HH-top-bot)};return{r,s:sw?{x:W-pad-sw,y:top,w:sw,h:r.h}:null}}
+function vsplit(r,ws){const gap=26,tot=ws.reduce((a,b)=>a+b,0),av=r.h-gap*(ws.length-1);let y=r.y;return ws.map(w=>{const h=av*w/tot,o={x:r.x,y,w:r.w,h};y+=h+gap;return o})}
+function txt(t,x,y,o={}){ctx.fillStyle=o.c||'#9ca3af';ctx.font=o.f||('600 10px '+SANS);ctx.textAlign=o.a||'left';ctx.textBaseline=o.b||'alphabetic';ctx.fillText(t,x,y)}
+function plab(r,t,c){txt(t,r.x,r.y-8,{c:c||'#9ca3af',f:'700 10px '+SANS})}
+function poly(xs,ys,c,w=2,dash=null,alpha=1){ctx.save();ctx.globalAlpha=alpha;ctx.strokeStyle=c;ctx.lineWidth=w;ctx.lineJoin='round';ctx.lineCap='round';if(dash)ctx.setLineDash(dash);ctx.beginPath();for(let i=0;i<xs.length;i++)i?ctx.lineTo(xs[i],ys[i]):ctx.moveTo(xs[i],ys[i]);ctx.stroke();ctx.restore()}
+const hline=(x0,x1,y,c,w=1,d=null,a=1)=>poly([x0,x1],[y,y],c,w,d,a);
+const vline=(x,y0,y1,c,w=1,d=null,a=1)=>poly([x,x],[y0,y1],c,w,d,a);
+function dot(x,y,r,c,ring){ctx.beginPath();ctx.arc(x,y,r,0,TAU);ctx.fillStyle=c;ctx.fill();if(ring){ctx.lineWidth=1.5;ctx.strokeStyle=ring;ctx.stroke()}}
+function signFill(xs,v,y0,sc,al=.25){for(const sg of[1,-1]){ctx.beginPath();ctx.moveTo(xs[0],y0);for(let i=0;i<xs.length;i++){const q=sg>0?Math.max(0,v[i]):Math.min(0,v[i]);ctx.lineTo(xs[i],y0-q*sc)}ctx.lineTo(xs[xs.length-1],y0);ctx.closePath();ctx.fillStyle=sg>0?`rgba(96,165,250,${al})`:`rgba(251,113,133,${al})`;ctx.fill()}}
+function areaFill(xs,v,y0,sc,fill){ctx.beginPath();ctx.moveTo(xs[0],y0);for(let i=0;i<xs.length;i++)ctx.lineTo(xs[i],y0-v[i]*sc);ctx.lineTo(xs[xs.length-1],y0);ctx.closePath();ctx.fillStyle=fill;ctx.fill()}
+function walls(xl,xr,y0,y1,w=14){ctx.fillStyle=hatch;ctx.fillRect(xl-w,y0,w,y1-y0);ctx.fillRect(xr,y0,w,y1-y0);vline(xl,y0,y1,'#6b7280',1.5);vline(xr,y0,y1,'#6b7280',1.5)}
+function rrect(x,y,w,h,r,fill,stroke){ctx.beginPath();ctx.moveTo(x+r,y);ctx.arcTo(x+w,y,x+w,y+h,r);ctx.arcTo(x+w,y+h,x,y+h,r);ctx.arcTo(x,y+h,x,y,r);ctx.arcTo(x,y,x+w,y,r);ctx.closePath();if(fill){ctx.fillStyle=fill;ctx.fill()}if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=1;ctx.stroke()}}
+function arrow(x0,y0,x1,y1,c,w=2,head=7){poly([x0,x1],[y0,y1],c,w);const a=Math.atan2(y1-y0,x1-x0);ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x1-head*Math.cos(a-.45),y1-head*Math.sin(a-.45));ctx.lineTo(x1-head*Math.cos(a+.45),y1-head*Math.sin(a+.45));ctx.closePath();ctx.fillStyle=c;ctx.fill()}
+function cmap(t){t=Math.max(0,Math.min(1,t));const st=[[0,[8,12,24]],[.25,[76,29,149]],[.5,[190,40,120]],[.75,[245,150,40]],[1,[254,243,199]]];for(let i=1;i<st.length;i++)if(t<=st[i][0]){const[a,c0]=st[i-1],[b,c1]=st[i],f=(t-a)/(b-a);return[c0[0]+(c1[0]-c0[0])*f,c0[1]+(c1[1]-c0[1])*f,c0[2]+(c1[2]-c0[2])*f]}return st[4][1]}
+const NS=360;
+
+/* ---------- shared 1D pieces ---------- */
+const hist=new Uint32Array(60);let histN=0,lastDet=null;
+function clearHist(){hist.fill(0);histN=0;lastDet=null;dots2=[];updDet()}
+function sample1D(n){const r=Math.random();let a=0,b=1;for(let i=0;i<40;i++){const m=(a+b)/2,F=m-Math.sin(TAU*n*m)/(TAU*n);F<r?a=m:b=m}return(a+b)/2}
+function psiPanel(r,n,ph,anim,nodes){const xl=r.x+14,xr=r.x+r.w-14,y0=r.y+r.h/2,sc=r.h*.42;walls(xl,xr,r.y,r.y+r.h);hline(xl,xr,y0,'#374151',1,[4,4]);
+ const xs=[],re=[],im=[],en=[];for(let i=0;i<=NS;i++){const u=i/NS,s=Math.sin(n*PI*u);xs.push(xl+u*(xr-xl));re.push(s*Math.cos(ph));im.push(-s*Math.sin(ph));en.push(Math.abs(s))}
+ if(anim){poly(xs,en.map(v=>y0-v*sc),'#6b7280',1,[2,3]);poly(xs,en.map(v=>y0+v*sc),'#6b7280',1,[2,3])}
+ signFill(xs,re,y0,sc,.22);poly(xs,re.map(v=>y0-v*sc),anim?'#93c5fd':'#e5e7eb',2.2);
+ if(anim)poly(xs,im.map(v=>y0-v*sc),NEG,1.8,[6,4]);
+ if(nodes)for(let k=1;k<n;k++)dot(xl+k/n*(xr-xl),y0,4,NODE,'#111827');
+ dot(xl,y0,3.5,NODE);dot(xr,y0,3.5,NODE);
+ plab(r,anim?'WAVEFUNCTION  Re ψ (blue) · Im ψ (rose)':'WAVEFUNCTION ψ(x)');
+ txt('+',xl+6,r.y+12,{c:'#6b7280'});txt('−',xl+6,r.y+r.h-6,{c:'#6b7280'});return{xl,xr}}
+function probPanel(r,n,o){const xl=r.x+14,xr=r.x+r.w-14,yb=r.y+r.h,sc=r.h/2.35,w=xr-xl;walls(xl,xr,r.y,yb);hline(xl,xr,yb,'#4b5563',1.2);
+ if(o.hist&&histN){const nb=hist.length;ctx.fillStyle='rgba(192,132,252,.42)';for(let b=0;b<nb;b++){const d=hist[b]/(histN/nb);if(!d)continue;const h=Math.min(r.h,d*sc);ctx.fillRect(xl+b*w/nb+.5,yb-h,w/nb-1,h)}}
+ const xs=[],v=[];for(let i=0;i<=NS;i++){const u=i/NS,s=Math.sin(n*PI*u);xs.push(xl+u*w);v.push(2*s*s)}
+ areaFill(xs,v,yb,sc,'rgba(52,211,153,.2)');poly(xs,v.map(q=>yb-q*sc),PROB,2.2);
+ if(o.classical){hline(xl,xr,yb-sc,'#d1d5db',1.5,[7,5],.75);txt('classical',xr-6,yb-sc-5,{c:'#d1d5db',a:'right',f:'600 10px '+SANS})}
+ if(o.nodes)for(let k=1;k<n;k++)dot(xl+k/n*w,yb,4,NODE,'#111827');
+ if(lastDet&&o.hist){const age=(performance.now()-lastDet.t)/700;if(age<1){const x=xl+lastDet.u*w;ctx.beginPath();ctx.arc(x,yb-6,4+age*16,0,TAU);ctx.strokeStyle=`rgba(255,255,255,${1-age})`;ctx.lineWidth=2;ctx.stroke();dot(x,yb-6,3.5,'#fff');dirty=true}}
+ plab(r,'PROBABILITY DENSITY |ψ|²'+(o.hist&&histN?`  ·  ${histN.toLocaleString()} detections`:''));
+ txt('0',xl,yb+13,{a:'center',c:'#6b7280'});txt('L',xr,yb+13,{a:'center',c:'#6b7280',f:'italic 600 11px '+SANS});return{xl,xr}}
+function stacked(r,nSel,nTop,show,o={}){const xl=r.x+(o.zp?40:14),xr=r.x+r.w-14;walls(xl,xr,r.y,r.y+r.h);
+ const Emax=nTop*nTop*1.08+1.2,Y=E=>r.y+r.h-E/Emax*r.h,gap=3/Emax*r.h,A=Math.max(7,Math.min(42,.46*gap));
+ hline(xl,xr,Y(0),'#6b7280',1.5);txt('E = 0',xl+6,Y(0)-5,{c:'#6b7280'});
+ for(let n=1;n<=nTop;n++){const y0=Y(n*n),sel=n===nSel;hline(xl,xr,y0,'#374151',1,[3,4]);const xs=[],v=[];
+  for(let i=0;i<=NS;i++){const u=i/NS,s=Math.sin(n*PI*u);xs.push(xl+u*(xr-xl));v.push(show==='prob'?s*s:s)}
+  const sc=show==='prob'?A*1.7:A;
+  if(sel){if(show==='prob'){areaFill(xs,v,y0,sc,'rgba(52,211,153,.22)');poly(xs,v.map(q=>y0-q*sc),PROB,2.4)}else{signFill(xs,v,y0,sc,.28);poly(xs,v.map(q=>y0-q*sc),'#e5e7eb',2.4)}if(S.nodes||o.zp)for(let k=1;k<n;k++)dot(xl+k/n*(xr-xl),y0,3.5,NODE,'#111827')}
+  else poly(xs,v.map(q=>y0-q*sc),'#6b7280',1.3,null,.8);
+  txt('n='+n,xl+5,y0-4,{c:sel?'#f3f4f6':'#6b7280',f:(sel?'700 ':'600 ')+'10px '+MONO});
+  hits.push({x0:xl,x1:xr,y:y0,fn:()=>o.pick&&o.pick(n)})}
+ if(o.zp){const y1=Y(1),y0=Y(0),x=r.x+20;arrow(x,y0,x,y1+2,NODE,1.6,5);arrow(x,y1,x,y0-2,NODE,1.6,5);ctx.save();ctx.translate(x-8,(y0+y1)/2);ctx.rotate(-PI/2);txt('E₁ > 0',0,0,{c:NODE,a:'center',f:'700 10px '+SANS});ctx.restore()}
+ plab(r,'ENERGY LEVELS WITH '+(show==='prob'?'|ψₙ|²':'ψₙ(x)')+' DRAWN ON EACH')}
+function ladder(s,o){const{L,nSel,nTop}=o,e1=E1(L),Emax=nTop*nTop*e1*1.08,narrow=s.w<140;
+ rrect(s.x,s.y,s.w,s.h,10,'rgba(17,24,39,.55)','#1f2937');plab({x:s.x+2,y:s.y},'ENERGY');
+ const Y=E=>s.y+s.h-10-E/Emax*(s.h-22),x0=s.x+(narrow?30:34),x1=s.x+s.w-(narrow?10:62);
+ vline(s.x+10,s.y+8,s.y+s.h-8,'#374151',1);hline(s.x+6,s.x+14,Y(0),'#4b5563');txt('0',s.x+18,Y(0)+3,{c:'#4b5563',f:'9px '+MONO});
+ let lastY=1e9;
+ for(let n=1;n<=nTop;n++){const E=n*n*e1,y=Y(E),sel=n===nSel;hline(x0,x1,y,sel?POS:'#6b7280',sel?2.6:1.4);
+  if(lastY-y>=11||sel){txt('n='+n,x0-4,y+3,{c:sel?'#93c5fd':'#9ca3af',a:'right',f:'600 9.5px '+MONO});if(!narrow)txt(fE(E),s.x+s.w-6,y+3,{c:sel?'#e5e7eb':'#6b7280',a:'right',f:'9.5px '+MONO});lastY=y}
+  if(o.occ&&o.occ[n]){const xm=(x0+x1)/2;const up=(x)=>arrow(x,y+5,x,y-6,'#fcd34d',1.5,4),dn=(x)=>arrow(x,y-5,x,y+6,'#fcd34d',1.5,4);up(xm-5);if(o.occ[n]>1)dn(xm+5)}
+  hits.push({x0:s.x,x1:s.x+s.w,y,fn:()=>o.pick&&o.pick(n)})}
+ if(o.tr&&o.tr.ni!==o.tr.nf){const{ni,nf}=o.tr,ya=Y(ni*ni*e1),yb=Y(nf*nf*e1),nm=HCNM/Math.abs((nf*nf-ni*ni)*e1),c=photonCol(nm),x=x0+(x1-x0)*(o.occ?.84:.6);arrow(x,ya,x,yb,c,2.4,7);
+  const ym=(ya+yb)/2,xs=[],ys=[];for(let i=0;i<=40;i++){xs.push(x-6-i*.55);ys.push(ym+4*Math.sin(i*.9))}if(!narrow)poly(xs,ys,c,1.6)}}
+
+/* ---------- BUILD view ---------- */
+function drawBuild(){const st=S.step;
+ if(st===1){const{r}=layout(false);buildFit(r)}
+ else if(st===2){const{r}=layout(false);buildMomentum(r)}
+ else if(st===3){const{r,s}=layout(true);const nTop=Math.max(5,S.bn+1);stacked(r,S.bn,nTop,S.show==='prob'?'prob':'psi',{zp:true,pick:n=>{S.bn=n;clearHist();sync()}});ladder(s,{L:S.bL,nSel:S.bn,nTop,pick:n=>{S.bn=n;clearHist();sync()}})}
+ else{const{r}=layout(false);if(S.show==='psi'){psiPanel(r,S.bn,0,false,true)}else if(S.show==='prob')probPanel(r,S.bn,{hist:true,classical:true,nodes:true});else{const[a,b]=vsplit(r,[1,1.25]);psiPanel(a,S.bn,0,false,true);probPanel(b,S.bn,{hist:true,classical:true,nodes:true})}}}
+function buildFit(r){const bw=r.w*.68,xl=r.x+r.w*.1,xr=xl+bw,ym=r.y+r.h*.5,A=Math.min(r.h*.32,130),lam=S.lam,c=Math.cos(TAU*S.vt/2.4),k=TAU/lam;
+ const nf=2/lam,nr=Math.round(nf),fits=Math.abs(nf-nr)<.004&&nr>=1;
+ walls(xl,xr,r.y+8,r.y+r.h-8);hline(xl,xr,ym,'#374151',1,[4,4]);
+ if(!fits){const lg=2/Math.max(1,nr),xs=[],ys=[];for(let i=0;i<=NS;i++){const u=i/NS;xs.push(xl+u*bw);ys.push(ym-A*Math.sin(TAU*u/lg)*c)}poly(xs,ys,'#9ca3af',1.2,[3,4],.5)}
+ const xs=[],v=[];for(let i=0;i<=NS;i++){const u=i/NS;xs.push(xl+u*bw);v.push(Math.sin(k*u)*c)}
+ signFill(xs,v,ym,A,.22);poly(xs,v.map(q=>ym-q*A),'#e5e7eb',2.4);
+ const xe=[],ye=[];for(let i=0;i<=80;i++){const u=1+i/80*.32;xe.push(xl+u*bw);ye.push(ym-A*Math.sin(k*u)*c)}
+ poly(xe,ye,fits?'#6b7280':NEG,1.8,[5,4],.7);
+ if(fits)for(let j=1;j<nr;j++)dot(xl+j/nr*bw,ym,4,NODE,'#111827');
+ dot(xl,ym,5,NODE,'#111827');
+ const vR=Math.sin(k);if(fits){dot(xr,ym,5,NODE,'#111827');txt('ψ(L) = 0 ✓',xr+18,ym-10,{c:'#34d399',f:'700 12px '+SANS})}
+ else{const yy=ym-A*vR*c;vline(xr,ym,yy,NEG,1.5,[3,3]);dot(xr,yy,5.5,NEG,'#111827');txt('ψ(L) ≠ 0 ✗',xr+18,ym-10,{c:NEG,f:'700 12px '+SANS});txt('wave pokes into the wall',xr+18,ym+6,{c:'#9ca3af',f:'10.5px '+SANS})}
+ const lx=Math.min(lam,1)*bw,yb=r.y+22;if(lam<=1.02){vline(xl,yb-5,yb+5,'#c084fc',1.4);vline(xl+lx,yb-5,yb+5,'#c084fc',1.4);hline(xl,xl+lx,yb,'#c084fc',1.4);txt('λ',xl+lx/2,yb-6,{c:'#c084fc',a:'center',f:'italic 700 13px '+SANS})}
+ else txt('λ = '+lam.toFixed(2)+' L (longer than the box)',xl,yb,{c:'#c084fc',f:'600 11px '+SANS});
+ txt('x = 0',xl,r.y+r.h+6,{a:'center',c:'#6b7280'});txt('x = L',xr,r.y+r.h+6,{a:'center',c:'#6b7280'});
+ txt(`half-wavelengths in the box: 2L/λ = ${nf.toFixed(2)}`,xl+bw/2,r.y+r.h-14,{a:'center',c:fits?'#34d399':'#d1d5db',f:'600 12px '+MONO});
+ plab({x:r.x,y:r.y+6},'A WAVE BETWEEN TWO WALLS')}
+function buildMomentum(r){const[a,b]=vsplit(r,[2.1,1]),n=S.bn,xl=a.x+14,xr=a.x+a.w-14,w=xr-xl,ym=a.y+a.h/2,A=a.h*.38,ph=TAU*S.vt/2.6,k=n*PI;
+ walls(xl,xr,a.y,a.y+a.h);hline(xl,xr,ym,'#374151',1,[4,4]);
+ const xs=[],R=[],Lw=[],Sm=[];for(let i=0;i<=NS;i++){const u=i/NS;xs.push(xl+u*w);const r1=.5*Math.sin(k*u-ph),l1=.5*Math.sin(k*u+ph);R.push(r1);Lw.push(l1);Sm.push(r1+l1)}
+ poly(xs,R.map(v=>ym-v*A),'#93c5fd',1.6,[6,4],.85);poly(xs,Lw.map(v=>ym-v*A),PURP,1.6,[6,4],.85);
+ signFill(xs,Sm,ym,A,.2);poly(xs,Sm.map(v=>ym-v*A),'#e5e7eb',2.6);
+ for(let j=-2;j<=2*n+2;j++){const uR=(PI/2+ph+TAU*j)/k,uL=(PI/2-ph+TAU*j)/k;if(uR>.03&&uR<.97){const x=xl+uR*w,y=ym-.5*A-10;arrow(x-9,y,x+9,y,'#93c5fd',1.6,5)}if(uL>.03&&uL<.97){const x=xl+uL*w,y=ym-.5*A-22;arrow(x+9,y,x-9,y,PURP,1.6,5)}}
+ for(let j=1;j<n;j++)dot(xl+j/n*w,ym,4,NODE,'#111827');dot(xl,ym,3.5,NODE);dot(xr,ym,3.5,NODE);
+ plab(a,'STANDING WAVE = RIGHT-MOVING + LEFT-MOVING');
+ const cx=b.x+b.w/2,y0=b.y+b.h-18,pw=Math.min(b.w*.45,320),Pm=7;hline(b.x+20,b.x+b.w-20,y0,'#6b7280',1.2);
+ for(let j=-Pm;j<=Pm;j++){const x=cx+j/Pm*pw;vline(x,y0-3,y0+3,'#4b5563');if(j&&Math.abs(j)<=6&&pw>180)txt((j>0?'+':'−')+Math.abs(j),x,y0+14,{a:'center',c:'#6b7280',f:'9px '+MONO})}
+ txt('0',cx,y0+14,{a:'center',c:'#6b7280',f:'9px '+MONO});txt('p  (units of h/2L)',b.x+b.w-20,y0+14,{a:'right',c:'#6b7280',f:'italic 10px '+SANS});
+ const hh=Math.min(b.h-34,70);[[1,'#93c5fd'],[-1,PURP]].forEach(([sg,c])=>{const x=cx+sg*n/Pm*pw;ctx.fillStyle=c;ctx.fillRect(x-3,y0-hh,6,hh);txt(sg>0?'+h/λ':'−h/λ',x,y0-hh-6,{a:'center',c,f:'700 11px '+MONO})});
+ txt('50%',cx+n/Pm*pw+8,y0-hh/2,{c:'#9ca3af',f:'10px '+MONO});txt('50%',cx-n/Pm*pw-8,y0-hh/2,{c:'#9ca3af',a:'right',f:'10px '+MONO});
+ plab(b,'MEASURED MOMENTUM: ONLY TWO RESULTS')}
+
+/* ---------- 1D BOX view ---------- */
+function occupancy(){const o={};let r=S.ne;for(let n=1;r>0;n++){o[n]=Math.min(2,r);r-=2}return o}
+function transition(){if(S.spec){const h=Math.ceil(S.ne/2);return{ni:h,nf:h+1}}return{ni:S.ni,nf:S.nf}}
+function draw1D(){const{r,s}=layout(true),tr=transition(),nTop=Math.min(14,Math.max(5,S.n+1,tr.nf+1,tr.ni+1));
+ const pick=n=>{S.n=n;clearHist();sync()};
+ ladder(s,{L:S.L,nSel:S.n,nTop,occ:S.spec?occupancy():null,tr,pick});
+ if(S.stack){stacked(r,S.n,Math.min(10,Math.max(4,S.n+1)),S.show==='prob'?'prob':'psi',{pick});return}
+ const ph=S.anim?TAU*S.vt/3:0,o={hist:true,classical:S.classical,nodes:S.nodes};
+ if(S.show==='psi')psiPanel(r,S.n,ph,S.anim,S.nodes);else if(S.show==='prob')probPanel(r,S.n,o);else{const[a,b]=vsplit(r,[1,1.15]);psiPanel(a,S.n,ph,S.anim,S.nodes);probPanel(b,S.n,o)}}
+
+/* ---------- WAVE PACKET view ---------- */
+const NX=400,NMAX=64,CC=220,CR=1400;let basis=null,cbasis=null;
+const cR=new Float64Array(NMAX+1),cI=new Float64Array(NMAX+1),pRe=new Float64Array(NX),pIm=new Float64Array(NX);
+let active=[],pmax0=1,carpetCv=null,carpetDirty=true,carpetTimer=0;
+function initBasis(){basis=[];cbasis=[];for(let n=1;n<=NMAX;n++){const a=new Float64Array(NX),b=new Float64Array(CC);for(let j=0;j<NX;j++)a[j]=Math.SQRT2*Math.sin(n*PI*(j+.5)/NX);for(let j=0;j<CC;j++)b[j]=Math.SQRT2*Math.sin(n*PI*(j+.5)/CC);basis[n]=a;cbasis[n]=b}}
+function computeCoeffs(){if(!basis)initBasis();cR.fill(0);cI.fill(0);
+ if(S.pm==='gauss'){const k0=S.n0*PI,re=new Float64Array(NX),im=new Float64Array(NX);for(let j=0;j<NX;j++){const u=(j+.5)/NX,g=Math.exp(-((u-S.x0)**2)/(4*S.sig*S.sig));re[j]=g*Math.cos(k0*u);im[j]=g*Math.sin(k0*u)}
+  for(let n=1;n<=NMAX;n++){let a=0,b=0;const B=basis[n];for(let j=0;j<NX;j++){a+=B[j]*re[j];b+=B[j]*im[j]}cR[n]=a/NX;cI[n]=b/NX}}
+ else S.amps.forEach((a,i)=>cR[i+1]=a);
+ let N=0;for(let n=1;n<=NMAX;n++)N+=cR[n]*cR[n]+cI[n]*cI[n];N=Math.sqrt(N)||1;active=[];for(let n=1;n<=NMAX;n++){cR[n]/=N;cI[n]/=N;if(cR[n]*cR[n]+cI[n]*cI[n]>1e-9)active.push(n)}
+ psiAt(0);pmax0=1e-9;for(let j=0;j<NX;j++)pmax0=Math.max(pmax0,pRe[j]*pRe[j]+pIm[j]*pIm[j]);
+ carpetDirty=true;clearTimeout(carpetTimer);carpetTimer=setTimeout(buildCarpet,90)}
+function psiAt(tau){pRe.fill(0);pIm.fill(0);for(const n of active){const ph=-TAU*((n*n*tau)%1),c=Math.cos(ph),s=Math.sin(ph),ar=cR[n]*c-cI[n]*s,ai=cR[n]*s+cI[n]*c,B=basis[n];for(let j=0;j<NX;j++){pRe[j]+=ar*B[j];pIm[j]+=ai*B[j]}}}
+function buildCarpet(){if(!carpetCv){carpetCv=document.createElement('canvas');carpetCv.width=CC;carpetCv.height=CR}const g=carpetCv.getContext('2d'),img=g.createImageData(CC,CR),P=new Float64Array(CC*CR);let mx=1e-12;const re=new Float64Array(CC),im=new Float64Array(CC);
+ const act=active.filter(n=>cR[n]*cR[n]+cI[n]*cI[n]>1e-7);for(let row=0;row<CR;row++){const tau=row/(CR-1);re.fill(0);im.fill(0);for(const n of act){const ph=-TAU*((n*n*tau)%1),c=Math.cos(ph),s=Math.sin(ph),ar=cR[n]*c-cI[n]*s,ai=cR[n]*s+cI[n]*c,B=cbasis[n];for(let j=0;j<CC;j++){re[j]+=ar*B[j];im[j]+=ai*B[j]}}for(let j=0;j<CC;j++){const p=re[j]*re[j]+im[j]*im[j];P[row*CC+j]=p;if(p>mx)mx=p}}
+ for(let i=0;i<CC*CR;i++){const c=cmap(Math.pow(P[i]/mx,.55));img.data[4*i]=c[0];img.data[4*i+1]=c[1];img.data[4*i+2]=c[2];img.data[4*i+3]=255}g.putImageData(img,0,0);carpetDirty=false;dirty=true}
+const reflect=x=>{let u=((x%2)+2)%2;return u>1?2-u:u};
+let pkStats={xm:.5,dx:0};
+function drawPacket(){const{r,s}=layout(true);psiAt(S.tau);
+ let xm=0,x2=0;for(let j=0;j<NX;j++){const u=(j+.5)/NX,p=(pRe[j]*pRe[j]+pIm[j]*pIm[j])/NX;xm+=u*p;x2+=u*u*p}pkStats={xm,dx:Math.sqrt(Math.max(0,x2-xm*xm))};
+ const parts=[];if(S.show!=='prob')parts.push('psi');if(S.show!=='psi')parts.push('prob');if(S.carpet)parts.push('carpet');
+ const rs=vsplit(r,parts.map(p=>p==='carpet'?1.25:1));const xs=[];
+ parts.forEach((p,i)=>{const q=rs[i],xl=q.x+14,xr=q.x+q.w-14,w=xr-xl;if(!xs.length)for(let j=0;j<NX;j++)xs.push(0);for(let j=0;j<NX;j++)xs[j]=xl+(j+.5)/NX*w;
+  if(p==='psi'){const ym=q.y+q.h/2,sc=q.h*.44/Math.sqrt(pmax0),en=[];walls(xl,xr,q.y,q.y+q.h);hline(xl,xr,ym,'#374151',1,[4,4]);for(let j=0;j<NX;j++)en.push(Math.hypot(pRe[j],pIm[j]));
+   poly(xs,en.map(v=>ym-v*sc),'#6b7280',1,[2,3]);poly(xs,en.map(v=>ym+v*sc),'#6b7280',1,[2,3]);poly(xs,[...pRe].map(v=>ym-v*sc),'#93c5fd',1.8);poly(xs,[...pIm].map(v=>ym-v*sc),NEG,1.6,[5,3]);plab(q,'WAVEFUNCTION  Re Ψ (blue) · Im Ψ (rose) · |Ψ| (dotted)')}
+  else if(p==='prob'){const yb=q.y+q.h,sc=q.h*.88/pmax0,v=[];walls(xl,xr,q.y,yb);hline(xl,xr,yb,'#4b5563',1.2);for(let j=0;j<NX;j++)v.push(Math.min(pmax0*1.12,pRe[j]*pRe[j]+pIm[j]*pIm[j]));
+   areaFill(xs,v,yb,sc,'rgba(52,211,153,.22)');poly(xs,v.map(q2=>yb-q2*sc),PROB,2.2);
+   const xmp=xl+xm*w;vline(xmp,q.y+4,yb,PURP,1.6,[4,3]);txt('⟨x⟩',xmp,q.y+2,{a:'center',c:PURP,f:'700 10px '+SANS,b:'top'});
+   plab(q,'PROBABILITY DENSITY |Ψ(x,t)|²')}
+  else{const T=q.h,frac=S.tau%1;walls(xl,xr,q.y,q.y+T);if(carpetCv&&!carpetDirty){ctx.imageSmoothingEnabled=true;ctx.drawImage(carpetCv,xl,q.y,w,T)}else{rrect(xl,q.y,w,T,0,'#0b1220');txt('computing…',xl+w/2,q.y+T/2,{a:'center',c:'#6b7280'})}
+   [[0,'t = 0'],[.25,'T/4'],[.5,'T/2'],[.75,'3T/4'],[1,'T']].forEach(([f,l])=>{const y=q.y+f*T;hline(xr-6,xr,y,'#e5e7eb',1);txt(l,xr-9,y+(f===0?9:f===1?-3:3),{a:'right',c:'#e5e7eb',f:'600 9.5px '+MONO})});
+   const yy=q.y+frac*T;hline(xl,xr,yy,'#ffffff',1.6,null,.9);dot(xl+xm*w,yy,3.5,PURP,'#fff');
+   plab(q,'QUANTUM CARPET  |Ψ(x,t)|² over one revival (time runs down)')}
+  if(p!=='carpet'&&S.pm==='gauss'&&S.ball&&S.n0!==0){const xc=reflect(S.x0+4*S.n0*S.tau),yb=q.y+q.h-9;dot(xl+xc*w,yb,6,'#f9fafb','#111827');if(i===0)txt('classical',xl+xc*w,yb-10,{a:'center',c:'#e5e7eb',f:'600 9.5px '+SANS})}});
+ // side: spectrum
+ rrect(s.x,s.y,s.w,s.h,10,'rgba(17,24,39,.55)','#1f2937');plab({x:s.x+2,y:s.y},'|cₙ|²  BY LEVEL');
+ let nHi=1;for(let n=1;n<=NMAX;n++)if(cR[n]*cR[n]+cI[n]*cI[n]>2e-4)nHi=n;const nTop=Math.min(NMAX,Math.max(6,nHi+2)),list=[];for(let n=1;n<=nTop;n++){const p=cR[n]*cR[n]+cI[n]*cI[n];list.push(p)}const pm=Math.max(...list)||1;
+ const rowH=(s.h-16)/nTop,bx=s.x+30,bw=s.w-40;
+ for(let n=1;n<=nTop;n++){const y=s.y+s.h-8-(n-.5)*rowH,p=list[n-1],h=Math.max(1,Math.min(rowH-1.5,10));ctx.fillStyle='rgba(55,65,81,.5)';ctx.fillRect(bx,y-h/2,bw,h);ctx.fillStyle='#c084fc';ctx.fillRect(bx,y-h/2,bw*p/pm,h);if(rowH>=9||n%5===0||n===1)txt(String(n),bx-5,y+3,{a:'right',c:'#9ca3af',f:'9px '+MONO})}
+ txt('n',s.x+12,s.y+12,{c:'#6b7280',f:'italic 10px '+SANS})}
+
+/* ---------- 2D BOX view ---------- */
+let dots2=[],img2=null,img2Key='',seg2=[],grp2=[];
+function levels2(){const Lx=S.Lx,Ly=S.Ly,list=[];for(let a=1;a<=7;a++)for(let b=1;b<=7;b++)list.push({nx:a,ny:b,e:a*a/(Lx*Lx)+b*b/(Ly*Ly)});list.sort((p,q)=>p.e-q.e);const g=[];for(const it of list){const last=g[g.length-1];if(last&&Math.abs(last.e-it.e)<1e-7*it.e)last.m.push(it);else g.push({e:it.e,m:[it]})}return g}
+function partner(){const g=grp2.find(G=>G.m.some(m=>m.nx===S.nx&&m.ny===S.ny));if(!g||g.m.length<2)return null;return g.m.find(m=>!(m.nx===S.nx&&m.ny===S.ny))}
+function psi2(u,v,p,th){const a=Math.sin(S.nx*PI*u)*Math.sin(S.ny*PI*v);if(!p||!th)return a;return Math.cos(th)*a+Math.sin(th)*Math.sin(p.nx*PI*u)*Math.sin(p.ny*PI*v)}
+function build2D(){const p=partner(),th=p?S.mix*PI/180:0,ml=Math.max(S.Lx,S.Ly),gw=Math.max(40,Math.round(200*S.Lx/ml)),gh=Math.max(40,Math.round(200*S.Ly/ml)),key=[S.nx,S.ny,S.Lx,S.Ly,th,S.show,p&&p.nx,p&&p.ny].join();if(key===img2Key)return;img2Key=key;
+ const vals=new Float64Array(gw*gh);let mx=1e-12;for(let j=0;j<gh;j++)for(let i=0;i<gw;i++){const v=psi2((i+.5)/gw,1-(j+.5)/gh,p,th);vals[j*gw+i]=v;mx=Math.max(mx,Math.abs(v))}
+ const c=document.createElement('canvas');c.width=gw;c.height=gh;const g=c.getContext('2d'),im=g.createImageData(gw,gh),base=[18,24,38];
+ for(let k=0;k<gw*gh;k++){const v=vals[k]/mx;let col;if(S.show==='prob')col=cmap(v*v);else{const t=S.show==='both'?v*v:Math.pow(Math.abs(v),.8),tg=v>=0?[96,165,250]:[251,113,133];col=[base[0]+(tg[0]-base[0])*t,base[1]+(tg[1]-base[1])*t,base[2]+(tg[2]-base[2])*t]}im.data[4*k]=col[0];im.data[4*k+1]=col[1];im.data[4*k+2]=col[2];im.data[4*k+3]=255}
+ g.putImageData(im,0,0);img2={c,gw,gh,mx};
+ seg2=[];for(let j=0;j<gh-1;j++)for(let i=0;i<gw-1;i++){const a=vals[j*gw+i],b=vals[j*gw+i+1],cc=vals[(j+1)*gw+i+1],d=vals[(j+1)*gw+i],pts=[];const e=(v1,v2,x1,y1,x2,y2)=>{if((v1>0)!==(v2>0)){const t=v1/(v1-v2);pts.push([(x1+(x2-x1)*t+.5)/gw,(y1+(y2-y1)*t+.5)/gh])}};e(a,b,i,j,i+1,j);e(b,cc,i+1,j,i+1,j+1);e(cc,d,i+1,j+1,i,j+1);e(d,a,i,j+1,i,j);if(pts.length>=2)seg2.push([pts[0],pts[1]]);if(pts.length===4)seg2.push([pts[2],pts[3]])}}
+function draw2D(){const{r,s}=layout(true);grp2=levels2();build2D();const ml=Math.max(S.Lx,S.Ly),avW=r.w-60,avH=r.h-40,sc=Math.min(avW/S.Lx,avH/S.Ly),bw=S.Lx*sc,bh=S.Ly*sc,bx=r.x+30+(avW-bw)/2,by=r.y+8+(avH-bh)/2,wt=12;
+ ctx.fillStyle=hatch;ctx.fillRect(bx-wt,by-wt,bw+2*wt,wt);ctx.fillRect(bx-wt,by+bh,bw+2*wt,wt);ctx.fillRect(bx-wt,by,wt,bh);ctx.fillRect(bx+bw,by,wt,bh);
+ ctx.imageSmoothingEnabled=true;ctx.drawImage(img2.c,bx,by,bw,bh);ctx.strokeStyle='#6b7280';ctx.lineWidth=1.5;ctx.strokeRect(bx,by,bw,bh);
+ if(S.nodes2&&seg2.length){ctx.save();ctx.strokeStyle=NODE;ctx.lineWidth=2;ctx.setLineDash([6,4]);ctx.beginPath();for(const[a,b]of seg2){ctx.moveTo(bx+a[0]*bw,by+a[1]*bh);ctx.lineTo(bx+b[0]*bw,by+b[1]*bh)}ctx.stroke();ctx.restore()}
+ if(dots2.length){ctx.fillStyle='rgba(255,255,255,.85)';const rr=dots2.length>1500?1.2:1.8;for(const d of dots2){ctx.beginPath();ctx.arc(bx+d[0]*bw,by+(1-d[1])*bh,rr,0,TAU);ctx.fill()}
+  if(lastDet&&lastDet.d2){const age=(performance.now()-lastDet.t)/700;if(age<1){const d=lastDet.d2;ctx.beginPath();ctx.arc(bx+d[0]*bw,by+(1-d[1])*bh,4+age*18,0,TAU);ctx.strokeStyle=`rgba(255,255,255,${1-age})`;ctx.lineWidth=2;ctx.stroke();dirty=true}}}
+ txt('Lx = '+fN(S.Lx),bx+bw/2,by+bh+wt+14,{a:'center',c:'#9ca3af',f:'600 11px '+MONO});ctx.save();ctx.translate(bx-wt-8,by+bh/2);ctx.rotate(-PI/2);txt('Ly = '+fN(S.Ly),0,0,{a:'center',c:'#9ca3af',f:'600 11px '+MONO});ctx.restore();
+ plab({x:r.x,y:r.y+4},S.show==='prob'?'PROBABILITY DENSITY |ψ|²':'WAVEFUNCTION ψ(x,y): BLUE +, ROSE −');
+ // side ladder with degeneracy
+ rrect(s.x,s.y,s.w,s.h,10,'rgba(17,24,39,.55)','#1f2937');plab({x:s.x+2,y:s.y},'ENERGY · DEGENERACY');
+ let gi=grp2.findIndex(G=>G.m.some(m=>m.nx===S.nx&&m.ny===S.ny));const shown=grp2.slice(0,Math.max(8,Math.min(18,gi+2)));const e0=H*H/(8*mkg()*1e-18)/EV,Emax=shown[shown.length-1].e*1.06,Y=E=>s.y+s.h-10-E/Emax*(s.h-22),x0=s.x+12,x1=s.x+s.w-10;let lastY=1e9;
+ for(const G of shown){const y=Y(G.e),k=G.m.length,sw=(x1-x0-4*(k-1))/k,isSel=G.m.some(m=>m.nx===S.nx&&m.ny===S.ny),showLab=lastY-y>=12||isSel;
+  G.m.forEach((m,i)=>{const xa=x0+i*(sw+4),sel=m.nx===S.nx&&m.ny===S.ny;hline(xa,xa+sw,y,sel?POS:k>1?'#fbbf24':'#6b7280',sel?2.8:1.6);if(showLab&&sw>26)txt(`${m.nx},${m.ny}`,xa+sw/2,y-3,{a:'center',c:sel?'#bfdbfe':'#9ca3af',f:'9px '+MONO});hits.push({x0:xa,x1:xa+sw,y,fn:()=>{S.nx=m.nx;S.ny=m.ny;S.mix=0;clearHist();sync()}})});
+  if(showLab)lastY=y}
+ if(s.w>130)txt('amber = degenerate',s.x+s.w/2,s.y+s.h-1,{a:'center',c:'#6b7280',f:'9px '+SANS,b:'bottom'})}
+
+/* ---------- FINITE WELL view ---------- */
+let FW={z0:1,st:[]};
+function solveFinite(){const a=S.Lf/2*1e-9,z0=a*Math.sqrt(2*mkg()*S.V0*EV)/HB,st=[];
+ for(let n=1;n<=80;n++){const lo=(n-1)*PI/2;if(lo>=z0)break;const hi=Math.min(n*PI/2,z0),f=z=>(n%2?z*Math.tan(z):-z/Math.tan(z))-Math.sqrt(Math.max(0,z0*z0-z*z));let A=lo+1e-12,B=hi<z0?hi-1e-12:z0;for(let i=0;i<100;i++){const m=(A+B)/2;f(m)<0?A=m:B=m}const z=(A+B)/2,q=Math.sqrt(Math.max(1e-12,z0*z0-z*z)),amp=n%2?Math.cos(z):Math.sin(z),inside=n%2?1+Math.sin(2*z)/(2*z):1-Math.sin(2*z)/(2*z),out=amp*amp/q;
+  st.push({n,z,q,amp,E:S.V0*(z/z0)**2,Einf:S.V0*(n*PI/2/z0)**2,Pout:out/(inside+out),pen:(S.Lf/2)/q})}
+ FW={z0,st};if(S.fn>st.length)S.fn=st.length}
+function fpsi(s,xi){const ax=Math.abs(xi);let v;if(ax<=1)v=s.n%2?Math.cos(s.z*xi):Math.sin(s.z*xi);else v=s.amp*Math.exp(-s.q*(ax-1))*(s.n%2?1:Math.sign(xi));return v}
+function drawFinite(){const{r,s}=layout(true),ext=2,Etop=S.V0*1.3,st=FW.st,mode=S.show==='prob'?'prob':'psi';
+ const X=xi=>r.x+10+(xi+ext)/(2*ext)*(r.w-20),Y=E=>r.y+r.h-E/Etop*r.h;
+ ctx.fillStyle='rgba(75,85,99,.28)';ctx.fillRect(X(-ext),Y(S.V0),X(-1)-X(-ext),Y(0)-Y(S.V0));ctx.fillRect(X(1),Y(S.V0),X(ext)-X(1),Y(0)-Y(S.V0));
+ poly([X(-ext),X(-1),X(-1),X(1),X(1),X(ext)],[Y(S.V0),Y(S.V0),Y(0),Y(0),Y(S.V0),Y(S.V0)],'#9ca3af',2.2);
+ txt('V₀ = '+fE(S.V0),X(-ext)+6,Y(S.V0)-6,{c:'#d1d5db',f:'600 11px '+MONO});txt('unbound above V₀',X(ext)-6,Y(Etop)+14,{a:'right',c:'#4b5563',f:'italic 10px '+SANS});
+ txt('−L/2',X(-1),Y(0)+14,{a:'center',c:'#6b7280'});txt('+L/2',X(1),Y(0)+14,{a:'center',c:'#6b7280'});
+ let gap=1e9;for(let i=0;i<st.length;i++){const up=i+1<st.length?st[i+1].E:S.V0;gap=Math.min(gap,up-st[i].E)}
+ const A=S.fall?Math.max(10,Math.min(r.h*.16,.46*gap/Etop*r.h)):r.h*.16;
+  if(S.finf)for(let n=1;n<=40;n++){const E=S.V0*(n*PI/2/FW.z0)**2;if(E>Etop)break;hline(X(-1)+2,X(1)-2,Y(E),PURP,1.2,[3,4],.75);txt('∞'+sub(n),X(1)-5,Y(E)-3,{a:'right',c:PURP,f:'9.5px '+MONO})}
+ st.forEach(t=>{const sel=t.n===S.fn;if(!sel&&!S.fall)return;const y0=Y(t.E);hline(X(-ext),X(ext),y0,sel?'#4b5563':'#374151',1,[3,4]);
+  if(sel){ctx.fillStyle='rgba(251,113,133,.10)';ctx.fillRect(X(-ext),y0-A,X(-1)-X(-ext),2*A);ctx.fillRect(X(1),y0-A,X(ext)-X(1),2*A)}
+  const xs=[],v=[];for(let i=0;i<=NS;i++){const xi=-ext+2*ext*i/NS,p=fpsi(t,xi);xs.push(X(xi));v.push(mode==='prob'?p*p:p)}const sc=mode==='prob'?A*1.5:A;
+  if(sel){if(mode==='prob'){areaFill(xs,v,y0,sc,'rgba(52,211,153,.22)');poly(xs,v.map(q=>y0-q*sc),PROB,2.4)}else{signFill(xs,v,y0,sc,.28);poly(xs,v.map(q=>y0-q*sc),'#e5e7eb',2.4)}}else poly(xs,v.map(q=>y0-q*sc),'#9ca3af',1.3,null,.75);
+  txt('n='+t.n,X(-ext)+4,y0-4,{c:sel?'#f3f4f6':'#6b7280',f:(sel?'700 ':'600 ')+'10px '+MONO});hits.push({x0:X(-ext),x1:X(ext),y:y0,fn:()=>{S.fn=t.n;sync()}})});
+ const cur=st[S.fn-1];if(cur){txt('decays into the wall',X(-ext)+8,Y(cur.E)+A+13,{c:'#fb7185',f:'600 10px '+SANS})}
+ plab(r,'POTENTIAL V(x) WITH BOUND STATES DRAWN AT THEIR ENERGIES');
+ // side ladder: finite vs infinite
+ rrect(s.x,s.y,s.w,s.h,10,'rgba(17,24,39,.55)','#1f2937');plab({x:s.x+2,y:s.y},'FINITE  vs  ∞');
+ const top=Math.max(S.V0*1.08,st.length?st[st.length-1].Einf*1.04:S.V0),Ys=E=>s.y+s.h-10-E/top*(s.h-22),xa=s.x+10,xm=s.x+s.w/2,xb=s.x+s.w-10;
+ hline(xa,xb,Ys(S.V0),'#9ca3af',1.4,[5,3]);txt('V₀',xa,Ys(S.V0)-4,{c:'#9ca3af',f:'9px '+MONO});
+ st.forEach(t=>{const sel=t.n===S.fn,y1=Ys(t.E),y2=Ys(t.Einf);hline(xa,xm-8,y1,sel?POS:'#e5e7eb',sel?2.6:1.5);if(t.Einf<=top)hline(xm+8,xb,y2,PURP,sel?2.4:1.3,null,sel?1:.7);poly([xm-8,xm+8],[y1,Math.max(y2,s.y+12)],'#4b5563',1,[2,2]);hits.push({x0:s.x,x1:s.x+s.w,y:y1,fn:()=>{S.fn=t.n;sync()}})});
+ txt('finite',(xa+xm)/2-4,s.y+s.h-1,{a:'center',c:'#9ca3af',f:'9px '+SANS,b:'bottom'});txt('∞ well',(xm+xb)/2+4,s.y+s.h-1,{a:'center',c:PURP,f:'9px '+SANS,b:'bottom'})}
+
+/* ---------- draw dispatcher ---------- */
+function draw(){hits=[];ctx.clearRect(0,0,W,HH);if(!hatch)mkHatch();
+ if(S.view==='build')drawBuild();else if(S.view==='box1')draw1D();else if(S.view==='packet')drawPacket();else if(S.view==='box2')draw2D();else drawFinite()}
+function pickHit(x,y){let best=null,bd=9;for(const h of hits){if(x<h.x0-4||x>h.x1+4)continue;const d=Math.abs(y-h.y);if(d<bd){bd=d;best=h}}return best}
+cv.addEventListener('click',e=>{const r=cv.getBoundingClientRect(),h=pickHit(e.clientX-r.left,e.clientY-r.top);if(h)h.fn()});
+cv.addEventListener('pointermove',e=>{const r=cv.getBoundingClientRect();cv.style.cursor=pickHit(e.clientX-r.left,e.clientY-r.top)?'pointer':'default'});
+
+/* ---------- detection ---------- */
+function detect(k){if(k===0){clearHist();dirty=true;return}
+ if(S.view==='box2'){const p=partner(),th=p?S.mix*PI/180:0,mx=(img2?img2.mx:1)*1.02;for(let i=0;i<k;i++){for(let t=0;t<5000;t++){const u=Math.random(),v=Math.random(),q=psi2(u,v,p,th);if(Math.random()*mx*mx<q*q){dots2.push([u,v]);break}}}if(dots2.length>6000)dots2.splice(0,dots2.length-6000);lastDet={t:performance.now(),d2:dots2[dots2.length-1]}}
+ else{const n=S.view==='build'?S.bn:S.n;let u=0;for(let i=0;i<k;i++){u=sample1D(n);hist[Math.min(59,Math.floor(u*60))]++;histN++}lastDet={t:performance.now(),u}}
+ updDet();dirty=true;if(S.view==='build')syncStory()}
+function updDet(){const c=S.view==='box2'?dots2.length:histN;$('#detPill').textContent=c.toLocaleString()+' hit'+(c===1?'':'s')}
+$$('[data-det]').forEach(b=>b.onclick=()=>detect(+b.dataset.det));
+
+/* ---------- info card ---------- */
+function setInfo(kind,name,eq,eq2,stats){$('#kind').textContent=kind;$('#fName').innerHTML=name;$('#fEq').innerHTML=eq;$('#fEq2').innerHTML=eq2;$('#stats').innerHTML=stats.map(([a,b])=>`<dt>${a}</dt><dd>${b}</dd>`).join('')}
+function info1D(n,L){const e1=E1(L),En=n*n*e1,p=H*n/(2*L*1e-9),dxr=Math.sqrt(1/12-1/(2*n*n*PI*PI));return[
+ ['Energy E<sub>n</sub> = n²E<sub>1</sub>',fE(En)],['Zero-point energy E<sub>1</sub>',fE(e1)],['Gap to next level (2n+1)E<sub>1</sub>',fE((2*n+1)*e1)],['Wavelength λ = 2L/n',fL(2*L/n)],['Momentum |p| = h/λ',sig(p)+' kg·m/s'],['Speed |p|/m',sig(p/mkg())+' m/s'],['Nodes inside, n − 1',String(n-1)],['Spread Δx',fL(L*dxr)],['Δx·Δp  (must be ≥ ħ/2)',sig(n*PI*dxr)+' ħ'],['Phase period h/E<sub>n</sub>',fT(H/(En*EV))]]}
+function updInfo(){const v=S.view;
+ if(v==='build'||v==='box1'){const n=v==='build'?S.bn:S.n,L=v==='build'?S.bL:S.L;
+  if(v==='build'&&S.step===1){const nf=2/S.lam;setInfo('Standing wave in a box','λ',`fits when L = n·λ/2`,`so λ = 2L/n, n = 1, 2, 3 …`,[['Wavelength λ',S.lam.toFixed(3)+' L'],['Half-wavelengths 2L/λ',nf.toFixed(3)],['Nearest allowed n',String(Math.max(1,Math.round(nf)))],['Fits both walls?',Math.abs(nf-Math.round(nf))<.004&&Math.round(nf)>=1?'yes':'no']]);return}
+  setInfo('Infinite square well · 1D',`ψ<sub>${n}</sub>(x)`,`ψ<sub>n</sub>(x) = √(2/L) sin(nπx/L)`,`E<sub>n</sub> = n²h² / 8mL²  ·  L = ${fN(L)}`,info1D(n,L));return}
+ if(v==='packet'){const e1=E1(S.L),T=H/(e1*EV);let Em=0,E2=0;for(const n of active){const p=cR[n]*cR[n]+cI[n]*cI[n];Em+=p*n*n;E2+=p*n**4}const dE=Math.sqrt(Math.max(0,E2-Em*Em));
+  setInfo('Wave packet in a 1D box','Ψ(x,t)',`Ψ = Σ c<sub>n</sub> ψ<sub>n</sub>(x) e<sup>−iE<sub>n</sub>t/ħ</sup>`,`revival time T = h/E<sub>1</sub> = 4mL²/πħ  ·  L = ${fN(S.L)}`,[
+   ['Time t / T',(S.tau%1).toFixed(4)],['Time t',fT((S.tau%1)*T)],['Revival T',fT(T)],['⟨x⟩',pkStats.xm.toFixed(3)+' L'],['Spread Δx',pkStats.dx.toFixed(3)+' L'],['⟨E⟩',fE(Em*e1)],['Energy spread ΔE',fE(dE*e1)],['Classical bounce 2L/v',S.pm==='gauss'&&S.n0?fT(T/(2*Math.abs(S.n0))):'–'],['Levels with |c<sub>n</sub>|² > 0.1%',String(active.filter(n=>cR[n]**2+cI[n]**2>1e-3).length)]]);return}
+ if(v==='box2'){const e0=H*H/(8*mkg()*1e-18)/EV,E=e0*(S.nx**2/S.Lx**2+S.ny**2/S.Ly**2),gi=grp2.findIndex(G=>G.m.some(m=>m.nx===S.nx&&m.ny===S.ny)),G=grp2[gi],p=partner();
+  setInfo('Particle in a 2D box',`ψ<sub>${S.nx},${S.ny}</sub>`,`ψ = (2/√(L<sub>x</sub>L<sub>y</sub>)) sin(n<sub>x</sub>πx/L<sub>x</sub>) sin(n<sub>y</sub>πy/L<sub>y</sub>)`,`E = (h²/8m)(n<sub>x</sub>²/L<sub>x</sub>² + n<sub>y</sub>²/L<sub>y</sub>²)`,[
+   ['Energy',fE(E)],['Ground state E<sub>1,1</sub>',fE(e0*(1/S.Lx**2+1/S.Ly**2))],['E / E<sub>1,1</sub>',sig(E/(e0*(1/S.Lx**2+1/S.Ly**2)))],['Level (counting from 1)',String(gi+1)],['Degeneracy g',G?String(G.m.length):'1'],['States at this energy',G?G.m.map(m=>`(${m.nx},${m.ny})`).join(' '):''],['Vertical nodal lines n<sub>x</sub> − 1',p&&S.mix%180?'mixed':String(S.nx-1)],['Horizontal nodal lines n<sub>y</sub> − 1',p&&S.mix%180?'mixed':String(S.ny-1)]]);return}
+ const t=FW.st[S.fn-1];if(!t)return;setInfo('Finite square well',`E<sub>${t.n}</sub>`,t.n%2?`even: k tan(kL/2) = κ`:`odd: −k cot(kL/2) = κ`,`k = √(2mE)/ħ inside · κ = √(2m(V<sub>0</sub>−E))/ħ outside`,[
+  ['Bound states',String(FW.st.length)],['Energy E<sub>n</sub>',fE(t.E)],['Infinite-well E<sub>n</sub> (same L)',fE(t.Einf)],['E<sub>n</sub> / E<sub>n</sub>(∞)',t.E/t.Einf<.9995?(t.E/t.Einf).toFixed(3):'≈ 1'],['Binding V<sub>0</sub> − E<sub>n</sub>',fE(S.V0-t.E)],['Penetration depth 1/κ',fL(t.pen)],['P(found inside a wall)',(100*t.Pout).toFixed(t.Pout<.01?2:1)+' %'],['Strength z<sub>0</sub> = (L/2)√(2mV<sub>0</sub>)/ħ',FW.z0.toFixed(2)]])}
+
+/* ---------- UI sync ---------- */
+const press=(el,on)=>el.setAttribute('aria-pressed',on?'true':'false');
+function toast(t){const n=$('#toast');n.textContent=t;n.classList.add('show');clearTimeout(toast.h);toast.h=setTimeout(()=>n.classList.remove('show'),2200)}
+function storyText(){const n=S.bn,e1=E1(S.bL);switch(S.step){
+ case 1:return'A particle trapped between two impenetrable walls behaves like a wave on a guitar string. The walls pin the wave to <b>zero at both ends</b> (amber points): the particle can never be inside a wall. Drag λ. Most wavelengths miss at the right wall (rose). Only waves with a <b>whole number of half-wavelengths</b> survive: L = n·λ/2, so λ = 2L/n. That whole number n is the <b>quantum number</b>.';
+ case 2:return`A standing wave is two travelling waves bouncing back and forth: one moving right (blue), one moving left (purple). Their sum is the standing wave (white) that never moves along the box. De Broglie: each travelling wave carries momentum <b>p = h/λ</b>. Since λ = 2L/n, momentum is quantized too: |p| = n·h/2L. The particle has a definite speed but no definite direction: measure p and you get +h/λ or −h/λ, 50/50.`;
+ case 3:return`Inside the box the potential energy is zero, so all of the energy is kinetic: <b>E = p²/2m = n²h²/8mL²</b>. Energy grows as n², so the levels spread out as you climb. Shrink L and every level rises as 1/L²: <b>squeezing a particle costs energy</b>. There is no n = 0 (that wave is zero everywhere: no particle at all), so even the lowest state has E<sub>1</sub> > 0, the <b>zero-point energy</b>.`;
+ default:return`ψ itself cannot be measured; <b>|ψ|²</b> is the probability density of finding the particle at x. Detect it many times and the hits build up |ψ|². <b>Nodes</b> (amber) are points where it is never found, even though it turns up on both sides of them. A classical ball bouncing at constant speed would be equally likely anywhere (dashed line). Raise n: the ripples get finer and |ψ|² averages out to the classical answer, the <b>correspondence principle</b>.`}}
+function syncStory(){$$('#steps .stp').forEach(b=>{const s=+b.dataset.s;press(b,s===S.step);b.classList.toggle('done',s<S.step)});
+ $('#stepPill').textContent=`Step ${S.step} of 4`;$('#stTitle').textContent=STEPS[S.step];$('#stText').innerHTML=storyText();
+ const hide=(id,on)=>$(id).hidden=!on;hide('#lamCtl',S.step===1);hide('#bnCtl',S.step>=2);hide('#bLCtl',S.step===3);hide('#bDetRow',S.step===4);hide('#jumpRow',S.step===4);hide('#stBadge',S.step>=2);
+ $('#lamR').value=S.lam;$('#lamV').textContent=S.lam.toFixed(3)+' L';const nf=2/S.lam,nr=Math.round(nf),fits=Math.abs(nf-nr)<.004&&nr>=1,fb=$('#lamFit');fb.className='fitbadge '+(fits?'ok':'bad');
+ fb.innerHTML=fits?`λ = 2L/${nr}: <b>${nr}</b> half-wavelength${nr>1?'s':''} fit. This is state <b>n = ${nr}</b>${nr>1?`, with ${nr-1} node${nr>2?'s':''} inside`:''}.`:`2L/λ = ${nf.toFixed(2)} is not a whole number, so the wave cannot be zero at both walls.`;
+ const row=$('#bnRow');if(!row.childElementCount)for(let n=1;n<=8;n++){const b=document.createElement('button');b.className='mchip';b.dataset.n=n;b.innerHTML=`n = ${n}`;b.onclick=()=>{S.bn=n;clearHist();sync()};row.appendChild(b)}
+ row.querySelectorAll('.mchip').forEach(b=>press(b,+b.dataset.n===S.bn));$('#bnV').textContent='n = '+S.bn;$('#bLR').value=S.bL;$('#bLV').textContent=fN(S.bL);
+ const e1=E1(S.bL),n=S.bn,bd=$('#stBadge');
+ bd.innerHTML=S.step===2?`n = ${n}: λ = 2L/${n} = ${fL(2*S.bL/n)}, so |p| = h/λ = <b>${sig(H*n/(2*S.bL*1e-9))} kg·m/s</b>`:S.step===3?`E<sub>${n}</sub> = ${n}² × E<sub>1</sub> = ${n*n} × ${fE(e1)} = <b>${fE(n*n*e1)}</b>`:`n = ${n}: <b>${n-1}</b> node${n===2?'':'s'} inside · ${histN.toLocaleString()} detection${histN===1?'':'s'} so far`;
+ $('#stPrev').disabled=S.step===1;$('#stNext').disabled=S.step===4}
+function sync(){
+ $$('#viewSeg button').forEach(b=>press(b,b.dataset.view===S.view));$$('#showSeg button').forEach(b=>press(b,b.dataset.show===S.show));
+ $$('[data-v]').forEach(c=>c.hidden=!c.dataset.v.split(' ').includes(S.view));
+ // particle
+ $$('#partRow .mchip').forEach(b=>press(b,Math.abs(+b.dataset.m-S.mass)/S.mass<.002));$('#massR').value=Math.log10(S.mass);$('#massV').textContent=fMass(S.mass);
+ // build
+ if(S.view==='build')syncStory();
+ // 1D
+ $('#nVal').textContent=S.n;$('#nDn').disabled=S.n<=1;$('#nUp').disabled=S.n>=20;$('#LR').value=S.L;$('#LV').textContent=fN(S.L);$('#b1Pill').textContent=`n=${S.n} · E=${fE(S.n*S.n*E1(S.L))}`;
+ $('#tStack').checked=S.stack;$('#tAnim').checked=S.anim;$('#tClass').checked=S.classical;$('#tNodes').checked=S.nodes;$('#tSpec').checked=S.spec;
+ $('#neRow').hidden=!S.spec;$('#niRow').hidden=S.spec;$('#nfRow').hidden=S.spec;$('#neVal').textContent=S.ne;$('#niVal').textContent=S.ni;$('#nfVal').textContent=S.nf;$('#neDn').disabled=S.ne<=1;$('#neUp').disabled=S.ne>=24;$('#niDn').disabled=S.ni<=1;$('#nfDn').disabled=S.nf<=1;$('#niUp').disabled=S.ni>=14;$('#nfUp').disabled=S.nf>=14;
+ {const tr=transition(),e1=E1(S.L),dE=(tr.nf*tr.nf-tr.ni*tr.ni)*e1,sb=$('#specFit');if(!S.spec&&tr.ni===tr.nf)sb.innerHTML='Pick two different levels to see the photon that connects them.';else{const nm=HCNM/Math.abs(dE),c=specColor(nm);
+  sb.innerHTML=`${S.spec?`HOMO n = ${tr.ni} → LUMO n = ${tr.nf}`:`n = ${tr.ni} → n = ${tr.nf}`} (${dE>0?'absorbs':'emits'} a photon)<br>ΔE = (${tr.nf}² − ${tr.ni}²)E<sub>1</sub> = <b>${fE(Math.abs(dE))}</b><br>λ = hc/ΔE = <b>${nm>=1e4?sig(nm/1000)+' µm':sig(nm)+' nm'}</b> ${c?`<span class="swatch" style="background:${c}"></span>`:''}${colorName(nm)}`+(S.spec&&Math.abs(S.L-.578)<.002&&S.ne===4&&S.mass===1?'<br>Measured for butadiene: 217 nm':'')+(S.spec?`<br>Longer box or more electrons → smaller gap → redder light.`:'')}}
+ // packet
+ $$('#pmSeg button').forEach(b=>press(b,b.dataset.pm===S.pm));$('#gaussCtl').hidden=S.pm!=='gauss';$('#mixCtl').hidden=S.pm!=='mix';$('#clTog').hidden=S.pm!=='gauss';
+ $('#x0R').value=S.x0;$('#x0V').textContent=S.x0.toFixed(2)+' L';$('#sgR').value=S.sig;$('#sgV').textContent=S.sig.toFixed(3)+' L';$('#k0R').value=S.n0;$('#k0V').textContent=(S.n0>0?'+':S.n0<0?'−':'')+Math.abs(S.n0)+'  ('+(S.n0>0?'moving right':S.n0<0?'moving left':'at rest')+')';
+ $('#tBall').checked=S.ball;$('#tCarpet').checked=S.carpet;$('#pkPill').textContent=S.pm==='gauss'?'Gaussian':'superposition';
+ $('#pkHint').innerHTML=S.pm==='gauss'?'The packet bounces like a ball, but spreads out because it is built from many energies. Every phase e<sup>−in²·2πt/T</sup> returns to 1 at t = T: the packet re-forms exactly (<b>quantum revival</b>). At T/2 it reappears mirrored; at T/4 it splits into two copies.':'Only a <b>mixture</b> of different energies changes in time: the probability sloshes back and forth at the beat frequency (E<sub>m</sub> − E<sub>n</sub>)/h. A single level alone is a stationary state.';
+ // 2D
+ $('#nxVal').textContent=S.nx;$('#nyVal').textContent=S.ny;$('#nxDn').disabled=S.nx<=1;$('#nyDn').disabled=S.ny<=1;$('#nxUp').disabled=S.nx>=5;$('#nyUp').disabled=S.ny>=5;$('#LxR').value=S.Lx;$('#LyR').value=S.Ly;$('#LyR').disabled=S.sq;$('#LxV').textContent=fN(S.Lx);$('#LyV').textContent=fN(S.Ly);$('#tSq').checked=S.sq;$('#tNodes2').checked=S.nodes2;
+ grp2=levels2();const pt=partner();$('#mixCtl2').hidden=!pt;if(pt){$('#mixName').textContent=`(${pt.nx},${pt.ny})`;$('#mixR').value=S.mix;$('#mixV').textContent=S.mix+'°'}
+ {const G=grp2.find(G=>G.m.some(m=>m.nx===S.nx&&m.ny===S.ny));$('#b2Pill').textContent=`(${S.nx},${S.ny}) · g = ${G?G.m.length:1}`}
+ // finite
+ solveFinite();$('#V0R').value=S.V0;$('#V0V').textContent=fE(S.V0);$('#LfR').value=S.Lf;$('#LfV').textContent=fN(S.Lf);$('#tFall').checked=S.fall;$('#tFinf').checked=S.finf;$('#fwPill').textContent=FW.st.length+' bound state'+(FW.st.length===1?'':'s');
+ const fr=$('#fnRow');fr.innerHTML='';FW.st.slice(0,16).forEach(t=>{const b=document.createElement('button');b.className='mchip';b.innerHTML=`n = ${t.n}`;press(b,t.n===S.fn);b.onclick=()=>{S.fn=t.n;sync()};fr.appendChild(b)});if(FW.st.length>16)fr.insertAdjacentHTML('beforeend',`<span class="muted">+${FW.st.length-16} more (click the levels)</span>`);$('#fnV').textContent='n = '+S.fn;
+ // show seg availability
+ $$('#showSeg button').forEach(b=>b.disabled=false);
+ // play controls
+ const anim=S.view==='packet'||(S.view==='box1'&&S.anim&&!S.stack)||(S.view==='build'&&S.step<=2);$('#play').hidden=!anim;$('#pBtn').textContent=S.playing?'❚❚':'▶';$('#pSpd').textContent=SPEEDS[S.spd]+'×';
+ updDet();legend();titles();updInfo();dirty=true}
+function legend(){const L=[],v=S.view,sh=S.show;const add=(cls,style,t)=>L.push(`<span class="lg"><i class="${cls}" style="${style}"></i>${t}</span>`);
+ const sign=()=>{add('sq','background:#60a5fa66;border:1px solid var(--pos)','ψ &gt; 0');add('sq','background:#fb718566;border:1px solid var(--neg)','ψ &lt; 0')};
+ if(v==='build'){if(S.step===1){sign();add('dt','background:var(--node)','pinned at 0 / node');add('dt','background:var(--neg)','misses the wall')}else if(S.step===2){add('dl','border-color:#93c5fd','moving right');add('dl','border-color:var(--purple4)','moving left');add('ln','border-color:#e5e7eb','sum (standing)')}else if(S.step===3){sign();add('dt','background:var(--node)','node')}else{if(sh!=='prob')sign();add('sq','background:#34d39955;border:1px solid var(--emerald4)','|ψ|²');add('sq','background:#c084fc77','detections');add('dl','border-color:#d1d5db','classical');add('dt','background:var(--node)','node')}}
+ else if(v==='box1'){if(S.stack){sign();add('ln','border-color:#6b7280','other levels')}else{if(sh!=='prob'){if(S.anim){add('ln','border-color:#93c5fd','Re ψ');add('dl','border-color:var(--neg)','Im ψ')}else sign()}if(sh!=='psi'){add('sq','background:#34d39955;border:1px solid var(--emerald4)','|ψ|²');add('sq','background:#c084fc77','detections');if(S.classical)add('dl','border-color:#d1d5db','classical')}if(S.nodes)add('dt','background:var(--node)','node')}if(S.spec)add('ln','border-color:#fcd34d','electron')}
+ else if(v==='packet'){if(sh!=='prob'){add('ln','border-color:#93c5fd','Re Ψ');add('dl','border-color:var(--neg)','Im Ψ')}if(sh!=='psi'){add('sq','background:#34d39955;border:1px solid var(--emerald4)','|Ψ|²');add('dl','border-color:var(--purple4)','⟨x⟩')}if(S.pm==='gauss'&&S.ball)add('dt','background:#f9fafb','classical ball');if(S.carpet)add('sq','background:linear-gradient(90deg,#4c1d95,#be2878,#f59628,#fef3c7)','carpet: low → high')}
+ else if(v==='box2'){if(sh==='prob')add('sq','background:linear-gradient(90deg,#4c1d95,#be2878,#f59628,#fef3c7)','|ψ|² low → high');else sign();if(S.nodes2)add('dl','border-color:var(--node)','nodal line');add('dt','background:#fff','detection')}
+ else{if(sh==='prob')add('sq','background:#34d39955;border:1px solid var(--emerald4)','|ψ|²');else sign();add('ln','border-color:#9ca3af','V(x)');add('sq','background:#fb718533','inside the wall');if(S.finf)add('dl','border-color:var(--purple4)','infinite-well level')}
+ $('#legend').innerHTML=L.join('')}
+const PN={1:'electron',206.768:'muon',1836.15:'proton'};
+function titles(){const v=S.view,pn=PN[S.mass]||('m = '+fMass(S.mass));let t='',tl='',st='';
+ if(v==='build'){t=`<b>Step ${S.step}</b> · ${STEPS[S.step]}`;tl=S.step===1?`λ = <b>${S.lam.toFixed(3)} L</b> · 2L/λ = ${(2/S.lam).toFixed(2)}`:`n = <b>${S.bn}</b> · L = ${fN(S.bL)} · ${pn}`;st=`Build step ${S.step} of 4 · ${STEPS[S.step]}`}
+ else if(v==='box1'){t=`<b>ψ<sub>${S.n}</sub>(x)</b> · infinite square well`;tl=`E<sub>${S.n}</sub> = <b>${fE(S.n*S.n*E1(S.L))}</b> · ${S.n-1} node${S.n===2?'':'s'} · L = ${fN(S.L)} · ${pn}`;st=`1D box · n = ${S.n} · click a level to select it`}
+ else if(v==='packet'){t=`<b>Ψ(x,t)</b> · ${S.pm==='gauss'?'Gaussian wave packet':'superposition of levels'}`;tl=`t = <b>${(S.tau%1).toFixed(3)} T</b> · ⟨x⟩ = ${pkStats.xm.toFixed(2)} L · ${pn}`;st=S.playing?'Evolving with e^(−iEₙt/ħ)':'Paused'}
+ else if(v==='box2'){t=`<b>ψ<sub>${S.nx},${S.ny}</sub>(x,y)</b> · 2D box`;tl=`E = <b>${fE(H*H/(8*mkg()*1e-18)/EV*(S.nx**2/S.Lx**2+S.ny**2/S.Ly**2))}</b> · ${fN(S.Lx)} × ${fN(S.Ly)} · ${pn}`;st='2D box · click a level segment to select it'}
+ else{const s=FW.st[S.fn-1];t=`<b>ψ<sub>${S.fn}</sub>(x)</b> · finite square well`;tl=s?`E<sub>${S.fn}</sub> = <b>${fE(s.E)}</b> · V<sub>0</sub> = ${fE(S.V0)} · ${FW.st.length} bound · ${pn}`:'';st='Finite well · click a level to select it'}
+ $('#vtTitle').innerHTML=t;$('#vtTool').innerHTML=tl;$('#status').textContent=st;
+ $('#keys').innerHTML={build:'[ ] step · ↑↓ n · ←→ λ (step 1)<br>D detect · C clear · Space play/pause · 1–5 views',box1:'↑↓ n · ←→ box length · S show<br>D detect · C clear · Space play/pause · 1–5 views',packet:'↑↓ kick n₀ · ←→ start position<br>R restart · Space play/pause · 1–5 views',box2:'←→ nₓ · ↑↓ n_y · S show<br>D detect · C clear · 1–5 views',finite:'↑↓ state · ←→ depth V₀ · S show<br>1–5 views'}[v]}
+
+/* ---------- control wiring ---------- */
+$$('#viewSeg button').forEach(b=>b.onclick=()=>setView(b.dataset.view));
+function setView(v){if(S.view===v)return;S.view=v;clearHist();if(v==='packet'&&!active.length)computeCoeffs();sync()}
+$$('#showSeg button').forEach(b=>b.onclick=()=>{S.show=b.dataset.show;img2Key='';sync()});
+$$('#steps .stp').forEach(b=>b.onclick=()=>goStep(+b.dataset.s));
+function goStep(s){s=Math.max(1,Math.min(4,s));if(S.step===1&&s>1){const nr=Math.round(2/S.lam);if(Math.abs(2/S.lam-nr)<.004&&nr>=1&&nr<=8)S.bn=nr}if(s===1&&S.step>1)S.lam=2/S.bn;S.step=s;clearHist();sync()}
+$('#stPrev').onclick=()=>goStep(S.step-1);$('#stNext').onclick=()=>goStep(S.step+1);
+$('#goBox').onclick=()=>{S.n=S.bn;S.L=S.bL;setView('box1')};
+function setLam(v){const nf=2/v,nr=Math.round(nf);if(nr>=1&&Math.abs(nf-nr)<.05)v=2/nr;S.lam=Math.max(.25,Math.min(2.6,v));sync()}
+$('#lamR').oninput=e=>setLam(+e.target.value);
+$('#bLR').oninput=e=>{S.bL=+e.target.value;sync()};
+$$('#partRow .mchip').forEach(b=>b.onclick=()=>{S.mass=+b.dataset.m;sync()});
+$('#massR').oninput=e=>{let m=Math.pow(10,+e.target.value);for(const k of[1,206.768,1836.15])if(Math.abs(m-k)/k<.03)m=k;S.mass=m;sync()};
+const setN=n=>{n=Math.max(1,Math.min(20,n));if(n!==S.n){S.n=n;clearHist();sync()}};
+$('#nUp').onclick=()=>setN(S.n+1);$('#nDn').onclick=()=>setN(S.n-1);
+$('#LR').oninput=e=>{S.L=+e.target.value;sync()};
+$('#tStack').onchange=e=>{S.stack=e.target.checked;sync()};$('#tAnim').onchange=e=>{S.anim=e.target.checked;if(S.anim&&!S.playing)S.playing=true;sync()};$('#tClass').onchange=e=>{S.classical=e.target.checked;sync()};$('#tNodes').onchange=e=>{S.nodes=e.target.checked;sync()};
+$('#tSpec').onchange=e=>{S.spec=e.target.checked;sync()};
+const clampI=(v,a,b)=>Math.max(a,Math.min(b,v));
+$('#neUp').onclick=()=>{S.ne=clampI(S.ne+1,1,24);sync()};$('#neDn').onclick=()=>{S.ne=clampI(S.ne-1,1,24);sync()};
+$('#niUp').onclick=()=>{S.ni=clampI(S.ni+1,1,14);sync()};$('#niDn').onclick=()=>{S.ni=clampI(S.ni-1,1,14);sync()};
+$('#nfUp').onclick=()=>{S.nf=clampI(S.nf+1,1,14);sync()};$('#nfDn').onclick=()=>{S.nf=clampI(S.nf-1,1,14);sync()};
+$('#preButa').onclick=()=>{S.spec=true;S.ne=4;S.L=.578;S.mass=1;toast('Butadiene: 4 π electrons in a 0.578 nm box');sync()};
+$('#preDye').onclick=()=>{S.spec=true;S.ne=10;S.L=1.4;S.mass=1;toast('A longer conjugated chain: 10 π electrons, 1.4 nm');sync()};
+$$('#pmSeg button').forEach(b=>b.onclick=()=>{S.pm=b.dataset.pm;S.tau=0;computeCoeffs();sync()});
+const pk=()=>{S.tau=0;computeCoeffs();sync()};
+$('#x0R').oninput=e=>{S.x0=+e.target.value;pk()};$('#sgR').oninput=e=>{S.sig=+e.target.value;pk()};$('#k0R').oninput=e=>{S.n0=+e.target.value;pk()};
+(function(){const box=$('#mixCtl');S.amps.forEach((a,i)=>{const d=document.createElement('div');d.className='mixrow';d.innerHTML=`<span>c${sub(i+1)}</span><input type="range" min="0" max="1" step="0.01" value="${a}" aria-label="Amplitude of level ${i+1}"><output>${a.toFixed(2)}</output>`;const inp=d.querySelector('input'),o=d.querySelector('output');inp.oninput=()=>{S.amps[i]=+inp.value;o.textContent=(+inp.value).toFixed(2);if(S.amps.every(x=>x===0)){S.amps[0]=.01}pk()};box.appendChild(d)});box.insertAdjacentHTML('beforeend','<p class="muted">Raw amplitudes; they are normalised so Σ|c<sub>n</sub>|² = 1.</p>')})();
+$$('[data-jump]').forEach(b=>b.onclick=()=>{S.tau=+b.dataset.jump;if(S.tau===1)S.tau=.99999;dirty=true;updInfo();titles()});
+$('#tBall').onchange=e=>{S.ball=e.target.checked;sync()};$('#tCarpet').onchange=e=>{S.carpet=e.target.checked;sync()};
+const set2=(k,v)=>{v=clampI(v,1,5);if(S[k]!==v){S[k]=v;S.mix=0;clearHist();sync()}};
+$('#nxUp').onclick=()=>set2('nx',S.nx+1);$('#nxDn').onclick=()=>set2('nx',S.nx-1);$('#nyUp').onclick=()=>set2('ny',S.ny+1);$('#nyDn').onclick=()=>set2('ny',S.ny-1);
+$('#LxR').oninput=e=>{S.Lx=+e.target.value;if(S.sq)S.Ly=S.Lx;S.mix=0;clearHist();sync()};$('#LyR').oninput=e=>{S.Ly=+e.target.value;S.mix=0;clearHist();sync()};
+$('#tSq').onchange=e=>{S.sq=e.target.checked;if(S.sq)S.Ly=S.Lx;clearHist();sync()};$('#tNodes2').onchange=e=>{S.nodes2=e.target.checked;sync()};
+$('#mixR').oninput=e=>{S.mix=+e.target.value;dots2=[];sync()};
+$('#V0R').oninput=e=>{S.V0=+e.target.value;sync()};$('#LfR').oninput=e=>{S.Lf=+e.target.value;sync()};
+$('#tFall').onchange=e=>{S.fall=e.target.checked;sync()};$('#tFinf').onchange=e=>{S.finf=e.target.checked;sync()};
+$('#pBtn').onclick=()=>{S.playing=!S.playing;sync()};$('#pRst').onclick=()=>{S.tau=0;S.vt=0;dirty=true};
+$('#pSlow').onclick=()=>{S.spd=Math.max(0,S.spd-1);sync()};$('#pFast').onclick=()=>{S.spd=Math.min(SPEEDS.length-1,S.spd+1);sync()};
+$$('.fold-card').forEach(c=>{const b=c.querySelector('.fold'),key='pib-fold-'+c.id,set=f=>{c.classList.toggle('folded',f);b.firstChild.textContent=f?'Show':'Hide';b.setAttribute('aria-expanded',f?'false':'true')};try{set(localStorage.getItem(key)==='1')}catch(e){}b.onclick=()=>{const f=!c.classList.contains('folded');set(f);try{localStorage.setItem(key,f?'1':'0')}catch(e){}}});
+document.addEventListener('keydown',e=>{if(e.metaKey||e.ctrlKey||e.altKey)return;if(e.key===' '&&e.target.tagName==='BUTTON')return;if(e.target.tagName==='INPUT'&&e.target.type==='range'&&e.key.startsWith('Arrow'))return;const k=e.key,v=S.view;
+ if(k>='1'&&k<='5'){setView(['build','box1','packet','box2','finite'][+k-1])}
+ else if(k===' '){S.playing=!S.playing;sync()}
+ else if(k==='s'||k==='S'){S.show={psi:'prob',prob:'both',both:'psi'}[S.show];img2Key='';sync()}
+ else if(k==='d'||k==='D'){if(v==='box1'||v==='box2'||(v==='build'&&S.step===4))detect(e.shiftKey?100:1)}
+ else if(k==='c'||k==='C'){detect(0)}
+ else if(k==='r'||k==='R'){S.tau=0;S.vt=0;dirty=true}
+ else if(k==='['&&v==='build')goStep(S.step-1);else if(k===']'&&v==='build')goStep(S.step+1);
+ else if(k==='ArrowUp'||k==='ArrowDown'){const d=k==='ArrowUp'?1:-1;if(v==='build'){S.bn=clampI(S.bn+d,1,8);if(S.step===1)S.lam=2/S.bn;clearHist();sync()}else if(v==='box1')setN(S.n+d);else if(v==='packet'&&S.pm==='gauss'){S.n0=clampI(S.n0+d,-24,24);pk()}else if(v==='box2')set2('ny',S.ny+d);else if(v==='finite'){S.fn=clampI(S.fn+d,1,FW.st.length);sync()}}
+ else if(k==='ArrowLeft'||k==='ArrowRight'){const d=k==='ArrowRight'?1:-1;if(v==='build'&&S.step===1)setLam(S.lam+d*.01);else if(v==='box1'){S.L=Math.round(clampI(S.L+d*.05,.1,5)*100)/100;sync()}else if(v==='packet'&&S.pm==='gauss'){S.x0=clampI(S.x0+d*.02,.1,.9);pk()}else if(v==='box2')set2('nx',S.nx+d);else if(v==='finite'){S.V0=Math.round(clampI(S.V0+d*.25,.1,20)*100)/100;sync()}else return}
+ else return;e.preventDefault()});
+
+/* ---------- loop ---------- */
+let last=performance.now(),infoT=0;
+function frame(t){const dt=Math.min(.05,(t-last)/1000);last=t;const sp=SPEEDS[S.spd];
+ const anim=S.playing&&(S.view==='packet'||(S.view==='box1'&&S.anim&&!S.stack)||(S.view==='build'&&S.step<=2));
+ if(anim){if(S.view==='packet'){S.tau+=dt*.0125*sp;if(S.tau>=1)S.tau-=1}else S.vt+=dt*sp;dirty=true;if(S.view==='packet'&&t-infoT>250){infoT=t;updInfo();titles()}}
+ if(dirty){dirty=false;draw()}requestAnimationFrame(frame)}
+computeCoeffs();resize();sync();requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>

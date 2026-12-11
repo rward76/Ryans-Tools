@@ -1,0 +1,880 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Probability Playground</title>
+<style>
+/* Layout: same shell as Circuit Builder / Phase Change Piston — header bar, 384px control rail, framed canvas viewport with floating glass overlays. Dark-only by design. */
+:root{color-scheme:dark;
+--g950:#030712;--g900:#111827;--g800:#1f2937;--g700:#374151;--g600:#4b5563;--g500:#6b7280;--g400:#9ca3af;--g300:#d1d5db;--g200:#e5e7eb;--g100:#f3f4f6;
+--blue7:#1d4ed8;--blue6:#2563eb;--blue5:#3b82f6;--blue4:#60a5fa;--blue3:#93c5fd;
+--purple6:#9333ea;--purple4:#c084fc;--pink4:#f472b6;
+--emerald6:#059669;--emerald5:#10b981;--emerald4:#34d399;
+--amber3:#fcd34d;--amber4:#fbbf24;--rose4:#fb7185;--rose6:#e11d48;
+--f-sans:ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+--f-mono:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,"Liberation Mono",monospace}
+[hidden]{display:none!important}
+html,body{height:100%;margin:0}
+body{background:var(--g950);color:var(--g100);font-family:var(--f-sans);font-size:14px;display:flex;flex-direction:column;overflow:hidden;padding-bottom:env(safe-area-inset-bottom,0px)}
+*,*:before,*:after{box-sizing:border-box}
+button,select,output,input{font:inherit;color:inherit}
+button:focus-visible,input:focus-visible{outline:2px solid var(--blue5);outline-offset:2px}
+::-webkit-scrollbar{width:6px;height:6px}::-webkit-scrollbar-track{background:var(--g900)}::-webkit-scrollbar-thumb{background:var(--g700);border-radius:3px}
+svg.i{width:14px;height:14px;flex:none}
+header{background:var(--g900);border-bottom:1px solid var(--g800);padding-top:max(10px,env(safe-area-inset-top,0px));padding-bottom:10px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;flex:none}
+.brand{display:flex;align-items:center;gap:12px;min-width:0}
+.logo{background:linear-gradient(to top right,var(--blue6),var(--purple6));padding:8px;border-radius:8px;box-shadow:0 10px 15px -3px #0006;display:grid;place-items:center}
+.logo svg{width:20px;height:20px;color:#fff}
+h1{margin:0;font-size:18px;font-weight:700;line-height:1.4;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+h1 .grad{background:linear-gradient(to right,var(--blue4),var(--purple4),var(--pink4));-webkit-background-clip:text;background-clip:text;color:transparent}
+.badge-v{font-size:12px;font-weight:600;padding:2px 8px;border-radius:4px;background:#1e3a8a99;color:var(--blue3);border:1px solid var(--blue7)}
+.hctl{display:flex;align-items:center;flex-wrap:wrap;justify-content:flex-end;gap:12px}
+.seg{display:flex;align-items:center;background:var(--g800);border:1px solid var(--g700);border-radius:8px;padding:4px;font-size:12px;flex-wrap:wrap}
+.seg .lbl{color:var(--g400);padding:0 8px;font-weight:500}
+.seg button{background:transparent;border:0;padding:4px 10px;border-radius:4px;color:var(--g300);cursor:pointer;transition:color .15s,background .15s}
+.seg button:hover{color:#fff}
+.seg button[aria-pressed=true]{background:var(--blue6);color:#fff;font-weight:600;box-shadow:0 1px 3px #0006}
+.btn-clear{background:var(--g700);color:var(--g100);border:0;padding:6px 14px;border-radius:8px;font-size:12px;font-weight:700;display:flex;align-items:center;gap:6px;cursor:pointer;transition:background .15s}
+.btn-clear:hover{background:var(--g600)}
+.row{flex:1;display:flex;overflow:hidden;min-height:0;padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inset-right,0px)}
+aside{width:384px;background:var(--g900);border-right:1px solid var(--g800);overflow-y:auto;flex:none}
+.stack{padding:16px;display:flex;flex-direction:column;gap:14px}
+.card{background:#1f293799;padding:14px;border-radius:12px;border:1px solid rgba(55,65,81,.6);display:flex;flex-direction:column;gap:12px}
+.card-h{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.card-h .t{font-size:12px;font-weight:700;color:var(--g200);text-transform:uppercase;letter-spacing:.05em;display:flex;align-items:center;gap:8px}
+.pill{font-size:10px;background:var(--g700);color:var(--g300);padding:2px 8px;border-radius:999px;font-family:var(--f-mono);white-space:nowrap;max-width:170px;overflow:hidden;text-overflow:ellipsis}
+.pill.hi{background:#05966933;color:var(--emerald4)}
+.pill.warn{background:#e11d4833;color:#fecdd3}
+.c-blue{color:var(--blue4)}.c-purple{color:var(--purple4)}.c-emerald{color:var(--emerald4)}.c-amber{color:var(--amber3)}.c-pink{color:var(--pink4)}
+.parts{display:grid;gap:6px}
+.parts.g4{grid-template-columns:repeat(4,minmax(0,1fr))}
+.part{text-align:center;line-height:1.2;display:flex;flex-direction:column;align-items:center;gap:5px;padding:9px 4px 7px;background:var(--g800);border:1px solid var(--g700);border-radius:8px;color:var(--g200);font-size:11px;font-weight:600;cursor:pointer;transition:border-color .15s,background .15s;user-select:none;-webkit-user-select:none}
+.part:hover{border-color:var(--blue5);background:#1e293b}
+.part svg{width:40px;height:24px;color:var(--g300)}
+.part:hover svg{color:var(--blue3)}
+.part[aria-pressed=true]{background:#2563eb33;border-color:var(--blue4);color:#fff}
+.part[aria-pressed=true] svg{color:var(--blue3)}
+.sublabel{font-size:11.5px;color:var(--g400);margin:0;line-height:1.55}
+.sublabel b{color:var(--g100);font-weight:600}
+.muted{color:var(--g500);font-size:11px;margin:0;line-height:1.5}
+.ctl{display:grid;grid-template-columns:86px minmax(0,1fr) 62px;align-items:center;gap:10px;font-size:12px;color:var(--g300)}
+.ctl output{font:12px var(--f-mono);color:var(--blue3);text-align:right;white-space:nowrap}
+.ctl label i{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px}
+input[type=range]{width:100%;accent-color:var(--blue5);margin:0}
+.btns2{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.btns3{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.btns4{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.btn{font-size:11.5px;background:var(--g700);color:var(--g100);border:0;padding:7px 6px;border-radius:8px;font-weight:600;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:6px;transition:background .15s,opacity .15s}
+.btn:hover{background:var(--g600)}
+.btn:disabled{opacity:.35;cursor:not-allowed}
+.btn:disabled:hover{background:var(--g700)}
+.btn.go{background:#05966933;color:#a7f3d0;border:1px solid #05966977}
+.btn.go:hover{background:#05966955}
+.btn.stop{background:#f59e0b26;color:#fde68a;border:1px solid #f59e0b66}
+.btn.pri{background:#2563eb40;color:#dbeafe;border:1px solid #3b82f699}
+.btn.pri:hover{background:#2563eb66}
+.btn.solo{grid-column:1/-1}
+.ot{font-size:10px;font-weight:700;color:var(--g400);text-transform:uppercase;letter-spacing:.05em}
+.lawbox{background:var(--g950);border:1px solid var(--g800);border-radius:8px;padding:10px 12px;display:flex;flex-direction:column;gap:6px}
+.lawbox .big{font:700 26px var(--f-mono);color:#fff;font-variant-numeric:tabular-nums;line-height:1.1}
+.lawbox .big small{font-size:11px;color:var(--g400);font-weight:500;margin-left:6px;font-family:var(--f-sans)}
+.lawrow{display:flex;justify-content:space-between;gap:10px;font:11.5px var(--f-mono);color:var(--g400)}
+.lawrow b{color:var(--emerald4);font-weight:600;text-align:right}
+.eq{font:600 12px/1.5 var(--f-mono);color:var(--blue3);border-top:1px solid var(--g800);padding-top:6px;margin-top:2px;overflow-wrap:anywhere}
+.eq span{color:var(--g500);font-weight:500;font-size:11px;display:block}
+.chips{display:flex;flex-wrap:wrap;gap:5px}
+.chip{font-size:11.5px;font-weight:600;background:var(--g800);color:var(--g300);border:1px solid var(--g700);border-radius:999px;padding:4px 11px;cursor:pointer;white-space:nowrap}
+.chip:hover{border-color:var(--g600)}
+.chip[aria-pressed=true]{background:#9333ea40;border-color:var(--purple4);color:#f3e8ff}
+.chip i{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px;vertical-align:0}
+dl.stats{display:grid;grid-template-columns:1fr auto;margin:0;font-size:12px}
+dl.stats dt,dl.stats dd{padding:6px 0;border-top:1px solid rgba(55,65,81,.6);margin:0}
+dl.stats dt{color:var(--g400)}
+dl.stats dd{font-family:var(--f-mono);font-variant-numeric:tabular-nums;text-align:right;color:var(--g200);font-size:11.5px}
+dd.ok{color:var(--emerald4)}dd.mid{color:var(--amber3)}dd.warn{color:var(--rose4)}
+.kcl{width:100%;border-collapse:collapse;font:11.5px var(--f-mono);font-variant-numeric:tabular-nums}
+.kcl td{padding:5px 4px;border-top:1px solid #1f2937;color:var(--g300);text-align:right}
+.kcl td:first-child{text-align:left;color:var(--g400)}
+.kcl tr:first-child td{border-top:0;color:var(--g400);font-weight:700}
+.kcl td.ab{color:var(--purple4);font-weight:700}
+.kcl tr.sum td,.kcl td.sum{color:#fff}
+details.idea{border-top:1px solid rgba(55,65,81,.6);padding-top:8px}
+details.idea:first-of-type{border-top:0;padding-top:0}
+details.idea summary{cursor:pointer;font-size:12px;font-weight:600;color:var(--g200);list-style:none;display:flex;align-items:center;gap:8px}
+details.idea summary::-webkit-details-marker{display:none}
+details.idea summary .chev{width:11px;height:11px;transition:transform .2s;color:var(--g500)}
+details.idea[open] summary .chev{transform:rotate(90deg)}
+details.idea p{margin:8px 0 2px;font-size:11.5px;color:var(--g400);line-height:1.55}
+details.idea p b{color:var(--blue3);font-family:var(--f-mono)}
+.keys{font:10px/1.7 var(--f-mono);color:var(--g500);padding:0 4px;margin-top:-6px}
+main{flex:1;display:flex;min-width:0;background:#11182780;padding:8px}
+.vp{flex:1;position:relative;background:radial-gradient(ellipse at 50% 45%,#0b1424 0%,var(--g950) 70%);border:1px solid var(--g800);border-radius:12px;overflow:hidden;min-height:0}
+#cv{position:absolute;inset:0;display:block;width:100%;height:100%;touch-action:manipulation}
+.float{position:absolute;z-index:2;background:#111827e6;-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);border:1px solid var(--g700);border-radius:8px;box-shadow:0 10px 15px -3px #00000080}
+.vp-title{top:12px;left:12px;padding:6px 12px;font-size:12px;display:flex;align-items:center;gap:8px;pointer-events:none;max-width:calc(100% - 24px)}
+.vp-title b{color:var(--g200)}
+.vp-title span{color:var(--g400)}
+.dot{width:10px;height:10px;border-radius:50%;background:var(--emerald4);flex:none;transition:background .3s}
+.dot.off{background:var(--g600)}
+.toast{top:12px;right:12px;padding:6px 12px;font-size:12px;color:var(--amber3);opacity:0;transform:translateY(-4px);transition:opacity .2s,transform .2s;max-width:45%;pointer-events:none}
+.toast.show{opacity:1;transform:none}
+@media (max-width:820px){
+ html,body{height:auto}
+ body{overflow:auto}
+ .row{flex-direction:column;overflow:visible}
+ main{order:-1;flex:none;height:64vh;min-height:380px}
+ aside{width:100%;border-right:0;border-top:1px solid var(--g800);overflow:visible}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style></head><body>
+
+<header>
+  <div class="brand">
+    <div class="logo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="4"/><circle cx="8" cy="8" r="1.3" fill="currentColor"/><circle cx="12" cy="12" r="1.3" fill="currentColor"/><circle cx="16" cy="16" r="1.3" fill="currentColor"/></svg></div>
+    <div><h1><span class="grad">Probability Playground</span> <span class="badge-v">v1.1</span></h1></div>
+  </div>
+  <div class="hctl">
+    <div class="seg" role="group" aria-label="Theory overlay"><span class="lbl">Theory</span><button id="thOn" aria-pressed="true">Show</button><button id="thOff" aria-pressed="false">Hide</button></div>
+    <div class="seg" role="group" aria-label="Number format"><span class="lbl">Numbers</span><button id="nfDec" aria-pressed="true">Decimal</button><button id="nfPct" aria-pressed="false">Percent</button></div>
+    <button class="btn-clear" id="resetAll"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 12a8 8 0 1 0 2.4-5.7M4 4v4h4"/></svg>Reset</button>
+  </div>
+</header>
+
+<div class="row">
+  <aside>
+    <div class="stack">
+      <section class="card">
+        <div class="card-h"><span class="t"><svg class="i c-blue" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>Experiments</span><span class="pill">7 tools</span></div>
+        <div class="parts g4" id="modes">
+          <button class="part" data-mode="dice"><svg viewBox="0 0 40 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="4" y="5" width="14" height="14" rx="3"/><rect x="22" y="5" width="14" height="14" rx="3" transform="rotate(14 29 12)"/><circle cx="8" cy="9" r="1.2" fill="currentColor"/><circle cx="11" cy="12" r="1.2" fill="currentColor"/><circle cx="14" cy="15" r="1.2" fill="currentColor"/><circle cx="26.5" cy="9.5" r="1.2" fill="currentColor"/><circle cx="31.5" cy="14.5" r="1.2" fill="currentColor"/></svg>Dice &amp; coins</button>
+          <button class="part" data-mode="galton"><svg viewBox="0 0 40 24" fill="currentColor" stroke="currentColor" stroke-width="1.6"><circle cx="20" cy="3" r="1.3" stroke="none"/><circle cx="16.5" cy="7.5" r="1.3" stroke="none"/><circle cx="23.5" cy="7.5" r="1.3" stroke="none"/><circle cx="13" cy="12" r="1.3" stroke="none"/><circle cx="20" cy="12" r="1.3" stroke="none"/><circle cx="27" cy="12" r="1.3" stroke="none"/><path fill="none" stroke-width="2.4" d="M10 22v-2M16 22v-5M20 22v-6M24 22v-5M30 22v-2"/></svg>Galton board</button>
+          <button class="part" data-mode="dist"><svg viewBox="0 0 40 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M2 21h36"/><path d="M3 20c6 0 9-16 17-16s11 16 17 16"/><path d="M15 21V9M25 21V9" stroke-dasharray="2 2"/></svg>Distributions</button>
+          <button class="part" data-mode="events"><svg viewBox="0 0 40 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="2" y="2" width="36" height="20" rx="2"/><circle cx="16" cy="12" r="7"/><circle cx="24" cy="12" r="7"/></svg>Events &amp; Venn</button>
+          <button class="part" data-mode="bayes"><svg viewBox="0 0 40 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M3 12l9-6M3 12l9 6M12 6l7-3M12 6l7 3M12 18l7-3M12 18l7 3"/><g fill="currentColor" stroke="none"><rect x="25" y="4" width="4" height="4"/><rect x="30" y="4" width="4" height="4" opacity=".4"/><rect x="25" y="9" width="4" height="4" opacity=".4"/><rect x="30" y="9" width="4" height="4" opacity=".4"/><rect x="25" y="14" width="4" height="4" opacity=".4"/><rect x="30" y="14" width="4" height="4"/></g></svg>Bayes' test</button>
+          <button class="part" data-mode="monty"><svg viewBox="0 0 40 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="4" width="9" height="17" rx="1"/><rect x="15.5" y="4" width="9" height="17" rx="1"/><rect x="28" y="4" width="9" height="17" rx="1"/><circle cx="10" cy="13" r=".9" fill="currentColor"/><circle cx="22.5" cy="13" r=".9" fill="currentColor"/><circle cx="35" cy="13" r=".9" fill="currentColor"/></svg>Monty Hall</button>
+          <button class="part" data-mode="clt"><svg viewBox="0 0 40 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M8 22v-4M14 22v-10M20 22v-16M26 22v-10M32 22v-4" stroke-width="3.2" opacity=".45"/><path d="M3 21c7 0 10-17 17-17s10 17 17 17"/></svg>Sample means</button>
+        </div>
+      </section>
+
+      <!-- ============ DICE ============ -->
+      <section class="card" data-m="dice">
+        <div class="card-h"><span class="t"><svg class="i c-purple" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="4" width="16" height="16" rx="3"/><circle cx="9" cy="9" r="1" fill="currentColor"/><circle cx="15" cy="15" r="1" fill="currentColor"/></svg>Experiment</span><span class="pill" id="dPill"></span></div>
+        <div class="chips" id="dExp"></div>
+        <div id="dKindW" hidden style="display:flex;flex-direction:column;gap:6px"><span class="ot">Die type</span><div class="chips" id="dKind"></div></div>
+        <p class="sublabel" id="dDesc"></p>
+        <div id="dSpin" hidden style="display:flex;flex-direction:column;gap:8px"></div>
+      </section>
+      <section class="card" data-m="dice">
+        <div class="card-h"><span class="t"><svg class="i c-pink" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 4l12 8-12 8z"/></svg>Run trials</span><span class="pill" id="dRunP">paused</span></div>
+        <div class="btns4"><button class="btn" data-dn="1">+1</button><button class="btn" data-dn="10">+10</button><button class="btn" data-dn="100">+100</button><button class="btn" data-dn="1000">+1,000</button></div>
+        <div class="ctl"><label for="dRate">Auto speed</label><input type="range" id="dRate" min="0" max="7" step="1" value="1"><output id="dRateO"></output></div>
+        <div class="btns2"><button class="btn go" id="dPlay">Play</button><button class="btn" id="dReset">Reset</button></div>
+      </section>
+      <section class="card" data-m="dice">
+        <div class="card-h"><span class="t"><svg class="i c-emerald" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/></svg>Tracked outcome</span><span class="pill hi" id="dTrackP"></span></div>
+        <div class="lawbox"><span class="ot" id="dBigL"></span><div class="big" id="dBig">—</div>
+          <div class="lawrow"><span>Theoretical</span><b id="dTh"></b></div>
+          <div class="lawrow"><span>Difference</span><b id="dDiff"></b></div>
+          <div class="lawrow"><span>Times it happened</span><b id="dCnt"></b></div>
+          <div class="eq" id="dEq"></div></div>
+        <p class="muted">Tap a bar in the frequency chart to track a different outcome.</p>
+        <dl class="stats"><dt>Trials</dt><dd id="dN">0</dd><dt>Average result</dt><dd id="dMean">—</dd><dt>Expected value E[X]</dt><dd id="dEV">—</dd></dl>
+      </section>
+
+      <!-- ============ GALTON ============ -->
+      <section class="card" data-m="galton">
+        <div class="card-h"><span class="t"><svg class="i c-purple" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="5" r="2"/><circle cx="8" cy="11" r="2"/><circle cx="16" cy="11" r="2"/><circle cx="4" cy="17" r="2"/><circle cx="12" cy="17" r="2"/><circle cx="20" cy="17" r="2"/></svg>Board</span><span class="pill" id="gPill"></span></div>
+        <div class="ctl"><label for="gRows">Rows n</label><input type="range" id="gRows" min="2" max="20" step="1" value="12"><output id="gRowsO"></output></div>
+        <div class="ctl"><label for="gP">P(right) p</label><input type="range" id="gP" min="0.05" max="0.95" step="0.05" value="0.5"><output id="gPO"></output></div>
+        <p class="sublabel">Each peg bounces the ball <b>right</b> with probability p or <b>left</b> with 1 − p. The bin number is how many times it went right.</p>
+      </section>
+      <section class="card" data-m="galton">
+        <div class="card-h"><span class="t"><svg class="i c-pink" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 4l12 8-12 8z"/></svg>Drop balls</span><span class="pill" id="gRunP">running</span></div>
+        <div class="btns3"><button class="btn" id="g1">+1</button><button class="btn" id="g100">+100</button><button class="btn" id="g1k" title="Adds 1,000 balls instantly">+1,000 ⚡</button></div>
+        <div class="ctl"><label for="gRate">Auto speed</label><input type="range" id="gRate" min="0" max="5" step="1" value="2"><output id="gRateO"></output></div>
+        <div class="btns2"><button class="btn stop" id="gPlay">Pause</button><button class="btn" id="gReset">Empty bins</button></div>
+      </section>
+      <section class="card" data-m="galton">
+        <div class="card-h"><span class="t"><svg class="i c-emerald" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Results</span></div>
+        <div class="lawbox"><span class="ot">Balls landed</span><div class="big" id="gBig">0</div>
+          <div class="lawrow"><span>Mean bin (observed)</span><b id="gM"></b></div>
+          <div class="lawrow"><span>Mean bin (theory np)</span><b id="gMt"></b></div>
+          <div class="lawrow"><span>SD (observed)</span><b id="gS"></b></div>
+          <div class="lawrow"><span>SD (theory √np(1−p))</span><b id="gSt"></b></div>
+          <div class="eq" id="gEq"></div></div>
+        <p class="muted">Amber caps = binomial expected count. Pink curve = normal approximation.</p>
+      </section>
+
+      <!-- ============ DISTRIBUTIONS ============ -->
+      <section class="card" data-m="dist">
+        <div class="card-h"><span class="t"><svg class="i c-purple" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 20c5 0 6-15 10-15s5 15 10 15"/></svg>Distribution</span><span class="pill" id="xPill"></span></div>
+        <div class="chips" id="xChips"></div>
+        <p class="sublabel" id="xDesc"></p>
+        <div id="xParams" style="display:flex;flex-direction:column;gap:10px"></div>
+      </section>
+      <section class="card" data-m="dist">
+        <div class="card-h"><span class="t"><svg class="i c-emerald" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 4v16M17 4v16M7 12h10"/></svg>Probability of a range</span></div>
+        <div class="ctl"><label for="xA">From a</label><input type="range" id="xA"><output id="xAO"></output></div>
+        <div class="ctl"><label for="xB">To b</label><input type="range" id="xB"><output id="xBO"></output></div>
+        <div class="btns3"><button class="btn" data-xs="1">μ ± 1σ</button><button class="btn" data-xs="2">μ ± 2σ</button><button class="btn" data-xs="3">μ ± 3σ</button></div>
+        <div class="lawbox"><span class="ot" id="xBigL"></span><div class="big" id="xBig"></div>
+          <div class="lawrow"><span>Mean μ</span><b id="xMu"></b></div>
+          <div class="lawrow"><span>Variance σ²</span><b id="xVar"></b></div>
+          <div class="lawrow"><span>Standard deviation σ</span><b id="xSd"></b></div>
+          <div class="eq" id="xEq"></div></div>
+        <p class="muted" id="xNote"></p>
+      </section>
+      <section class="card" data-m="dist">
+        <div class="card-h"><span class="t"><svg class="i c-pink" viewBox="0 0 24 24" fill="currentColor"><circle cx="6" cy="16" r="2"/><circle cx="11" cy="10" r="2"/><circle cx="16" cy="14" r="2"/><circle cx="19" cy="7" r="2"/></svg>Random samples</span><span class="pill" id="xSP">0</span></div>
+        <div class="btns3"><button class="btn" data-xd="100">+100</button><button class="btn" data-xd="1000">+1,000</button><button class="btn" id="xClr">Clear</button></div>
+        <dl class="stats"><dt>Sample mean x̄</dt><dd id="xSm">—</dd><dt>Sample SD s</dt><dd id="xSs">—</dd><dt>Fraction in [a, b]</dt><dd id="xSf">—</dd></dl>
+        <p class="muted">Purple outline = histogram of the random draws. It should approach the theoretical shape.</p>
+      </section>
+
+      <!-- ============ EVENTS ============ -->
+      <section class="card" data-m="events">
+        <div class="card-h"><span class="t"><svg class="i c-purple" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="12" r="6"/><circle cx="15" cy="12" r="6"/></svg>Events</span><span class="pill" id="ePill"></span></div>
+        <div class="ctl"><label for="eA"><i style="background:var(--blue4)"></i>P(A)</label><input type="range" id="eA" min="0" max="1" step="0.01" value="0.5"><output id="eAO"></output></div>
+        <div class="ctl"><label for="eB"><i style="background:var(--pink4)"></i>P(B)</label><input type="range" id="eB" min="0" max="1" step="0.01" value="0.4"><output id="eBO"></output></div>
+        <div class="ctl"><label for="eAB"><i style="background:var(--purple4)"></i>P(A and B)</label><input type="range" id="eAB" min="0" max="1" step="0.01" value="0.15"><output id="eABO"></output></div>
+        <p class="muted" id="eLim"></p>
+        <div class="btns2"><button class="btn pri" id="eInd">Make independent</button><button class="btn pri" id="eMx">Mutually exclusive</button></div>
+      </section>
+      <section class="card" data-m="events">
+        <div class="card-h"><span class="t"><svg class="i c-emerald" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg>Rules</span></div>
+        <div class="lawbox"><span class="ot">P(A or B)</span><div class="big" id="eU"></div>
+          <div class="lawrow"><span>P(A | B)</span><b id="eAgB"></b></div>
+          <div class="lawrow"><span>P(B | A)</span><b id="eBgA"></b></div>
+          <div class="lawrow"><span>P(A) × P(B)</span><b id="ePr"></b></div>
+          <div class="lawrow"><span>Independent?</span><b id="eIn"></b></div>
+          <div class="lawrow"><span>Mutually exclusive?</span><b id="eMe"></b></div>
+          <div class="eq" id="eEq"></div></div>
+        <span class="ot">Two-way table</span>
+        <table class="kcl" id="eTbl"></table>
+      </section>
+      <section class="card" data-m="events">
+        <div class="card-h"><span class="t"><svg class="i c-pink" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="4"/><circle cx="12" cy="12" r=".8" fill="currentColor"/></svg>Throw darts</span><span class="pill" id="eDP">0 darts</span></div>
+        <div class="btns3"><button class="btn" data-ed="100">+100</button><button class="btn" data-ed="1000">+1,000</button><button class="btn" id="eClr">Clear</button></div>
+        <dl class="stats"><dt>Observed P(A)</dt><dd id="eoA">—</dd><dt>Observed P(B)</dt><dd id="eoB">—</dd><dt>Observed P(A and B)</dt><dd id="eoAB">—</dd><dt>Observed P(A | B)</dt><dd id="eoAgB">—</dd></dl>
+        <p class="muted">Each dart lands in a region with that region's probability. Changing a slider clears the darts.</p>
+      </section>
+
+      <!-- ============ BAYES ============ -->
+      <section class="card" data-m="bayes">
+        <div class="card-h"><span class="t"><svg class="i c-purple" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 3h6M10 3v6l-5 9a2 2 0 0 0 2 3h10a2 2 0 0 0 2-3l-5-9V3"/></svg>Scenario</span></div>
+        <div class="chips" id="bChips"></div>
+        <p class="sublabel" id="bDesc"></p>
+      </section>
+      <section class="card" data-m="bayes">
+        <div class="card-h"><span class="t"><svg class="i c-blue" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6"/></svg>Rates</span></div>
+        <div class="ctl"><label for="bPrev">Base rate</label><input type="range" id="bPrev" min="0" max="1000" step="1"><output id="bPrevO"></output></div>
+        <div class="ctl"><label for="bSens">Sensitivity</label><input type="range" id="bSens" min="0.5" max="1" step="0.005"><output id="bSensO"></output></div>
+        <div class="ctl"><label for="bSpec">Specificity</label><input type="range" id="bSpec" min="0.5" max="1" step="0.005"><output id="bSpecO"></output></div>
+        <p class="muted">Sensitivity = P(test + | condition). Specificity = P(test − | no condition).</p>
+        <span class="ot">Population</span><div class="chips" id="bPop"></div>
+        <span class="ot">Highlight</span><div class="chips" id="bFoc"></div>
+      </section>
+      <section class="card" data-m="bayes">
+        <div class="card-h"><span class="t"><svg class="i c-emerald" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12l5 5L20 7"/></svg>Result</span></div>
+        <div class="lawbox"><span class="ot" id="bBigL"></span><div class="big" id="bBig"></div>
+          <div class="lawrow"><span id="bNpvL"></span><b id="bNpv"></b></div>
+          <div class="lawrow"><span>Overall accuracy</span><b id="bAcc"></b></div>
+          <div class="lawrow"><span>P(test +)</span><b id="bPpos"></b></div>
+          <div class="eq" id="bEq"></div></div>
+        <button class="btn pri" id="bRetest">Positive again? Use this as the new base rate</button>
+        <dl class="stats" id="bCounts"></dl>
+      </section>
+
+      <!-- ============ MONTY ============ -->
+      <section class="card" data-m="monty">
+        <div class="card-h"><span class="t"><svg class="i c-purple" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="3" width="14" height="18" rx="1"/><circle cx="15" cy="12" r="1" fill="currentColor"/></svg>Game</span><span class="pill" id="mPill"></span></div>
+        <div class="ctl"><label for="mDoors">Doors</label><input type="range" id="mDoors" min="3" max="10" step="1" value="3"><output id="mDoorsO"></output></div>
+        <p class="sublabel" id="mMsg"></p>
+        <div class="btns2"><button class="btn pri" id="mStay">Stay</button><button class="btn pri" id="mSwitch">Switch</button><button class="btn solo" id="mNew">New game</button></div>
+      </section>
+      <section class="card" data-m="monty">
+        <div class="card-h"><span class="t"><svg class="i c-pink" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4v16h16"/><path d="M7 15l4-4 3 3 5-6"/></svg>Simulate</span></div>
+        <div class="btns3"><button class="btn" data-ms="100">+100 each</button><button class="btn" data-ms="1000">+1,000 each</button><button class="btn" id="mClr">Clear</button></div>
+        <p class="muted">Plays games automatically: one batch where the player always stays, one where the player always switches.</p>
+      </section>
+      <section class="card" data-m="monty">
+        <div class="card-h"><span class="t"><svg class="i c-emerald" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0z"/></svg>Win rates</span></div>
+        <dl class="stats"><dt>Your games: stay</dt><dd id="mYs">—</dd><dt>Your games: switch</dt><dd id="mYw">—</dd><dt>Simulated: stay</dt><dd id="mSs">—</dd><dt>Simulated: switch</dt><dd id="mSw">—</dd><dt>Theory: stay</dt><dd id="mTs" class="mid"></dd><dt>Theory: switch</dt><dd id="mTw" class="mid"></dd></dl>
+      </section>
+
+      <!-- ============ CLT ============ -->
+      <section class="card" data-m="clt">
+        <div class="card-h"><span class="t"><svg class="i c-purple" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 20h18M5 20V8M9 20V4M13 20v-9M17 20V6"/></svg>Population</span><span class="pill" id="lPill"></span></div>
+        <div class="chips" id="lChips"></div>
+        <p class="sublabel" id="lDesc"></p>
+      </section>
+      <section class="card" data-m="clt">
+        <div class="card-h"><span class="t"><svg class="i c-pink" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 4l12 8-12 8z"/></svg>Take samples</span><span class="pill" id="lRunP">paused</span></div>
+        <div class="ctl"><label for="lN">Sample size n</label><input type="range" id="lN" min="1" max="50" step="1" value="5"><output id="lNO"></output></div>
+        <div class="btns3"><button class="btn" data-ln="1">+1</button><button class="btn" data-ln="100">+100</button><button class="btn" data-ln="1000">+1,000</button></div>
+        <div class="ctl"><label for="lRate">Auto speed</label><input type="range" id="lRate" min="0" max="5" step="1" value="2"><output id="lRateO"></output></div>
+        <div class="btns2"><button class="btn go" id="lPlay">Play</button><button class="btn" id="lReset">Clear means</button></div>
+      </section>
+      <section class="card" data-m="clt">
+        <div class="card-h"><span class="t"><svg class="i c-emerald" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 20c5 0 6-14 9-14s4 14 9 14"/><path d="M12 6v14" stroke-dasharray="2 2"/></svg>Sample means</span></div>
+        <div class="lawbox"><span class="ot">Means collected</span><div class="big" id="lBig">0</div>
+          <div class="lawrow"><span>Mean of x̄</span><b id="lM"></b></div>
+          <div class="lawrow"><span>Population mean μ</span><b id="lMu"></b></div>
+          <div class="lawrow"><span>SD of x̄ (observed)</span><b id="lS"></b></div>
+          <div class="lawrow"><span>Standard error σ/√n</span><b id="lSe"></b></div>
+          <div class="eq" id="lEq"></div></div>
+      </section>
+
+      <section class="card">
+        <div class="card-h"><span class="t"><svg class="i c-blue" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 18h6M10 22h4M12 2a7 7 0 0 0-4 12.7V17h8v-2.3A7 7 0 0 0 12 2z"/></svg>Key ideas</span></div>
+        <div id="ideas"></div>
+      </section>
+      <div class="keys" id="keys"></div>
+    </div>
+  </aside>
+
+  <main>
+    <div class="vp" id="vp">
+      <canvas id="cv" aria-label="Probability experiment"></canvas>
+      <div class="float vp-title"><i class="dot off" id="vpDot"></i><b id="vpName"></b><span id="vpCount"></span></div>
+      <div class="float toast" id="toast"></div>
+    </div>
+  </main>
+</div>
+
+<script>
+(()=>{
+'use strict';
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const cv=$('#cv'),ctx=cv.getContext('2d'),vp=$('#vp');
+const MONO='ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace';
+const SANS='ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif';
+const C={g950:'#030712',g900:'#111827',g800:'#1f2937',g700:'#374151',g600:'#4b5563',g500:'#6b7280',g400:'#9ca3af',g300:'#d1d5db',g200:'#e5e7eb',blue:'#60a5fa',blue5:'#3b82f6',purple:'#c084fc',pink:'#f472b6',em:'#34d399',amber:'#fbbf24',amber3:'#fcd34d',rose:'#fb7185'};
+const S={mode:'dice',theory:true,pct:false};
+let W=0,H=0,DPR=1;
+function resize(){const r=vp.getBoundingClientRect();DPR=Math.min(2,window.devicePixelRatio||1);W=Math.max(10,r.width);H=Math.max(10,r.height);cv.width=Math.round(W*DPR);cv.height=Math.round(H*DPR)}
+new ResizeObserver(resize).observe(vp);resize();
+
+/* ---------- math ---------- */
+const clamp=(x,a,b)=>x<a?a:x>b?b:x,lerp=(a,b,t)=>a+(b-a)*t,sum=a=>a.reduce((s,v)=>s+v,0);
+function lgamma(x){const c=[0.99999999999980993,676.5203681218851,-1259.1392167224028,771.32342877765313,-176.61502916214059,12.507343278686905,-0.13857109526572012,9.9843695780195716e-6,1.5056327351493116e-7];
+ if(x<0.5)return Math.log(Math.PI/Math.abs(Math.sin(Math.PI*x)))-lgamma(1-x);x-=1;let a=c[0];const t=x+7.5;for(let i=1;i<9;i++)a+=c[i]/(x+i);return 0.5*Math.log(2*Math.PI)+(x+0.5)*Math.log(t)-t+Math.log(a)}
+function binom(n,k,p){if(k<0||k>n)return 0;if(p<=0)return k===0?1:0;if(p>=1)return k===n?1:0;return Math.exp(lgamma(n+1)-lgamma(k+1)-lgamma(n-k+1)+k*Math.log(p)+(n-k)*Math.log(1-p))}
+function erf(x){const s=x<0?-1:1;x=Math.abs(x);const t=1/(1+0.3275911*x);return s*(1-(((((1.061405429*t-1.453152027)*t)+1.421413741)*t-0.284496736)*t+0.254829592)*t*Math.exp(-x*x))}
+const Phi=z=>0.5*(1+erf(z/Math.SQRT2));
+const npdf=(x,m,s)=>Math.exp(-0.5*((x-m)/s)**2)/(s*Math.sqrt(2*Math.PI));
+function gauss(){let u=0;while(u===0)u=Math.random();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*Math.random())}
+const fmt=n=>Math.round(n).toLocaleString('en-US');
+const kfmt=d=>d>=1e6?d/1e6+'M':d>=1e3?d/1e3+'k':String(d);
+function fp(p,d=3){if(p==null||!isFinite(p))return '—';return S.pct?(p*100).toFixed(Math.max(0,d-2))+'%':p.toFixed(d)}
+const fn=(v,d=3)=>!isFinite(v)?'—':(+v.toFixed(d)).toString();
+function niceStep(max,n=4){if(!(max>0))return 1;const raw=max/n,m=Math.pow(10,Math.floor(Math.log10(raw))),f=raw/m;return(f<1.5?1:f<3?2:f<7?5:10)*m}
+
+/* ---------- drawing helpers ---------- */
+function rr(x,y,w,h,r){ctx.beginPath();if(ctx.roundRect)ctx.roundRect(x,y,w,h,Math.max(0,Math.min(r,Math.abs(w)/2,Math.abs(h)/2)));else ctx.rect(x,y,w,h)}
+function tx(s,x,y,o={}){ctx.font=o.f||('12px '+SANS);ctx.fillStyle=o.c||C.g300;ctx.textAlign=o.a||'left';ctx.textBaseline=o.b||'alphabetic';ctx.fillText(String(s),x,y)}
+function line(x1,y1,x2,y2,c,w=1,dash){ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);ctx.strokeStyle=c;ctx.lineWidth=w;ctx.setLineDash(dash||[]);ctx.stroke();ctx.setLineDash([])}
+function panel(R,title,right){rr(R.x,R.y,R.w,R.h,10);ctx.fillStyle='rgba(17,24,39,.55)';ctx.fill();ctx.strokeStyle=C.g800;ctx.lineWidth=1;ctx.stroke();
+ if(title)tx(title.toUpperCase(),R.x+12,R.y+19,{f:'700 10.5px '+SANS,c:C.g400});if(right)tx(right,R.x+R.w-12,R.y+19,{f:'10.5px '+MONO,c:C.g500,a:'right'})}
+function swatch(x,y,col,label,dash){if(dash){ctx.setLineDash([3,2]);ctx.strokeStyle=col;ctx.lineWidth=1.5;ctx.strokeRect(x,y-8,10,10);ctx.setLineDash([])}else{ctx.fillStyle=col;ctx.fillRect(x,y-8,10,10)}tx(label,x+15,y+1,{f:'10.5px '+SANS,c:C.g400});ctx.font='10.5px '+SANS;return x+15+ctx.measureText(label).width+14}
+function yGrid(r,ymax,st,lab){for(let i=0;i*st<=ymax+1e-12;i++){const v=i*st,y=r.y+r.h-v/ymax*r.h;line(r.x,y,r.x+r.w,y,i===0?C.g600:'rgba(55,65,81,.45)');tx(lab(v),r.x-6,y+3.5,{f:'10px '+MONO,c:C.g500,a:'right'})}}
+function bars(r,cats,obs,theo,o={}){
+ const n=cats.length;let m=0;(theo||[]).forEach(v=>m=Math.max(m,v));(obs||[]).forEach(v=>m=Math.max(m,v));
+ let ymax=Math.max(m*1.18,0.05);const st=niceStep(ymax,4);ymax=Math.ceil(ymax/st-1e-9)*st;
+ yGrid(r,ymax,st,v=>fp(v,st<0.01?3:2));
+ const bw=r.w/n,gap=Math.min(bw*0.24,14),hits=[],every=Math.max(1,Math.ceil(n*34/r.w));
+ for(let i=0;i<n;i++){const x=r.x+i*bw+gap/2,w=Math.max(1,bw-gap),sel=o.sel===i;
+  if(sel){ctx.fillStyle='rgba(244,114,182,.08)';ctx.fillRect(r.x+i*bw,r.y,bw,r.h)}
+  if(obs&&obs[i]>0){const h=obs[i]/ymax*r.h;rr(x,r.y+r.h-h,w,h,3);ctx.fillStyle=o.colors?o.colors[i]:(sel?C.pink:C.blue5);ctx.fill();if(sel&&o.colors){ctx.strokeStyle='#fff';ctx.lineWidth=2;ctx.stroke()}}
+  if(theo){const h=theo[i]/ymax*r.h;ctx.setLineDash([4,3]);ctx.strokeStyle=C.amber;ctx.lineWidth=1.5;ctx.strokeRect(x-1,r.y+r.h-h,w+2,h);ctx.setLineDash([])}
+  if(i%every===0||sel)tx(cats[i],x+w/2,r.y+r.h+15,{f:(sel?'700 ':'')+'10.5px '+MONO,c:sel?C.pink:C.g400,a:'center'});
+  hits.push({x:r.x+i*bw,y:r.y,w:bw,h:r.h+22,i})}
+ if(o.sel!=null&&obs){const i=o.sel,top=Math.max(obs[i]||0,theo?theo[i]:0);tx(fp(obs[i]||0,3),r.x+(i+.5)*bw,r.y+r.h-top/ymax*r.h-7,{f:'700 11px '+MONO,c:'#fff',a:'center'})}
+ return hits}
+let toastT=0;function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('show');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('show'),2400)}
+function chips(id,items,cur,on){const box=$('#'+id);box.innerHTML='';items.forEach(([k,l,col])=>{const b=document.createElement('button');b.className='chip';b.dataset.k=k;b.innerHTML=(col?`<i style="background:${col}"></i>`:'')+l;b.setAttribute('aria-pressed',String(k===cur));b.onclick=()=>{setChip(id,k);on(k)};box.appendChild(b)})}
+function setChip(id,k){[...$('#'+id).children].forEach(c=>c.setAttribute('aria-pressed',String(c.dataset.k===String(k))))}
+function rng(id,fmtf,on){const el=$('#'+id),o=$('#'+id+'O');const up=()=>{if(o)o.textContent=fmtf(+el.value)};el.addEventListener('input',()=>{up();on&&on(+el.value)});up();return{el,set(v){el.value=v;up()},up,get v(){return +el.value}}}
+function playBtn(id,on){const b=$('#'+id);b.textContent=on?'Pause':'Play';b.className='btn '+(on?'stop':'go')}
+
+/* =====================================================================
+   1. DICE & COINS
+   ===================================================================== */
+const DRATES=[1,2,3,10,50,250,1000,5000];
+const D={exp:'coin',sides:6,MAX:1000000,seq:new Uint8Array(1000000),n:0,counts:[],track:0,tc:0,pts:[],auto:false,rate:1,acc:0,anim:null,w:[3,3,2,2],arrow:0,aFrom:0,aTo:0,faces:[],last:null,hits:[],spinFrac:0};
+const SPC=[C.rose,C.blue,C.em,C.amber];
+const DKD={4:{n:'d4',solid:'tetrahedron',col:'#fb7185',dark:'#9f1239'},6:{n:'d6',solid:'cube',col:'#f3f4f6'},8:{n:'d8',solid:'octahedron',col:'#34d399',dark:'#065f46'},10:{n:'d10',solid:'pentagonal trapezohedron',col:'#60a5fa',dark:'#1e3a8a'},12:{n:'d12',solid:'dodecahedron',col:'#c084fc',dark:'#581c87'},20:{n:'d20',solid:'icosahedron',col:'#fbbf24',dark:'#92400e'},100:{n:'d%',solid:'two d10s',col:'#93c5fd',dark:'#1e40af'}};
+const DX={
+ coin:{name:'Coin flip',cats:['Heads','Tails'],pr:()=>[.5,.5],fr:()=>'1/2',val:null,roll(){const o=Math.random()<.5?0:1;D.faces=[o];return o},desc:'Flip a fair coin. There are <b>2 equally likely outcomes</b>, so each has probability 1/2.'},
+ die:{name:'One die',get cats(){return Array.from({length:D.sides},(_,i)=>String(i+1))},pr:()=>Array(D.sides).fill(1/D.sides),fr:()=>'1/'+D.sides,val:i=>i+1,
+  roll(){const n=D.sides,o=Math.floor(Math.random()*n),v=o+1;D.faces=n===100?[(v%100)-(v%10),v%10]:[v];return o},
+  get desc(){const n=D.sides,K=DKD[n];return n===100?'Roll <b>percentile dice</b>: a tens d10 (00–90) plus a ones d10 (0–9). 00 + 0 reads as 100, so there are <b>100 equally likely results</b>, each 1/100.':`Roll a fair ${K.n} (a ${K.solid}). <b>${n} equally likely faces</b>, each with probability 1/${n}. The average roll is ${(n+1)/2}.`}},
+ dice2:{name:'Two dice (sum)',get cats(){return Array.from({length:2*D.sides-1},(_,i)=>String(i+2))},pr:()=>{const n=D.sides;return Array.from({length:2*n-1},(_,i)=>(n-Math.abs(i-(n-1)))/(n*n))},fr:i=>{const n=D.sides;return(n-Math.abs(i-(n-1)))+'/'+n*n},val:i=>i+2,
+  roll(){const n=D.sides,a=1+Math.floor(Math.random()*n),b=1+Math.floor(Math.random()*n);D.faces=[a,b];return a+b-2},
+  get desc(){const n=D.sides;return `Roll two ${DKD[n].n} and add them. There are <b>${n*n} equally likely pairs</b>, but ${n} of them make ${n+1} and only one makes 2 or ${2*n}.`}},
+ coins3:{name:'Three coins (heads)',cats:['0','1','2','3'],pr:()=>[1,3,3,1].map(v=>v/8),fr:i=>[1,3,3,1][i]+'/8',val:i=>i,roll(){const f=[0,0,0].map(()=>Math.random()<.5?0:1);D.faces=f;return f.filter(x=>x===0).length},desc:'Flip three coins and count heads. There are <b>8 equally likely sequences</b> (HHH, HHT, HTH …); three of them have exactly one head.'},
+ spin:{name:'Spinner',cats:['Red','Blue','Green','Yellow'],pr:()=>{const s=sum(D.w);return D.w.map(v=>v/s)},fr:i=>D.w[i]+'/'+sum(D.w),val:null,roll(){const p=DX.spin.pr();let r=Math.random(),i=0;while(i<3&&r>=p[i]){r-=p[i];i++}D.faces=[i];D.spinFrac=p[i]>0?r/p[i]:.5;return i},desc:'Spin a spinner with sections of different sizes. Each color\'s probability is <b>its share of the circle</b>. Set the sizes below.'}
+};
+function dReset(){const X=DX[D.exp];D.n=0;D.counts=new Array(X.cats.length).fill(0);D.tc=0;D.pts=[];D.anim=null;D.last=null;D.acc=0;if(D.track>=X.cats.length)D.track=0}
+function dPt(){const n=D.n,st=n<=100?1:Math.pow(10,Math.floor(Math.log10(n))-2);if(n%st===0)D.pts.push(n,D.tc/n)}
+function dCommit(o){if(D.n>=D.MAX){if(D.auto){D.auto=false;dUI()}toast('Reached 1,000,000 trials. Press Reset to start again.');return false}D.seq[D.n++]=o;D.counts[o]++;if(o===D.track)D.tc++;D.last=o;dPt();return true}
+function dRetrack(){D.tc=0;D.pts=[];const n=D.n,t=D.track,s=D.seq;let c=0;for(let i=0;i<n;i++){if(s[i]===t)c++;const m=i+1,st=m<=100?1:Math.pow(10,Math.floor(Math.log10(m))-2);if(m%st===0)D.pts.push(m,c/m)}D.tc=c}
+function dFinish(){if(D.anim){dCommit(D.anim.o);D.anim=null}}
+function spinTarget(o){const p=DX.spin.pr();let a=0;for(let i=0;i<o;i++)a+=p[i];return(a+D.spinFrac*p[o])*2*Math.PI}
+function dRun(k){dFinish();for(let i=0;i<k;i++){const o=DX[D.exp].roll();if(!dCommit(o))break}if(D.exp==='spin'&&D.last!=null)D.arrow=spinTarget(D.last);dUI()}
+function dRoll1(dur){dFinish();const o=DX[D.exp].roll();D.anim={o,t:0,dur:dur||.55};if(D.exp==='spin'){D.aFrom=D.arrow%(2*Math.PI);D.aTo=spinTarget(o)+2*Math.PI*(dur<.4?1:3)}}
+function dTick(dt){
+ if(D.anim){D.anim.t+=dt;if(D.exp==='spin'){const f=clamp(D.anim.t/D.anim.dur,0,1);D.arrow=lerp(D.aFrom,D.aTo,1-Math.pow(1-f,3))}if(D.anim.t>=D.anim.dur){dFinish();dUI()}}
+ if(D.auto){const r=DRATES[D.rate];if(r<=3){if(!D.anim){D.acc+=dt;if(D.acc>=1/r-0.6/r){D.acc=0;dRoll1(Math.min(.5,.6/r))}}}else{D.acc+=dt*r;const k=Math.floor(D.acc);D.acc-=k;if(k)dRun(k)}}}
+function drawCoin(cx,cy,R,face,sx){ctx.save();ctx.translate(cx,cy);ctx.scale(Math.max(.06,sx),1);const tails=face===1;
+ const g=ctx.createRadialGradient(-R*.3,-R*.35,R*.1,0,0,R);g.addColorStop(0,tails?'#f3f4f6':'#fde68a');g.addColorStop(1,tails?'#6b7280':'#b45309');
+ ctx.beginPath();ctx.arc(0,0,R,0,7);ctx.fillStyle=g;ctx.fill();ctx.lineWidth=Math.max(2,R*.07);ctx.strokeStyle=tails?'#9ca3af':'#f59e0b';ctx.stroke();
+ ctx.beginPath();ctx.arc(0,0,R*.78,0,7);ctx.lineWidth=1.5;ctx.strokeStyle='rgba(0,0,0,.22)';ctx.stroke();
+ tx(face==null?'?':tails?'T':'H',0,R*.04,{f:`800 ${Math.round(R*.95)}px ${SANS}`,c:'rgba(17,24,39,.72)',a:'center',b:'middle'});ctx.restore()}
+const PIPS={1:[[0,0]],2:[[-1,-1],[1,1]],3:[[-1,-1],[0,0],[1,1]],4:[[-1,-1],[1,-1],[-1,1],[1,1]],5:[[-1,-1],[1,-1],[0,0],[-1,1],[1,1]],6:[[-1,-1],[1,-1],[-1,0],[1,0],[-1,1],[1,1]]};
+function drawDie(cx,cy,s,v,rot){ctx.save();ctx.translate(cx,cy);ctx.rotate(rot||0);rr(-s/2,-s/2,s,s,s*.18);ctx.fillStyle='#f3f4f6';ctx.fill();ctx.lineWidth=2;ctx.strokeStyle='#9ca3af';ctx.stroke();
+ ctx.fillStyle='#111827';if(v)PIPS[v].forEach(([a,b])=>{ctx.beginPath();ctx.arc(a*s*.27,b*s*.27,s*.085,0,7);ctx.fill()});else tx('?',0,2,{f:`800 ${Math.round(s*.5)}px ${SANS}`,c:'#374151',a:'center',b:'middle'});ctx.restore()}
+function drawPoly(cx,cy,s,n,lab,rot){if(n===6){drawDie(cx,cy,s,+lab,rot);return}
+ const K=DKD[n],R=s/2,hex=[[0,-1],[.87,-.5],[.87,.5],[0,1],[-.87,.5],[-.87,-.5]];let out,face=null,ty=0,edges=[],fs=.42;
+ if(n===4){out=[[0,-1],[.95,.72],[-.95,.72]];ty=.22;fs=.5;edges=[[[0,-1],[0,.28]],[[.95,.72],[0,.28]],[[-.95,.72],[0,.28]]]}
+ else if(n===8){out=hex;face=[[0,-1],[.87,.5],[-.87,.5]];ty=.12}
+ else if(n===10||n===100){out=[[0,-1],[.92,-.05],[.62,.62],[0,1],[-.62,.62],[-.92,-.05]];face=[[0,-1],[.52,.18],[0,.62],[-.52,.18]];ty=-.02;fs=n===100?.32:.38;edges=[[[.52,.18],[.92,-.05]],[[-.52,.18],[-.92,-.05]],[[0,.62],[0,1]],[[.52,.18],[.62,.62]],[[-.52,.18],[-.62,.62]]]}
+ else if(n===12){out=Array.from({length:10},(_,i)=>{const a=-Math.PI/2+i*Math.PI/5;return[Math.cos(a),Math.sin(a)]});face=Array.from({length:5},(_,i)=>{const a=-Math.PI/2+i*2*Math.PI/5;return[.6*Math.cos(a),.6*Math.sin(a)]});edges=face.map((p,i)=>[p,out[i*2]]);fs=.44}
+ else{out=hex;face=[[0,-.58],[.52,.32],[-.52,.32]];ty=.06;fs=.34;edges=[[[0,-.58],[0,-1]],[[0,-.58],[.87,-.5]],[[0,-.58],[-.87,-.5]],[[.52,.32],[.87,-.5]],[[.52,.32],[.87,.5]],[[.52,.32],[0,1]],[[-.52,.32],[-.87,.5]],[[-.52,.32],[-.87,-.5]],[[-.52,.32],[0,1]]]}
+ ctx.save();ctx.translate(cx,cy);ctx.rotate(rot||0);const P=pts=>{ctx.beginPath();pts.forEach(([x,y],i)=>i?ctx.lineTo(x*R,y*R):ctx.moveTo(x*R,y*R));ctx.closePath()};
+ ctx.lineJoin='round';P(out);ctx.fillStyle=face?K.dark:K.col;ctx.fill();ctx.strokeStyle=K.col;ctx.lineWidth=2;ctx.stroke();
+ ctx.strokeStyle=face?'rgba(255,255,255,.18)':'rgba(3,7,18,.3)';ctx.lineWidth=1.3;edges.forEach(([a,b])=>{ctx.beginPath();ctx.moveTo(a[0]*R,a[1]*R);ctx.lineTo(b[0]*R,b[1]*R);ctx.stroke()});
+ if(face){P(face);ctx.fillStyle=K.col;ctx.fill();ctx.strokeStyle='rgba(3,7,18,.25)';ctx.stroke()}
+ const fz=Math.round(R*fs*(lab.length>2?.8:1));tx(lab,0,ty*R+1,{f:`800 ${fz}px ${SANS}`,c:'#030712',a:'center',b:'middle'});
+ if(n>=8&&(lab==='6'||lab==='9'))line(-fz*.28,ty*R+fz*.52,fz*.28,ty*R+fz*.52,'#030712',Math.max(1.5,fz*.08));ctx.restore()}
+function drawSpinner(cx,cy,R){const p=DX.spin.pr();let a=-Math.PI/2;
+ p.forEach((v,i)=>{if(v<=0)return;const b=a+v*2*Math.PI;ctx.beginPath();ctx.moveTo(cx,cy);ctx.arc(cx,cy,R,a,b);ctx.closePath();ctx.fillStyle=SPC[i];ctx.globalAlpha=.85;ctx.fill();ctx.globalAlpha=1;ctx.strokeStyle=C.g900;ctx.lineWidth=2;ctx.stroke();
+  if(v>.05){const m=(a+b)/2;tx(Math.round(v*100)+'%',cx+Math.cos(m)*R*.64,cy+Math.sin(m)*R*.64,{f:'700 12px '+MONO,c:'rgba(3,7,18,.8)',a:'center',b:'middle'})}a=b});
+ ctx.beginPath();ctx.arc(cx,cy,R,0,7);ctx.strokeStyle=C.g600;ctx.lineWidth=2;ctx.stroke();
+ const ang=D.arrow-Math.PI/2,ex=cx+Math.cos(ang)*R*.88,ey=cy+Math.sin(ang)*R*.88;
+ ctx.strokeStyle='#fff';ctx.lineWidth=3.5;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(cx-Math.cos(ang)*R*.15,cy-Math.sin(ang)*R*.15);ctx.lineTo(ex,ey);ctx.stroke();ctx.lineCap='butt';
+ ctx.beginPath();ctx.moveTo(ex+Math.cos(ang)*8,ey+Math.sin(ang)*8);ctx.lineTo(ex+Math.cos(ang+2.4)*10,ey+Math.sin(ang+2.4)*10);ctx.lineTo(ex+Math.cos(ang-2.4)*10,ey+Math.sin(ang-2.4)*10);ctx.closePath();ctx.fillStyle='#fff';ctx.fill();
+ ctx.beginPath();ctx.arc(cx,cy,7,0,7);ctx.fillStyle=C.g200;ctx.fill();ctx.strokeStyle=C.g700;ctx.lineWidth=2;ctx.stroke()}
+function dOutcome(A){const X=DX[D.exp],an=D.anim;panel(A,'Last outcome',D.n?'trial #'+fmt(D.n+(an?1:0)):'');
+ const cx=A.x+A.w/2,cy=A.y+28+(A.h-56)/2,s=Math.min(A.w*.9,A.h-60),t=an?an.t:0,fl=Math.floor(t*16);
+ const nS=D.sides,rf=k=>1+((fl*7+k*5)%nS),fc=i=>D.faces[i]!=null?String(D.faces[i]):'?';
+ if(D.exp==='coin'){const R=Math.min(s*.36,70);drawCoin(cx,cy,R,an?(fl%2):D.faces[0]??null,an?Math.abs(Math.cos(t*22)):1)}
+ else if(D.exp==='die'&&nS===100){const z=Math.min(s*.5,A.w*.4,104),tt=an?String(((fl*3)%10)*10).padStart(2,'0'):(D.faces[0]!=null?String(D.faces[0]).padStart(2,'0'):'?'),uu=an?String((fl*7)%10):fc(1);
+  drawPoly(cx-z*.58,cy,z,100,tt,an?Math.sin(t*19)*.4:-.06);drawPoly(cx+z*.58,cy,z,10,uu,an?-Math.sin(t*23)*.4:.08)}
+ else if(D.exp==='die'){const z=Math.min(s*(nS===6?.5:.62),nS===6?96:120);drawPoly(cx,cy,z,nS,an?String(rf(0)):fc(0),an?Math.sin(t*20)*.35:0)}
+ else if(D.exp==='dice2'){const z=Math.min(s*(nS===6?.42:.5),A.w*(nS===6?.32:.38),nS===6?86:100);drawPoly(cx-z*.62,cy,z,nS,an?String(rf(0)):fc(0),an?Math.sin(t*19)*.4:-.06);drawPoly(cx+z*.62,cy,z,nS,an?String(rf(1)):fc(1),an?-Math.sin(t*23)*.4:.08)}
+ else if(D.exp==='coins3'){const R=Math.min(s*.2,A.w*.13,44);for(let i=0;i<3;i++)drawCoin(cx+(i-1)*R*2.3,cy,R,an?((fl+i)%2):D.faces[i]??null,an?Math.abs(Math.cos(t*(18+i*3))):1)}
+ else drawSpinner(cx,cy,Math.min(s*.42,A.w*.4,110));
+ let lab='Press +1 or Play';if(an)lab='…';else if(D.last!=null){const o=D.last;lab=D.exp==='coin'?X.cats[o]:D.exp==='die'?(nS===100?`${String(D.faces[0]).padStart(2,'0')} + ${D.faces[1]} = ${o+1}${o===99?'  (00 + 0 reads as 100)':''}`:DKD[nS].n+' rolled '+X.cats[o]):D.exp==='dice2'?`${D.faces[0]} + ${D.faces[1]} = ${X.cats[o]}`:D.exp==='coins3'?D.faces.map(f=>f?'T':'H').join(' ')+'  →  '+o+' head'+(o===1?'':'s'):X.cats[o]}
+ tx(lab,cx,A.y+A.h-14,{f:'600 13px '+SANS,c:an?C.g500:C.g200,a:'center'})}
+function dFreq(B){const X=DX[D.exp];panel(B,'Relative frequency',D.n?'n = '+fmt(D.n):'');
+ let lx=B.x+150;if(B.w>360){lx=swatch(lx,B.y+19,D.exp==='spin'?C.g400:C.blue5,'observed');if(S.theory)swatch(lx,B.y+19,C.amber,'theory',true)}
+ const r={x:B.x+48,y:B.y+40,w:B.w-62,h:B.h-40-30};
+ D.hits=bars(r,X.cats,D.n?D.counts.map(c=>c/D.n):null,S.theory?X.pr():null,{sel:D.track,colors:D.exp==='spin'?SPC:null})}
+function dConv(P){const X=DX[D.exp],p=X.pr()[D.track],cat=X.cats[D.track];panel(P,'Running frequency of “'+cat+'”','trials (log scale) →');
+ const r={x:P.x+48,y:P.y+34,w:P.w-64,h:P.h-34-28};if(r.h<30)return;
+ const ym=p>0.42?1:Math.min(1,Math.max(0.08,p*2.6)),st=niceStep(ym,4);
+ const xmax=Math.max(10,Math.pow(10,Math.ceil(Math.log10(Math.max(1,D.n))-1e-9))),LX=Math.log10(xmax);
+ const Xp=m=>r.x+Math.log10(m)/LX*r.w,Y=v=>r.y+r.h-clamp(v,0,ym)/ym*r.h;
+ yGrid(r,ym,st,v=>fp(v,2));
+ for(let d=1;d<=xmax;d*=10){line(Xp(d),r.y,Xp(d),r.y+r.h,'rgba(55,65,81,.35)');tx(kfmt(d),Xp(d),r.y+r.h+15,{f:'10px '+MONO,c:C.g500,a:'center'})}
+ ctx.save();ctx.beginPath();ctx.rect(r.x,r.y-1,r.w,r.h+2);ctx.clip();
+ if(S.theory){ctx.beginPath();const K=90;for(let i=0;i<=K;i++){const m=Math.pow(xmax,i/K);ctx.lineTo(Xp(m),Y(p+1.96*Math.sqrt(p*(1-p)/m)))}for(let i=K;i>=0;i--){const m=Math.pow(xmax,i/K);ctx.lineTo(Xp(m),Y(p-1.96*Math.sqrt(p*(1-p)/m)))}ctx.closePath();ctx.fillStyle='rgba(192,132,252,.13)';ctx.fill();line(r.x,Y(p),r.x+r.w,Y(p),C.amber,1.5,[6,4])}
+ const pts=D.pts;if(pts.length){ctx.beginPath();for(let i=0;i<pts.length;i+=2)ctx.lineTo(Xp(pts[i]),Y(pts[i+1]));ctx.strokeStyle=C.pink;ctx.lineWidth=1.8;ctx.lineJoin='round';ctx.stroke()}
+ ctx.restore();
+ if(pts.length){const x=Xp(pts[pts.length-2]),y=Y(pts[pts.length-1]);ctx.beginPath();ctx.arc(x,y,4,0,7);ctx.fillStyle=C.pink;ctx.fill();const nr=x>r.x+r.w-60;tx(fp(pts[pts.length-1],3),nr?x-8:x+8,y+(y<Y(p)?-8:16),{f:'700 11px '+MONO,c:'#fff',a:nr?'right':'left'})}
+ if(S.theory){tx('theory '+X.fr(D.track),r.x+6,Y(p)+(p>ym*.8?14:-6),{f:'10.5px '+MONO,c:C.amber});if(P.w>420)tx('shaded band: where 95% of experiments land',r.x+6,r.y+12,{f:'10.5px '+SANS,c:'#a78bfa'})}}
+function dDraw(){const pad=12,top=52,wide=W>=760;let A,B,P;
+ if(wide){const hT=(H-top-pad)*0.56,wA=Math.min(340,W*0.34);A={x:pad,y:top,w:wA,h:hT};B={x:pad*2+wA,y:top,w:W-wA-pad*3,h:hT};P={x:pad,y:top+hT+pad,w:W-pad*2,h:H-top-hT-pad*2}}
+ else{const hA=Math.max(140,Math.min(190,(H-top)*0.3)),rest=H-top-hA-pad*3;A={x:pad,y:top,w:W-2*pad,h:hA};B={x:pad,y:top+hA+pad,w:W-2*pad,h:rest*0.52};P={x:pad,y:B.y+B.h+pad,w:W-2*pad,h:rest*0.48}}
+ dOutcome(A);dFreq(B);dConv(P)}
+function dUI(){const X=DX[D.exp],pr=X.pr(),k=D.track,cat=X.cats[k];
+ $('#dPill').textContent=X.cats.length+' outcomes';$('#dTrackP').textContent=cat;$('#dBigL').textContent='Observed relative frequency of “'+cat+'”';
+ const ob=D.n?D.counts[k]/D.n:NaN;$('#dBig').textContent=D.n?fp(ob,4):'—';
+ $('#dTh').textContent=X.fr(k)+' = '+fp(pr[k],4);$('#dDiff').textContent=D.n?((ob-pr[k])>=0?'+':'−')+fp(Math.abs(ob-pr[k]),4):'—';
+ $('#dCnt').textContent=fmt(D.counts[k]||0)+' of '+fmt(D.n);
+ $('#dEq').innerHTML=`P(${cat}) = ${D.exp==='spin'?'section ÷ whole':'favorable ÷ possible'} = ${X.fr(k)}<span>So in ${fmt(D.n)} trials expect about ${fmt(pr[k]*D.n)}; you got ${fmt(D.counts[k]||0)}.</span>`;
+ $('#dN').textContent=fmt(D.n);
+ if(X.val){let s=0,e=0;D.counts.forEach((c,i)=>s+=c*X.val(i));pr.forEach((p,i)=>e+=p*X.val(i));$('#dMean').textContent=D.n?fn(s/D.n,4):'—';$('#dEV').textContent=fn(e,4)}else{$('#dMean').textContent='not a number';$('#dEV').textContent='not a number'}
+ $('#dRunP').textContent=D.auto?DRATES[D.rate]+' / s':'paused';$('#dRunP').className='pill'+(D.auto?' hi':'');playBtn('dPlay',D.auto)}
+function dKinds(){chips('dKind',Object.entries(DKD).filter(([k])=>!(D.exp==='dice2'&&k==='100')).map(([k,v])=>[k,v.n,v.col]),String(D.sides),k=>{D.sides=+k;D.track=0;dReset();D.faces=[];$('#dDesc').innerHTML=DX[D.exp].desc;dUI()})}
+function dSetExp(k){D.exp=k;if(k==='dice2'&&D.sides===100)D.sides=10;$('#dKindW').hidden=!(k==='die'||k==='dice2');dKinds();D.track=0;dReset();D.faces=[];$('#dDesc').innerHTML=DX[k].desc;$('#dSpin').hidden=k!=='spin';dUI()}
+chips('dExp',Object.entries(DX).map(([k,v])=>[k,v.name]),'coin',dSetExp);
+(()=>{const box=$('#dSpin');DX.spin.cats.forEach((c,i)=>{const row=document.createElement('div');row.className='ctl';row.innerHTML=`<label><i style="background:${SPC[i]}"></i>${c}</label><input type="range" min="0" max="10" step="1" value="${D.w[i]}"><output></output>`;const inp=row.querySelector('input'),o=row.querySelector('output');const up=()=>o.textContent=D.w[i]+' / '+sum(D.w);inp.oninput=()=>{const v=+inp.value;if(sum(D.w)-D.w[i]+v<=0){inp.value=D.w[i];toast('At least one section needs some size');return}D.w[i]=v;[...box.querySelectorAll('output')].forEach((oo,j)=>oo.textContent=D.w[j]+' / '+sum(D.w));if(D.n)toast('Spinner changed: counts reset');dReset();D.arrow=0;dUI()};up();box.appendChild(row)});
+ const p=document.createElement('p');p.className='muted';p.textContent='Section sizes are parts of the whole: e.g. 3 / 10 means 30% of the circle.';box.appendChild(p)})();
+$$('[data-dn]').forEach(b=>b.onclick=()=>{const n=+b.dataset.dn;if(n===1)dRoll1(.55);else dRun(n)});
+const dRate=rng('dRate',v=>DRATES[v]+' / s',v=>{D.rate=v;dUI()});
+$('#dPlay').onclick=()=>{D.auto=!D.auto;D.acc=1;dUI()};$('#dReset').onclick=()=>{dReset();dUI()};
+dSetExp('coin');
+
+/* =====================================================================
+   2. GALTON BOARD
+   ===================================================================== */
+const GR=[1,3,10,30,100,300];
+const G={rows:12,p:.5,balls:[],bins:[],total:0,sj:0,sj2:0,auto:true,rate:2,acc:0,queue:0};
+function gReset(){G.balls=[];G.bins=new Array(G.rows+1).fill(0);G.total=0;G.sj=0;G.sj2=0;G.queue=0;G.acc=0}
+function gPath(){const js=[0];let j=0;for(let r=0;r<G.rows;r++){if(Math.random()<G.p)j++;js.push(j)}return js}
+function gLand(j){G.bins[j]++;G.total++;G.sj+=j;G.sj2+=j*j}
+function gTick(dt){const spd=Math.max(6,G.rows*.75);let k=0;
+ if(G.auto){G.acc+=dt*GR[G.rate];k=Math.floor(G.acc);G.acc-=k}
+ if(G.queue>0){const q=Math.min(G.queue,Math.max(1,Math.round(dt*90)));G.queue-=q;k+=q}
+ for(;k>0;k--){if(G.balls.length<700)G.balls.push({js:gPath(),t:-0.6});else{const js=gPath();gLand(js[G.rows])}}
+ for(const b of G.balls)b.t+=dt*spd;
+ G.balls=G.balls.filter(b=>{if(b.t>=G.rows+1){gLand(b.js[G.rows]);return false}return true})}
+function gGeo(){const top=60,pad=14,hb=Math.max(90,(H-top)*0.34),binsBot=H-pad-36,binsTop=binsBot-hb,y0=top+42,R=G.rows,dy=Math.max(4,(binsTop-18-y0)/R);
+ return{y0,dy,dx:Math.min((W-2*pad-40)/(R+1),dy*2.4,64),cx:W/2,binsTop,binsBot,hb}}
+function gDraw(){panel({x:12,y:52,w:W-24,h:H-64},'',G.rows+' rows · p(right) = '+G.p.toFixed(2));
+ const g=gGeo(),R=G.rows,pr=Math.max(1.4,Math.min(4,g.dx*.1)),br=Math.max(2,Math.min(5.5,g.dx*.2,g.dy*.3)),bx=j=>g.cx+(j-R/2)*g.dx;
+ ctx.strokeStyle=C.g600;ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(g.cx-44,g.y0-36);ctx.lineTo(g.cx-9,g.y0-14);ctx.moveTo(g.cx+44,g.y0-36);ctx.lineTo(g.cx+9,g.y0-14);ctx.stroke();
+ ctx.fillStyle=C.g500;for(let r=0;r<R;r++)for(let i=0;i<=r;i++){ctx.beginPath();ctx.arc(g.cx+(i-r/2)*g.dx,g.y0+r*g.dy,pr,0,7);ctx.fill()}
+ const th=[];for(let j=0;j<=R;j++)th.push(binom(R,j,G.p));let mx=0;G.bins.forEach(v=>mx=Math.max(mx,v));
+ const scale=Math.max(mx,S.theory?Math.max(...th)*G.total:0,1)*1.08,hb=g.hb;
+ for(let j=0;j<=R;j++){const h=G.bins[j]/scale*hb;if(h>0){const x=bx(j)-g.dx/2+1.5,gr=ctx.createLinearGradient(0,g.binsBot-h,0,g.binsBot);gr.addColorStop(0,C.blue);gr.addColorStop(1,'#1d4ed8');ctx.fillStyle=gr;ctx.fillRect(x,g.binsBot-h,g.dx-3,h)}}
+ ctx.strokeStyle=C.g700;ctx.lineWidth=1.5;ctx.beginPath();for(let j=0;j<=R+1;j++){const x=g.cx+(j-R/2-.5)*g.dx;ctx.moveTo(x,g.binsTop-6);ctx.lineTo(x,g.binsBot)}ctx.moveTo(bx(0)-g.dx/2,g.binsBot);ctx.lineTo(bx(R)+g.dx/2,g.binsBot);ctx.stroke();
+ if(S.theory&&G.total>0){th.forEach((p,j)=>{const y=g.binsBot-p*G.total/scale*hb;line(bx(j)-g.dx/2+2,y,bx(j)+g.dx/2-2,y,C.amber,2)});
+  const m=R*G.p,sd=Math.sqrt(R*G.p*(1-G.p));if(sd>0){ctx.beginPath();for(let i=0;i<=240;i++){const jj=-0.5+(R+1)*i/240,y=g.binsBot-G.total*npdf(jj,m,sd)/scale*hb;i?ctx.lineTo(bx(jj),Math.max(g.binsTop-30,y)):ctx.moveTo(bx(jj),y)}ctx.strokeStyle=C.pink;ctx.lineWidth=2;ctx.stroke()}}
+ const ev=Math.max(1,Math.ceil(22/g.dx));for(let j=0;j<=R;j++)if(j%ev===0)tx(j,bx(j),g.binsBot+15,{f:'10.5px '+MONO,c:C.g400,a:'center'});
+ tx('bin k = number of bounces to the right',g.cx,H-14,{f:'10.5px '+SANS,c:C.g500,a:'center'});
+ if(g.dx*(R+1)<W-200){tx('LEFT  1 − p = '+(1-G.p).toFixed(2),bx(0)-g.dx/2,g.binsTop-14,{f:'600 10.5px '+MONO,c:C.g500});tx('RIGHT  p = '+G.p.toFixed(2),bx(R)+g.dx/2,g.binsTop-14,{f:'600 10.5px '+MONO,c:C.g500,a:'right'})}
+ const P=(k,j)=>({x:g.cx+(j-k/2)*g.dx,y:g.y0+k*g.dy-pr-br});ctx.fillStyle=C.amber3;
+ for(const b of G.balls){let x,y;const js=b.js;
+  if(b.t<0){const p0=P(0,0);x=p0.x;y=lerp(g.y0-40,p0.y,(b.t+.6)/.6)}
+  else if(b.t<R){const k=Math.floor(b.t),f=b.t-k,a=P(k,js[k]),c=P(k+1,js[k+1]),s=f*f*(3-2*f);x=lerp(a.x,c.x,s);y=lerp(a.y,c.y,f)-g.dy*.32*Math.sin(Math.PI*f)}
+  else{const j=js[R],a=P(R,j),f=Math.min(1,b.t-R),yt=g.binsBot-G.bins[j]/scale*hb-br;x=a.x;y=lerp(a.y,Math.max(a.y,yt),f*f)}
+  ctx.beginPath();ctx.arc(x,y,br,0,7);ctx.fill()}}
+function gUI(){const n=G.rows,p=G.p,t=G.total;$('#gPill').textContent=(n+1)+' bins';$('#gBig').textContent=fmt(t);
+ const m=t?G.sj/t:NaN,sd=t>1?Math.sqrt(Math.max(0,G.sj2/t-m*m)):NaN;
+ $('#gM').textContent=fn(m,3);$('#gMt').textContent=fn(n*p,3);$('#gS').textContent=fn(sd,3);$('#gSt').textContent=fn(Math.sqrt(n*p*(1-p)),3);
+ $('#gEq').innerHTML=`P(bin k) = C(${n},k)·${fn(p,2)}<sup>k</sup>·${fn(1-p,2)}<sup>${n}−k</sup><span>e.g. P(bin ${Math.round(n*p)}) = ${fp(binom(n,Math.round(n*p),p),4)}; there are ${fmt(Math.exp(lgamma(n+1)-lgamma(Math.round(n*p)+1)-lgamma(n-Math.round(n*p)+1)))} paths to it.</span>`;
+ $('#gRunP').textContent=G.auto?GR[G.rate]+' / s':'paused';$('#gRunP').className='pill'+(G.auto?' hi':'');playBtn('gPlay',G.auto)}
+rng('gRows',v=>v,v=>{G.rows=v;gReset();gUI()});rng('gP',v=>v.toFixed(2),v=>{G.p=v;gReset();gUI()});
+rng('gRate',v=>GR[v]+' / s',v=>{G.rate=v;gUI()});
+$('#g1').onclick=()=>{G.queue+=1};$('#g100').onclick=()=>{G.queue+=100};$('#g1k').onclick=()=>{for(let i=0;i<1000;i++)gLand(gPath()[G.rows]);gUI()};
+$('#gPlay').onclick=()=>{G.auto=!G.auto;gUI()};$('#gReset').onclick=()=>{gReset();gUI()};gReset();
+
+/* =====================================================================
+   3. DISTRIBUTIONS
+   ===================================================================== */
+const DISTS={
+ binomial:{name:'Binomial',disc:true,ps:[['n','Trials n',1,60,1,10],['p','Success p',0.01,0.99,0.01,0.5]],dom:P=>[0,P.n],f:(x,P)=>binom(P.n,x,P.p),m:P=>P.n*P.p,v:P=>P.n*P.p*(1-P.p),s:P=>{let k=0;for(let i=0;i<P.n;i++)if(Math.random()<P.p)k++;return k},
+  eq:P=>`P(X = k) = C(${P.n}, k) · ${P.p}<sup>k</sup> · ${fn(1-P.p,2)}<sup>${P.n} − k</sup>`,desc:'Number of <b>successes in n independent trials</b>, each with success probability p. Example: heads in 10 coin flips.'},
+ poisson:{name:'Poisson',disc:true,ps:[['l','Rate λ',0.1,30,0.1,4]],dom:P=>[0,Math.ceil(P.l+5*Math.sqrt(P.l)+4)],f:(x,P)=>Math.exp(x*Math.log(P.l)-P.l-lgamma(x+1)),m:P=>P.l,v:P=>P.l,s:P=>{const L=Math.exp(-P.l);let k=0,p=1;do{k++;p*=Math.random()}while(p>L);return k-1},
+  eq:P=>`P(X = k) = e<sup>−${P.l}</sup> · ${P.l}<sup>k</sup> / k!`,desc:'Number of <b>events in a fixed interval</b> when they happen independently at average rate λ. Example: emails per hour, decays per second.'},
+ geometric:{name:'Geometric',disc:true,ps:[['p','Success p',0.05,1,0.01,0.3]],dom:P=>[1,Math.min(80,Math.max(5,Math.ceil(Math.log(0.002)/Math.log(Math.max(1e-12,1-P.p)))))],f:(x,P)=>x<1?0:Math.pow(1-P.p,x-1)*P.p,m:P=>1/P.p,v:P=>(1-P.p)/(P.p*P.p),s:P=>{let k=1;while(Math.random()>=P.p&&k<1e5)k++;return k},
+  eq:P=>`P(X = k) = ${fn(1-P.p,2)}<sup>k − 1</sup> · ${P.p}`,desc:'Number of <b>trials up to and including the first success</b>. Example: rolls until the first 6 (p = 1/6).'},
+ uniform:{name:'Uniform',disc:false,ps:[['a','Lower a',-10,10,0.5,0],['w','Width b − a',0.5,20,0.5,4]],dom:P=>[P.a-P.w*.25,P.a+P.w*1.25],f:(x,P)=>x>=P.a&&x<=P.a+P.w?1/P.w:0,F:(x,P)=>clamp((x-P.a)/P.w,0,1),m:P=>P.a+P.w/2,v:P=>P.w*P.w/12,s:P=>P.a+Math.random()*P.w,
+  eq:P=>`f(x) = 1 / ${P.w} for ${P.a} ≤ x ≤ ${fn(P.a+P.w,2)}`,desc:'Every value between a and b is <b>equally likely</b>. Example: where a spinner\'s arrow stops, measured in degrees.'},
+ normal:{name:'Normal',disc:false,ps:[['mu','Mean μ',-10,10,0.1,0],['sd','SD σ',0.2,5,0.05,1]],dom:P=>[P.mu-4*P.sd,P.mu+4*P.sd],f:(x,P)=>npdf(x,P.mu,P.sd),F:(x,P)=>Phi((x-P.mu)/P.sd),m:P=>P.mu,v:P=>P.sd*P.sd,s:P=>P.mu+P.sd*gauss(),
+  eq:P=>`f(x) = e<sup>−(x − ${P.mu})² / (2·${fn(P.sd*P.sd,3)})</sup> / (${P.sd}√(2π))`,desc:'The symmetric <b>bell curve</b>. Heights, measurement errors and sums of many small effects are close to normal.'},
+ exponential:{name:'Exponential',disc:false,ps:[['l','Rate λ',0.1,3,0.05,1]],dom:P=>[0,6/P.l],f:(x,P)=>x<0?0:P.l*Math.exp(-P.l*x),F:(x,P)=>x<0?0:1-Math.exp(-P.l*x),m:P=>1/P.l,v:P=>1/(P.l*P.l),s:P=>-Math.log(1-Math.random())/P.l,
+  eq:P=>`f(x) = ${P.l} · e<sup>−${P.l}x</sup> for x ≥ 0`,desc:'<b>Waiting time</b> until the next random event, when events occur at rate λ. Example: time until the next radioactive decay.'}
+};
+const DD={key:'binomial',Ps:{},a:0,b:0,sh:null,sN:0,sSum:0,sSum2:0,sIn:0,bw:1,lo:0,hi:1};
+Object.entries(DISTS).forEach(([k,X])=>{DD.Ps[k]={};X.ps.forEach(p=>DD.Ps[k][p[0]]=p[5])});
+const xP=()=>DD.Ps[DD.key],xX=()=>DISTS[DD.key];
+const decs=st=>st>=1?0:st>=0.1?1:2;
+function xClear(){const X=xX(),[d0,d1]=X.dom(xP());DD.sN=0;DD.sSum=0;DD.sSum2=0;DD.sIn=0;if(X.disc){DD.sh=new Array(d1-d0+1).fill(0);DD.lo=d0;DD.hi=d1}else{DD.lo=d0;DD.hi=d1;DD.bw=(d1-d0)/50;DD.sh=new Array(50).fill(0)}}
+function xRange(reset){const X=xX(),P=xP(),[d0,d1]=X.dom(P),A=$('#xA'),B=$('#xB'),st=X.disc?1:+((d1-d0)/200).toPrecision(2);
+ [A,B].forEach(e=>{e.min=d0;e.max=d1;e.step=st});
+ if(reset||DD.a<d0||DD.b>d1||DD.a>d1||DD.b<d0){const m=X.m(P),s=Math.sqrt(X.v(P));DD.a=m-s;DD.b=m+s}
+ DD.a=clamp(DD.a,d0,d1);DD.b=clamp(DD.b,d0,d1);if(X.disc){DD.a=Math.ceil(DD.a-1e-9);DD.b=Math.floor(DD.b+1e-9);if(DD.b<DD.a)DD.b=DD.a}
+ A.value=DD.a;B.value=DD.b;DD.a=+A.value;DD.b=+B.value;xOut()}
+function xOut(){const d=xX().disc?0:2;$('#xAO').textContent=DD.a.toFixed(d);$('#xBO').textContent=DD.b.toFixed(d)}
+function xProb(a,b){const X=xX(),P=xP();if(X.disc){const[d0]=X.dom(P);let s=0;for(let k=Math.max(d0,Math.ceil(a-1e-9));k<=Math.floor(b+1e-9);k++)s+=X.f(k,P);return s}return X.F(b,P)-X.F(a,P)}
+function xBuild(){const X=xX(),box=$('#xParams');box.innerHTML='';X.ps.forEach(([k,l,mn,mx,st])=>{const P=xP(),row=document.createElement('div');row.className='ctl';
+ row.innerHTML=`<label>${l}</label><input type="range" min="${mn}" max="${mx}" step="${st}" value="${P[k]}"><output></output>`;const inp=row.querySelector('input'),o=row.querySelector('output');
+ const up=()=>o.textContent=(+inp.value).toFixed(decs(st));inp.oninput=()=>{P[k]=+inp.value;up();xClear();xRange(false);xUI()};up();box.appendChild(row)});
+ $('#xDesc').innerHTML=X.desc;$('#xPill').textContent=X.disc?'discrete':'continuous'}
+function xSample(n){const X=xX(),P=xP();for(let i=0;i<n;i++){const v=X.s(P);DD.sN++;DD.sSum+=v;DD.sSum2+=v*v;if(v>=DD.a-1e-9&&v<=DD.b+1e-9)DD.sIn++;
+ if(X.disc){const j=v-DD.lo;if(j>=0&&j<DD.sh.length)DD.sh[j]++}else{const j=Math.floor((v-DD.lo)/DD.bw);if(j>=0&&j<50)DD.sh[j]++}}xUI()}
+function xDraw(){const X=xX(),P=xP(),[d0,d1]=X.dom(P),pad=12,top=52,hA=(H-top-pad*2)*0.62;
+ const A={x:pad,y:top,w:W-2*pad,h:hA},B={x:pad,y:top+hA+pad,w:W-2*pad,h:H-top-hA-pad*2};
+ panel(A,X.disc?'Probability mass function   P(X = k)':'Probability density function   f(x)',X.name);
+ const r={x:A.x+56,y:A.y+44,w:A.w-74,h:A.h-44-30},lo=X.disc?d0-0.5:d0,hi=X.disc?d1+0.5:d1,xs=v=>r.x+(v-lo)/(hi-lo)*r.w;
+ let ymax=0,pm=null;if(X.disc){pm=[];for(let k=d0;k<=d1;k++){const v=X.f(k,P);pm.push(v);ymax=Math.max(ymax,v)}}else for(let i=0;i<=300;i++)ymax=Math.max(ymax,X.f(lo+(hi-lo)*i/300,P));
+ let sh=null;if(DD.sN>0){sh=DD.sh.map(c=>X.disc?c/DD.sN:c/(DD.sN*DD.bw));sh.forEach(v=>ymax=Math.max(ymax,v))}
+ ymax*=1.18;const st=niceStep(ymax,4);ymax=Math.ceil(ymax/st-1e-9)*st;const ys=v=>r.y+r.h-Math.min(v,ymax)/ymax*r.h;
+ yGrid(r,ymax,st,v=>v.toFixed(st<0.01?3:st<0.1?2:1));
+ const a=DD.a,b=DD.b;
+ if(X.disc){const every=Math.max(1,Math.ceil((d1-d0+1)*30/r.w));for(let k=d0;k<=d1;k++)if((k-d0)%every===0)tx(k,xs(k),r.y+r.h+15,{f:'10.5px '+MONO,c:C.g400,a:'center'})}
+ else{const xt=niceStep(hi-lo,Math.max(3,Math.floor(r.w/70)));for(let v=Math.ceil(lo/xt)*xt;v<=hi+1e-9;v+=xt){line(xs(v),r.y+r.h,xs(v),r.y+r.h+4,C.g600);tx(fn(v,2),xs(v),r.y+r.h+16,{f:'10.5px '+MONO,c:C.g400,a:'center'})}}
+ if(X.disc){const bw=r.w/(hi-lo);pm.forEach((v,i)=>{const k=d0+i,inR=k>=a&&k<=b,x=xs(k)-bw*.4,w=Math.max(1,bw*.8);rr(x,ys(v),w,r.y+r.h-ys(v),Math.min(3,w/3));ctx.fillStyle=inR?C.em:'rgba(96,165,250,.5)';ctx.fill()});
+  if(sh){ctx.strokeStyle=C.purple;ctx.lineWidth=2;sh.forEach((v,i)=>{if(!v)return;const x=xs(d0+i);ctx.beginPath();ctx.moveTo(x-bw*.42,ys(v));ctx.lineTo(x+bw*.42,ys(v));ctx.stroke()})}}
+ else{ctx.beginPath();ctx.moveTo(xs(lo),ys(0));for(let i=0;i<=400;i++){const x=lo+(hi-lo)*i/400;ctx.lineTo(xs(x),ys(X.f(x,P)))}ctx.lineTo(xs(hi),ys(0));ctx.closePath();ctx.fillStyle='rgba(96,165,250,.08)';ctx.fill();
+  if(b>a){ctx.beginPath();ctx.moveTo(xs(a),ys(0));for(let i=0;i<=240;i++){const x=a+(b-a)*i/240;ctx.lineTo(xs(x),ys(X.f(x,P)))}ctx.lineTo(xs(b),ys(0));ctx.closePath();ctx.fillStyle='rgba(52,211,153,.38)';ctx.fill()}
+  ctx.beginPath();for(let i=0;i<=400;i++){const x=lo+(hi-lo)*i/400;ctx.lineTo(xs(x),ys(X.f(x,P)))}ctx.strokeStyle=C.blue;ctx.lineWidth=2.2;ctx.stroke();
+  if(sh){ctx.beginPath();sh.forEach((v,i)=>{const x0=xs(DD.lo+i*DD.bw),x1=xs(DD.lo+(i+1)*DD.bw);i?ctx.lineTo(x0,ys(v)):ctx.moveTo(x0,ys(v));ctx.lineTo(x1,ys(v))});ctx.strokeStyle=C.purple;ctx.lineWidth=1.6;ctx.stroke()}}
+ const ea=X.disc?a-.5:a,eb=X.disc?b+.5:b;line(xs(ea),r.y,xs(ea),r.y+r.h,C.em,1.5,[4,3]);line(xs(eb),r.y,xs(eb),r.y+r.h,C.em,1.5,[4,3]);
+ tx('a',xs(ea)-4,r.y+10,{f:'700 11px '+MONO,c:C.em,a:'right'});tx('b',xs(eb)+4,r.y+10,{f:'700 11px '+MONO,c:C.em});
+ const mu=X.m(P),sd=Math.sqrt(X.v(P));if(mu>=lo&&mu<=hi){line(xs(mu),r.y+16,xs(mu),r.y+r.h,C.pink,1.2,[2,3]);const y=r.y+24,x1=xs(Math.max(lo,mu-sd)),x2=xs(Math.min(hi,mu+sd));line(x1,y,x2,y,C.pink,1.5);line(x1,y-4,x1,y+4,C.pink,1.5);line(x2,y-4,x2,y+4,C.pink,1.5);tx('μ ± σ',xs(mu),y-6,{f:'600 10.5px '+MONO,c:C.pink,a:'center'})}
+ let lx=A.x+Math.min(360,A.w*.5);if(A.w>560){lx=swatch(lx,A.y+19,C.em,'P(a ≤ X ≤ b) = '+fp(xProb(a,b),4));if(DD.sN)swatch(lx,A.y+19,C.purple,'samples',true)}
+ // CDF
+ panel(B,'Cumulative distribution   F(x) = P(X ≤ x)','');if(B.h<70)return;
+ const r2={x:r.x,y:B.y+32,w:r.w,h:B.h-32-14},y2=v=>r2.y+r2.h-v*r2.h;
+ [0,.25,.5,.75,1].forEach(v=>{line(r2.x,y2(v),r2.x+r2.w,y2(v),v===0?C.g600:'rgba(55,65,81,.4)');if(v*4%2===0||r2.h>90)tx(v.toFixed(2),r2.x-6,y2(v)+3.5,{f:'10px '+MONO,c:C.g500,a:'right'})});
+ let Fa,Fb;ctx.strokeStyle=C.blue;ctx.lineWidth=2;
+ if(X.disc){let c=0;ctx.beginPath();ctx.moveTo(xs(lo),y2(0));ctx.lineTo(xs(d0),y2(0));for(let k=d0;k<=d1;k++){c+=X.f(k,P);ctx.lineTo(xs(k),y2(c));ctx.lineTo(xs(Math.min(k+1,hi)),y2(c))}ctx.stroke();Fb=xProb(d0,b);Fa=xProb(d0,a-1)}
+ else{ctx.beginPath();for(let i=0;i<=300;i++){const x=lo+(hi-lo)*i/300;ctx.lineTo(xs(x),y2(X.F(x,P)))}ctx.stroke();Fb=X.F(b,P);Fa=X.F(a,P)}
+ const xa=xs(X.disc?a:a),xb=xs(b);line(xa,y2(Fa),r2.x,y2(Fa),C.em,1,[3,3]);line(xb,y2(Fb),r2.x,y2(Fb),C.em,1,[3,3]);
+ [[xa,Fa],[xb,Fb]].forEach(([x,v])=>{ctx.beginPath();ctx.arc(x,y2(v),3.5,0,7);ctx.fillStyle=C.em;ctx.fill()});
+ const bx2=r2.x+r2.w-6;line(bx2,y2(Fa),bx2,y2(Fb),C.em,3);tx('F(b) − F(a'+(X.disc?'−1':'')+') = '+fp(Fb-Fa,4),bx2-8,(y2(Fa)+y2(Fb))/2+4,{f:'700 11px '+MONO,c:C.em,a:'right'})}
+function xUI(){const X=xX(),P=xP(),a=DD.a,b=DD.b,d=X.disc?0:2;
+ $('#xBigL').textContent=`P(${a.toFixed(d)} ≤ X ≤ ${b.toFixed(d)})`;$('#xBig').textContent=fp(xProb(a,b),4);
+ const mu=X.m(P),v=X.v(P);$('#xMu').textContent=fn(mu,4);$('#xVar').textContent=fn(v,4);$('#xSd').textContent=fn(Math.sqrt(v),4);$('#xEq').innerHTML=X.eq(P);
+ $('#xNote').textContent=X.disc?'Discrete: green bars are the values from a to b, and their heights add up to the probability.':'Continuous: the probability is the green area. Any single exact value has probability 0, so ≤ and < give the same answer.';
+ $('#xSP').textContent=fmt(DD.sN);const m=DD.sN?DD.sSum/DD.sN:NaN;$('#xSm').textContent=fn(m,4);$('#xSs').textContent=DD.sN>1?fn(Math.sqrt(Math.max(0,(DD.sSum2-DD.sN*m*m)/(DD.sN-1))),4):'—';$('#xSf').textContent=DD.sN?fp(DD.sIn/DD.sN,4):'—'}
+function xRecountIn(){/* fraction in [a,b] can't be recomputed exactly from bins: resample */if(DD.sN){const n=DD.sN;xClear();xSample(n)}}
+chips('xChips',Object.entries(DISTS).map(([k,v])=>[k,v.name]),'binomial',k=>{DD.key=k;xBuild();xClear();xRange(true);xUI()});
+$('#xA').addEventListener('input',e=>{DD.a=+e.target.value;if(DD.a>DD.b){DD.b=DD.a;$('#xB').value=DD.b}xOut();xUI()});
+$('#xB').addEventListener('input',e=>{DD.b=+e.target.value;if(DD.b<DD.a){DD.a=DD.b;$('#xA').value=DD.a}xOut();xUI()});
+['#xA','#xB'].forEach(s=>$(s).addEventListener('change',xRecountIn));
+$$('[data-xs]').forEach(b=>b.onclick=()=>{const X=xX(),P=xP(),k=+b.dataset.xs,m=X.m(P),s=Math.sqrt(X.v(P));DD.a=m-k*s;DD.b=m+k*s;const[d0,d1]=X.dom(P);if(DD.a<d0||DD.b>d1)toast('Range clipped to the plotted values');xRange(false);xRecountIn();xUI()});
+$$('[data-xd]').forEach(b=>b.onclick=()=>xSample(+b.dataset.xd));$('#xClr').onclick=()=>{xClear();xUI()};
+xBuild();xClear();xRange(true);
+
+/* =====================================================================
+   4. EVENTS & VENN
+   ===================================================================== */
+const EV={pa:.5,pb:.4,ab:.15,darts:[],cnt:[0,0,0,0],key:'',lab:null,geo:null};
+function lens(d,a,b){if(d>=a+b)return 0;if(d<=Math.abs(a-b))return Math.PI*Math.min(a,b)**2;const x=(d*d+a*a-b*b)/(2*d*a),y=(d*d+b*b-a*a)/(2*d*b);return a*a*Math.acos(clamp(x,-1,1))+b*b*Math.acos(clamp(y,-1,1))-0.5*Math.sqrt(Math.max(0,(-d+a+b)*(d+a-b)*(d-a+b)*(d+a+b)))}
+function eGeo(r){const a=Math.sqrt(EV.pa),b=Math.sqrt(EV.pb);let d;
+ if(a===0||b===0)d=a+b+0.12;else if(EV.ab<=1e-9)d=a+b+0.06;else{let lo=Math.abs(a-b),hi=a+b;const tgt=Math.PI*EV.ab;if(tgt>=Math.PI*Math.min(a,b)**2-1e-9)d=lo;else{for(let i=0;i<50;i++){const m=(lo+hi)/2;if(lens(m,a,b)>tgt)lo=m;else hi=m}d=(lo+hi)/2}}
+ const L=Math.min(-a,d-b),R=Math.max(a,d+b),ht=2*Math.max(a,b,0.05),k=Math.min(0.86*r.w/Math.max(R-L,.05),0.78*r.h/ht),ox=r.x+r.w/2-k*(L+R)/2,oy=r.y+r.h/2;
+ return{A:{x:ox,y:oy,r:k*a},B:{x:ox+k*d,y:oy,r:k*b},S:r}}
+function eReg(x,y,g){const iA=g.A.r>0&&Math.hypot(x-g.A.x,y-g.A.y)<g.A.r,iB=g.B.r>0&&Math.hypot(x-g.B.x,y-g.B.y)<g.B.r;return(iA?1:0)+(iB?2:0)}
+const eProbs=()=>[1-EV.pa-EV.pb+EV.ab,EV.pa-EV.ab,EV.pb-EV.ab,EV.ab];
+function ePlace(dt,g){const r=g.S;for(let i=0;i<500;i++){let x,y;if(dt.reg===0){x=r.x+3+Math.random()*(r.w-6);y=r.y+3+Math.random()*(r.h-6)}else{const c=dt.reg===1?g.A:dt.reg===2?g.B:(g.A.r<g.B.r?g.A:g.B),an=Math.random()*6.2832,rad=c.r*Math.sqrt(Math.random());x=c.x+rad*Math.cos(an);y=c.y+rad*Math.sin(an)}if(eReg(x,y,g)===dt.reg){dt.x=x;dt.y=y;return}}dt.x=-99;dt.y=-99}
+function eThrow(n){if(EV.darts.length+n>6000){toast('Dart board full (6,000). Clear to keep throwing.');n=Math.max(0,6000-EV.darts.length)}const p=eProbs();for(let i=0;i<n;i++){let u=Math.random(),k=0;while(k<3&&u>=p[k]){u-=p[k];k++}const d={reg:k,x:0,y:0};if(EV.geo)ePlace(d,EV.geo);EV.darts.push(d);EV.cnt[k]++}eUI()}
+function eClear(){EV.darts=[];EV.cnt=[0,0,0,0]}
+function eLabels(g){const r=g.S,best=[null,null,null,null],bs=[0,0,0,0];for(let i=0;i<=44;i++)for(let j=0;j<=26;j++){const x=r.x+r.w*i/44,y=r.y+r.h*j/26,k=eReg(x,y,g);
+ const s=Math.min(g.A.r>0?Math.abs(Math.hypot(x-g.A.x,y-g.A.y)-g.A.r):1e9,g.B.r>0?Math.abs(Math.hypot(x-g.B.x,y-g.B.y)-g.B.r):1e9,(x-r.x),(r.x+r.w-x),(y-r.y)*1.6,(r.y+r.h-y)*1.6);if(s>bs[k]){bs[k]=s;best[k]={x,y,s}}}return best}
+function eDraw(){const pad=12,top=52,barsH=Math.min(120,(H-top)*0.26);const V={x:pad,y:top,w:W-2*pad,h:H-top-barsH-pad*2};
+ panel(V,'Sample space S','total probability = 1');const r={x:V.x+18,y:V.y+32,w:V.w-36,h:V.h-46};
+ const key=[r.x,r.y,r.w,r.h,EV.pa,EV.pb,EV.ab].join();if(key!==EV.key){EV.key=key;EV.geo=eGeo(r);EV.lab=eLabels(EV.geo);EV.darts.forEach(d=>ePlace(d,EV.geo))}const g=EV.geo;
+ rr(r.x,r.y,r.w,r.h,6);ctx.fillStyle='rgba(75,85,99,.12)';ctx.fill();ctx.strokeStyle=C.g600;ctx.lineWidth=1.5;ctx.stroke();
+ [[g.A,'rgba(96,165,250,.22)'],[g.B,'rgba(244,114,182,.22)']].forEach(([c,f])=>{if(c.r<=0)return;ctx.beginPath();ctx.arc(c.x,c.y,c.r,0,7);ctx.fillStyle=f;ctx.fill()});
+ if(g.A.r>0&&g.B.r>0){ctx.save();ctx.beginPath();ctx.arc(g.A.x,g.A.y,g.A.r,0,7);ctx.clip();ctx.beginPath();ctx.arc(g.B.x,g.B.y,g.B.r,0,7);ctx.fillStyle='rgba(192,132,252,.35)';ctx.fill();ctx.restore()}
+ const DC=['#9ca3af',C.blue,C.pink,C.purple],dr=EV.darts.length>2000?1.6:2.3;for(const d of EV.darts){ctx.fillStyle=DC[d.reg];ctx.fillRect(d.x-dr,d.y-dr,dr*2,dr*2)}
+ [[g.A,C.blue,'A'],[g.B,C.pink,'B']].forEach(([c,col,n])=>{if(c.r<=0)return;ctx.beginPath();ctx.arc(c.x,c.y,c.r,0,7);ctx.strokeStyle=col;ctx.lineWidth=2.2;ctx.stroke();tx(n,c.x+c.r*.72,c.y-c.r*.72-4,{f:'800 16px '+SANS,c:col,a:'center'})});
+ const p=eProbs(),names=['neither','A only','B only','A and B'],cols=[C.g300,C.blue,C.pink,C.purple];
+ for(let k=0;k<4;k++){if(p[k]<=1e-9)continue;let L=EV.lab[k];if(k===0)L={x:r.x+r.w-60,y:r.y+22};if(!L)continue;
+  const s=fp(p[k],2);ctx.font='700 13px '+MONO;const w=Math.max(ctx.measureText(s).width,ctx.measureText(names[k]).width*0.85)+12;rr(L.x-w/2,L.y-17,w,32,6);ctx.fillStyle='rgba(3,7,18,.78)';ctx.fill();tx(s,L.x,L.y-2,{f:'700 13px '+MONO,c:'#fff',a:'center'});tx(names[k],L.x,L.y+11,{f:'10px '+SANS,c:cols[k],a:'center'})}
+ // probability bars
+ const Bp={x:pad,y:V.y+V.h+pad,w:W-2*pad,h:barsH};panel(Bp,'Area model','');const bx=Bp.x+90,bw=Bp.w-104,rowH=Math.min(22,(Bp.h-40)/2);
+ const segs=k=>[1,3,2,0].map(i=>[i,k[i]]),N=sum(EV.cnt);const rows=[['Theory',p]];if(N)rows.push(['Darts',EV.cnt.map(c=>c/N)]);
+ rows.forEach(([lab,v],ri)=>{const y=Bp.y+30+ri*(rowH+8);tx(lab,Bp.x+12,y+rowH/2+4,{f:'600 11px '+SANS,c:C.g400});let x=bx;segs(v).forEach(([i,f])=>{const w=f*bw;if(w<=0)return;ctx.fillStyle=[C.g600,C.blue5,C.pink,'#a855f7'][i];ctx.fillRect(x,y,w,rowH);if(w>40)tx(fp(f,2),x+w/2,y+rowH/2+4,{f:'700 10.5px '+MONO,c:'#030712',a:'center'});x+=w});ctx.strokeStyle=C.g700;ctx.strokeRect(bx,y,bw,rowH)});
+ if(!N)tx('Throw darts to compare the observed fractions with the theory',bx,Bp.y+30+rowH+22,{f:'10.5px '+SANS,c:C.g500})}
+function eLimits(){const lo=Math.max(0,EV.pa+EV.pb-1),hi=Math.min(EV.pa,EV.pb);return[+lo.toFixed(2),+hi.toFixed(2)]}
+function eSet(){const[lo,hi]=eLimits();EV.ab=clamp(EV.ab,lo,hi);eAB.set(EV.ab);$('#eLim').textContent=`P(A and B) must lie between ${lo.toFixed(2)} and ${hi.toFixed(2)} for these P(A), P(B).`;eClear();EV.key='';eUI()}
+function eUI(){const{pa,pb,ab}=EV,u=pa+pb-ab;$('#eU').textContent=fp(u,4);$('#eAgB').textContent=pb>0?fp(ab/pb,4):'undefined';$('#eBgA').textContent=pa>0?fp(ab/pa,4):'undefined';$('#ePr').textContent=fp(pa*pb,4);
+ const ind=Math.abs(ab-pa*pb)<0.0051,me=ab<1e-9;$('#eIn').textContent=ind?'yes ✓':'no';$('#eIn').style.color=ind?C.em:C.rose;$('#eMe').textContent=me?'yes ✓':'no';$('#eMe').style.color=me?C.em:C.rose;
+ $('#eEq').innerHTML=`P(A or B) = ${fp(pa,2)} + ${fp(pb,2)} − ${fp(ab,2)} = ${fp(u,3)}<span>P(A | B) = P(A and B) ÷ P(B) = ${fp(ab,2)} ÷ ${fp(pb,2)}${pb>0?' = '+fp(ab/pb,3):''}</span>`;
+ $('#ePill').textContent=ind?'independent':me?'mutually exclusive':'dependent';
+ const t=(v,c)=>`<td${c?` class="${c}"`:''}>${fp(v,2)}</td>`;
+ $('#eTbl').innerHTML=`<tr><td></td><td>B</td><td>not B</td><td>total</td></tr><tr><td>A</td>${t(ab,'ab')}${t(pa-ab)}${t(pa,'sum')}</tr><tr><td>not A</td>${t(pb-ab)}${t(1-pa-pb+ab)}${t(1-pa,'sum')}</tr><tr class="sum"><td>total</td>${t(pb)}${t(1-pb)}${t(1)}</tr>`;
+ const N=sum(EV.cnt),c=EV.cnt;$('#eDP').textContent=fmt(N)+' darts';$('#eoA').textContent=N?fp((c[1]+c[3])/N,3):'—';$('#eoB').textContent=N?fp((c[2]+c[3])/N,3):'—';$('#eoAB').textContent=N?fp(c[3]/N,3):'—';$('#eoAgB').textContent=(c[2]+c[3])?fp(c[3]/(c[2]+c[3]),3):'—'}
+const eA=rng('eA',v=>v.toFixed(2),v=>{EV.pa=v;eSet()}),eB=rng('eB',v=>v.toFixed(2),v=>{EV.pb=v;eSet()}),eAB=rng('eAB',v=>v.toFixed(2),v=>{EV.ab=v;eSet()});
+$('#eInd').onclick=()=>{EV.ab=+(EV.pa*EV.pb).toFixed(4);eSet();eAB.el.value=EV.ab;EV.ab=+(EV.pa*EV.pb).toFixed(4);eUI();toast('P(A and B) set to P(A) × P(B)')};
+$('#eMx').onclick=()=>{if(EV.pa+EV.pb>1){toast('Impossible: P(A) + P(B) > 1, so A and B must overlap');return}EV.ab=0;eSet()};
+$$('[data-ed]').forEach(b=>b.onclick=()=>eThrow(+b.dataset.ed));$('#eClr').onclick=()=>{eClear();eUI()};
+eSet();
+
+/* =====================================================================
+   5. BAYES
+   ===================================================================== */
+const BP={disease:{name:'Disease test',c:'Disease',nc:'No disease',pos:'Test +',neg:'Test −',q:'have the disease',prev:.01,sens:.9,spec:.91,desc:'A screening test for a disease that <b>1 in 100</b> people have. The test is pretty good. If you test positive, how likely is it that you are actually sick?'},
+ spam:{name:'Spam filter',c:'Spam',nc:'Real mail',pos:'Flagged',neg:'Not flagged',q:'are spam',prev:.3,sens:.95,spec:.97,desc:'An email filter flags messages it thinks are spam. About <b>30% of mail</b> is spam. If a message is flagged, how likely is it really spam?'},
+ rare:{name:'Rare gene',c:'Carrier',nc:'Non-carrier',pos:'Screen +',neg:'Screen −',q:'carry the gene',prev:.001,sens:.99,spec:.99,desc:'A <b>99% accurate</b> screen for a gene variant carried by 1 in 1,000 people. A positive sounds conclusive. Is it?'},
+ custom:{name:'Custom',c:'Condition',nc:'No condition',pos:'Test +',neg:'Test −',q:'have the condition',prev:.05,sens:.8,spec:.9,desc:'Set your own <b>base rate</b>, <b>sensitivity</b> and <b>specificity</b>.'}};
+const BY={k:'disease',prev:.01,sens:.9,spec:.91,N:1000,focus:'all'};
+const prevFromV=v=>0.001*Math.pow(500,v/1000),vFromPrev=p=>Math.round(Math.log(p/0.001)/Math.log(500)*1000);
+const pctS=p=>{const v=p*100;return(v<1?v.toFixed(2):v<10?v.toFixed(1):v.toFixed(1))+'%'};
+function bCounts(){const N=BY.N,D=Math.round(N*BY.prev),TP=Math.round(D*BY.sens),FN=D-TP,Hh=N-D,FP=Math.round(Hh*(1-BY.spec)),TN=Hh-FP;return{N,D,TP,FN,Hh,FP,TN}}
+function bPost(){const p=BY.prev,s=BY.sens,c=BY.spec,pp=p*s+(1-p)*(1-c);return{ppv:p*s/pp,npv:(1-p)*c/((1-p)*c+p*(1-s)),ppos:pp,acc:p*s+(1-p)*c}}
+const BCOL={TP:C.rose,FN:'#9d174d',FP:C.amber,TN:'#374151'};
+function bNode(x,y,w,h,t1,t2,col,dim){ctx.globalAlpha=dim?.3:1;rr(x,y-h/2,w,h,7);ctx.fillStyle='rgba(3,7,18,.85)';ctx.fill();ctx.strokeStyle=col;ctx.lineWidth=1.6;ctx.stroke();tx(t1,x+w/2,y-3,{f:'600 11px '+SANS,c:C.g200,a:'center'});tx(t2,x+w/2,y+12,{f:'700 11.5px '+MONO,c:col,a:'center'});ctx.globalAlpha=1}
+function bEdge(x1,y1,x2,y2,lab,col,dim){ctx.globalAlpha=dim?.3:1;ctx.beginPath();ctx.moveTo(x1,y1);ctx.bezierCurveTo((x1+x2)/2,y1,(x1+x2)/2,y2,x2,y2);ctx.strokeStyle=col;ctx.lineWidth=1.6;ctx.stroke();const mx=(x1+x2)/2,my=(y1+y2)/2;ctx.font='600 10.5px '+MONO;const w=ctx.measureText(lab).width+8;rr(mx-w/2,my-8,w,16,4);ctx.fillStyle='#111827';ctx.fill();tx(lab,mx,my+4,{f:'600 10.5px '+MONO,c:C.g300,a:'center'});ctx.globalAlpha=1}
+function bDraw(){const P=BP[BY.k],c=bCounts(),pad=12,top=52,wide=W>=820;let T,Gp;
+ if(wide){const tw=Math.min(500,W*0.46);T={x:pad,y:top,w:tw,h:H-top-pad};Gp={x:pad*2+tw,y:top,w:W-tw-pad*3,h:H-top-pad}}else{const th=Math.min(260,(H-top)*0.46);T={x:pad,y:top,w:W-2*pad,h:th};Gp={x:pad,y:top+th+pad,w:W-2*pad,h:H-top-th-pad*2}}
+ panel(T,'Probability tree','');const fo=BY.focus,dP=fo==='neg',dN=fo==='pos';
+ const r={x:T.x+10,y:T.y+30,w:T.w-20,h:T.h-40},nw=Math.min(118,r.w*.27),nh=36,x0=r.x,x1=r.x+r.w*.36,x2=r.x+r.w-nw,ym=r.y+r.h/2,yy=f=>r.y+r.h*f;
+ bEdge(x0+nw*.8,ym,x1,yy(.27),pctS(BY.prev),C.rose);bEdge(x0+nw*.8,ym,x1,yy(.73),pctS(1-BY.prev),C.g500);
+ bEdge(x1+nw,yy(.27),x2,yy(.11),pctS(BY.sens),C.rose,dP);bEdge(x1+nw,yy(.27),x2,yy(.39),pctS(1-BY.sens),'#9d174d',dN);
+ bEdge(x1+nw,yy(.73),x2,yy(.61),pctS(1-BY.spec),C.amber,dP);bEdge(x1+nw,yy(.73),x2,yy(.89),pctS(BY.spec),C.g500,dN);
+ bNode(x0,ym,nw*.8,nh+6,'Everyone',fmt(c.N),C.g300);bNode(x1,yy(.27),nw,nh,P.c,fmt(c.D),C.rose);bNode(x1,yy(.73),nw,nh,P.nc,fmt(c.Hh),C.g400);
+ bNode(x2,yy(.11),nw,nh,P.pos+' (true)',fmt(c.TP),BCOL.TP,dP);bNode(x2,yy(.39),nw,nh,P.neg+' (missed)',fmt(c.FN),'#db2777',dN);bNode(x2,yy(.61),nw,nh,P.pos+' (false)',fmt(c.FP),BCOL.FP,dP);bNode(x2,yy(.89),nw,nh,P.neg+' (true)',fmt(c.TN),C.g400,dN);
+ // grid
+ panel(Gp,fmt(c.N)+' people','one square = one person');const cols=BY.N===1000?40:100,rows=BY.N/cols,gr={x:Gp.x+12,y:Gp.y+32,w:Gp.w-24,h:Gp.h-32-56};
+ const cell=Math.max(1,Math.min(gr.w/cols,gr.h/rows)),gap=cell>7?1.2:cell>3.5?.6:0,ox=gr.x+(gr.w-cell*cols)/2,oy=gr.y+(gr.h-cell*rows)/2;
+ const th=[c.TP,c.TP+c.FN,c.TP+c.FN+c.FP],ca=[BCOL.TP,BCOL.FN,BCOL.FP,BCOL.TN],dim=[dP,dN,dP,dN];
+ for(let g=0;g<4;g++){ctx.fillStyle=ca[g];ctx.globalAlpha=dim[g]?.14:1;const s=g?th[g-1]:0,e=g<3?th[g]:c.N;for(let i=s;i<e;i++){const cx=i%cols,cy=(i/cols)|0;ctx.fillRect(ox+cx*cell,oy+cy*cell,cell-gap,cell-gap)}}ctx.globalAlpha=1;
+ const ly=Gp.y+Gp.h-38;let lx=Gp.x+14;[['true +',c.TP,BCOL.TP],['missed',c.FN,'#db2777'],['false +',c.FP,BCOL.FP],['true −',c.TN,C.g500]].forEach(([l,n,col])=>{lx=swatch(lx,ly,col,l+' '+fmt(n));if(lx>Gp.x+Gp.w-90){lx=Gp.x+14}});
+ const b=bPost(),pos=c.TP+c.FP;tx(`Of the ${fmt(pos)} positives, ${fmt(c.TP)} (${pos?pctS(c.TP/pos):'—'}) really ${P.q}`,Gp.x+14,Gp.y+Gp.h-14,{f:'700 12px '+SANS,c:C.g200})}
+function bUI(){const P=BP[BY.k],b=bPost(),c=bCounts();$('#bBigL').textContent=`P(${P.c.toLowerCase()} | ${P.pos})`;$('#bBig').textContent=fp(b.ppv,4);
+ $('#bNpvL').textContent=`P(${P.nc.toLowerCase()} | ${P.neg})`;$('#bNpv').textContent=fp(b.npv,4);$('#bAcc').textContent=fp(b.acc,4);$('#bPpos').textContent=fp(b.ppos,4);
+ $('#bEq').innerHTML=`${fp(BY.sens,3)} × ${fp(BY.prev,4)}<br>÷ (${fp(BY.sens,3)} × ${fp(BY.prev,4)} + ${fp(1-BY.spec,3)} × ${fp(1-BY.prev,4)})<br>= <b style="color:#fff">${fp(b.ppv,4)}</b><span>Bayes: P(C | +) = P(+ | C)·P(C) ÷ P(+)</span>`;
+ $('#bCounts').innerHTML=`<dt>True positives</dt><dd style="color:${C.rose}">${fmt(c.TP)}</dd><dt>False positives</dt><dd style="color:${C.amber}">${fmt(c.FP)}</dd><dt>Missed (false negatives)</dt><dd>${fmt(c.FN)}</dd><dt>True negatives</dt><dd>${fmt(c.TN)}</dd>`}
+const bPrev=rng('bPrev',v=>pctS(prevFromV(v)),v=>{BY.prev=prevFromV(v);bUI()}),bSens=rng('bSens',v=>pctS(v),v=>{BY.sens=v;bUI()}),bSpec=rng('bSpec',v=>pctS(v),v=>{BY.spec=v;bUI()});
+function bSetPreset(k){BY.k=k;const P=BP[k];BY.prev=P.prev;BY.sens=P.sens;BY.spec=P.spec;bPrev.set(vFromPrev(P.prev));bSens.set(P.sens);bSpec.set(P.spec);$('#bDesc').innerHTML=P.desc;bUI()}
+chips('bChips',Object.entries(BP).map(([k,v])=>[k,v.name]),'disease',bSetPreset);
+chips('bPop',[['1000','1,000'],['10000','10,000']],'1000',k=>{BY.N=+k;bUI()});
+chips('bFoc',[['all','Everyone'],['pos','Positives',C.amber],['neg','Negatives',C.g500]],'all',k=>{BY.focus=k});
+$('#bRetest').onclick=()=>{const p=bPost().ppv;if(p>0.5){toast('A second positive: base rate is now '+pctS(Math.min(.5,p))+(p>.5?' (slider max 50%)':''))}BY.prev=clamp(p,0.001,0.5);bPrev.set(vFromPrev(BY.prev));BY.prev=prevFromV(bPrev.v);bUI();if(p<=0.5)toast('Base rate is now '+pctS(BY.prev)+', the chance after one positive')};
+bSetPreset('disease');
+
+/* =====================================================================
+   6. MONTY HALL
+   ===================================================================== */
+const M={n:3,phase:'pick',car:0,pick:-1,keep:-1,open:[],final:-1,win:false,anim:[],hits:[],you:{s:[0,0],w:[0,0]},sim:{s:[0,0],w:[0,0]}};
+function mNew(){M.car=Math.floor(Math.random()*M.n);M.phase='pick';M.pick=-1;M.keep=-1;M.open=new Array(M.n).fill(false);M.final=-1;M.anim=new Array(M.n).fill(0);mUI()}
+function mPick(i){if(M.phase!=='pick')return;M.pick=i;if(i!==M.car)M.keep=M.car;else{let k;do k=Math.floor(Math.random()*M.n);while(k===i);M.keep=k}for(let j=0;j<M.n;j++)if(j!==M.pick&&j!==M.keep)M.open[j]=true;M.phase='decide';mUI()}
+function mDecide(sw){if(M.phase!=='decide')return;M.final=sw?M.keep:M.pick;M.win=M.final===M.car;const rec=sw?M.you.w:M.you.s;rec[1]++;if(M.win)rec[0]++;M.open.fill(true);M.phase='done';mUI()}
+function mSim(N){for(let i=0;i<N;i++){const c=Math.floor(Math.random()*M.n),p=Math.floor(Math.random()*M.n);M.sim.s[1]++;if(p===c)M.sim.s[0]++}for(let i=0;i<N;i++){const c=Math.floor(Math.random()*M.n),p=Math.floor(Math.random()*M.n);M.sim.w[1]++;if(p!==c)M.sim.w[0]++}mUI()}
+function drawCar(cx,cy,s){ctx.fillStyle=C.amber;rr(cx-s,cy-s*.12,2*s,s*.42,s*.14);ctx.fill();ctx.beginPath();ctx.moveTo(cx-s*.6,cy-s*.1);ctx.lineTo(cx-s*.32,cy-s*.5);ctx.lineTo(cx+s*.34,cy-s*.5);ctx.lineTo(cx+s*.62,cy-s*.1);ctx.closePath();ctx.fill();
+ ctx.fillStyle='#1e3a8a';ctx.beginPath();ctx.moveTo(cx-s*.46,cy-s*.14);ctx.lineTo(cx-s*.27,cy-s*.42);ctx.lineTo(cx-s*.03,cy-s*.42);ctx.lineTo(cx-s*.03,cy-s*.14);ctx.closePath();ctx.fill();ctx.beginPath();ctx.moveTo(cx+s*.03,cy-s*.14);ctx.lineTo(cx+s*.03,cy-s*.42);ctx.lineTo(cx+s*.29,cy-s*.42);ctx.lineTo(cx+s*.48,cy-s*.14);ctx.closePath();ctx.fill();
+ [-.55,.55].forEach(d=>{ctx.beginPath();ctx.arc(cx+d*s,cy+s*.32,s*.2,0,7);ctx.fillStyle=C.g900;ctx.fill();ctx.beginPath();ctx.arc(cx+d*s,cy+s*.32,s*.08,0,7);ctx.fillStyle=C.g400;ctx.fill()})}
+function drawGoat(cx,cy,s){ctx.strokeStyle=C.g300;ctx.fillStyle=C.g300;ctx.lineWidth=Math.max(1.5,s*.09);ctx.lineCap='round';
+ [-.4,-.2,.25,.42].forEach(d=>{ctx.beginPath();ctx.moveTo(cx+d*s,cy+s*.1);ctx.lineTo(cx+d*s,cy+s*.6);ctx.stroke()});
+ ctx.beginPath();ctx.ellipse(cx,cy,s*.6,s*.3,0,0,7);ctx.fill();ctx.beginPath();ctx.moveTo(cx+s*.45,cy-s*.1);ctx.lineTo(cx+s*.68,cy-s*.45);ctx.stroke();
+ ctx.beginPath();ctx.ellipse(cx+s*.78,cy-s*.48,s*.22,s*.14,.4,0,7);ctx.fill();ctx.beginPath();ctx.moveTo(cx+s*.7,cy-s*.6);ctx.quadraticCurveTo(cx+s*.6,cy-s*.9,cx+s*.4,cy-s*.85);ctx.stroke();
+ ctx.beginPath();ctx.moveTo(cx+s*.9,cy-s*.38);ctx.lineTo(cx+s*.92,cy-s*.2);ctx.stroke();ctx.beginPath();ctx.moveTo(cx-s*.58,cy-s*.1);ctx.lineTo(cx-s*.75,cy-s*.3);ctx.stroke();ctx.lineCap='butt'}
+function mTick(dt){for(let i=0;i<M.n;i++){const t=M.open[i]?1:0;M.anim[i]+=(t-M.anim[i])*Math.min(1,dt*6)}}
+function mDraw(){const pad=12,top=52,chH=Math.min(200,(H-top)*0.36),A={x:pad,y:top,w:W-2*pad,h:H-top-chH-pad*2};
+ panel(A,'',M.n+' doors · 1 car');const n=M.n,dw=Math.min(118,(A.w-30)/n-12),dh=Math.min(A.h-96,dw*1.75),gapx=Math.min(24,(A.w-n*dw)/(n+1)),tot=n*dw+(n-1)*gapx,x0=A.x+(A.w-tot)/2,y0=A.y+38+(A.h-96-dh)/2;M.hits=[];
+ for(let i=0;i<n;i++){const x=x0+i*(dw+gapx),y=y0,o=M.anim[i];M.hits.push({x,y,w:dw,h:dh,i});
+  rr(x,y,dw,dh,6);ctx.fillStyle='#050a14';ctx.fill();
+  if(o>.05){const s=dw*.34;if(i===M.car)drawCar(x+dw/2,y+dh*.62,s);else drawGoat(x+dw/2-s*.15,y+dh*.62,s*.85)}
+  const lw=dw*(1-0.86*o);if(lw>1){const g=ctx.createLinearGradient(x,0,x+lw,0);g.addColorStop(0,'#4338ca');g.addColorStop(1,'#312e81');rr(x,y,lw,dh,6);ctx.fillStyle=g;ctx.fill();ctx.strokeStyle='#6366f1';ctx.lineWidth=1.2;ctx.stroke();
+   if(o<.5){ctx.strokeStyle='rgba(165,180,252,.35)';ctx.lineWidth=1;ctx.strokeRect(x+lw*.14,y+dh*.08,lw*.72,dh*.36);ctx.strokeRect(x+lw*.14,y+dh*.52,lw*.72,dh*.38);tx(i+1,x+lw/2,y+dh*.26+8,{f:`800 ${Math.round(Math.min(28,dw*.3))}px ${SANS}`,c:'#e0e7ff',a:'center'});ctx.beginPath();ctx.arc(x+lw*.84,y+dh*.55,Math.max(2,dw*.035),0,7);ctx.fillStyle=C.amber3;ctx.fill()}}
+  let ring=null,lab='',lc=C.g300;if(M.phase==='decide'){if(i===M.pick){ring=C.blue;lab='your pick'}else if(i===M.keep){ring=C.amber;lab='switch?';lc=C.amber}}else if(M.phase==='done'){if(i===M.final){ring=M.win?C.em:C.rose;lab=M.win?'you win!':'goat…';lc=ring}else if(i===M.pick){lab='first pick';lc=C.g500}}
+  if(ring){rr(x-4,y-4,dw+8,dh+8,9);ctx.strokeStyle=ring;ctx.lineWidth=2.5;ctx.stroke()}if(lab)tx(lab,x+dw/2,y+dh+20,{f:'700 12px '+SANS,c:lc||C.g300,a:'center'})}
+ const msg=M.phase==='pick'?'Pick a door':M.phase==='decide'?`The host opened ${n-2} goat door${n>3?'s':''}. Stay with ${M.pick+1} or switch to ${M.keep+1}?`:(M.win?'Car! ':'Goat. ')+'Tap anywhere for a new game';
+ tx(msg,A.x+A.w/2,A.y+A.h-14,{f:'600 13px '+SANS,c:M.phase==='done'?(M.win?C.em:C.rose):C.g200,a:'center'});
+ const B={x:pad,y:A.y+A.h+pad,w:W-2*pad,h:chH};panel(B,'Win rate by strategy','');const lx=B.x+150,bw=B.w-150-110,rh=Math.min(22,(B.h-44)/4-8);
+ if(S.theory&&B.w>520)swatch(B.x+B.w-110,B.y+19,C.amber,'theory',true);
+ const rows=[['You · stay',M.you.s,1/n,C.blue5],['You · switch',M.you.w,(n-1)/n,C.pink],['Simulated · stay',M.sim.s,1/n,C.blue5],['Simulated · switch',M.sim.w,(n-1)/n,C.pink]];
+ rows.forEach(([l,[w,t],th,col],k)=>{const y=B.y+34+k*(rh+8);tx(l,B.x+14,y+rh/2+4,{f:'600 11.5px '+SANS,c:C.g300});rr(lx,y,bw,rh,4);ctx.fillStyle='rgba(55,65,81,.35)';ctx.fill();
+  if(t){rr(lx,y,bw*w/t,rh,4);ctx.fillStyle=col;ctx.fill()}if(S.theory){line(lx+bw*th,y-3,lx+bw*th,y+rh+3,C.amber,2,[3,2])}
+  tx(t?`${fmt(w)}/${fmt(t)}  ${fp(w/t,3)}`:'no games',lx+bw+10,y+rh/2+4,{f:'11px '+MONO,c:t?C.g200:C.g500})})}
+function mUI(){const n=M.n,f=([w,t])=>t?`${fmt(w)}/${fmt(t)} · ${fp(w/t,3)}`:'—';$('#mYs').textContent=f(M.you.s);$('#mYw').textContent=f(M.you.w);$('#mSs').textContent=f(M.sim.s);$('#mSw').textContent=f(M.sim.w);
+ $('#mTs').textContent=`1/${n} = ${fp(1/n,3)}`;$('#mTw').textContent=`${n-1}/${n} = ${fp((n-1)/n,3)}`;
+ $('#mMsg').innerHTML=M.phase==='pick'?`One door hides a car, the other ${n-1} hide goats. <b>Tap a door</b> to pick it.`:M.phase==='decide'?`The host knows where the car is and opened ${n-2} door${n>3?'s':''} with goats. <b>Stay</b> with door ${M.pick+1} or <b>switch</b> to door ${M.keep+1}?`:(M.win?'<b>You won the car!</b> ':'<b>Goat.</b> The car was behind door '+(M.car+1)+'. ')+'Press New game or tap the board.';
+ $('#mStay').disabled=$('#mSwitch').disabled=M.phase!=='decide';$('#mPill').textContent=M.phase==='pick'?'pick a door':M.phase==='decide'?'stay or switch':'game over'}
+rng('mDoors',v=>v,v=>{M.n=v;mNew()});$('#mStay').onclick=()=>mDecide(false);$('#mSwitch').onclick=()=>mDecide(true);$('#mNew').onclick=mNew;
+$$('[data-ms]').forEach(b=>b.onclick=()=>mSim(+b.dataset.ms));$('#mClr').onclick=()=>{M.you={s:[0,0],w:[0,0]};M.sim={s:[0,0],w:[0,0]};mUI()};
+function mClick(x,y){if(M.phase==='done'){mNew();return}const h=M.hits.find(h=>x>=h.x&&x<=h.x+h.w&&y>=h.y&&y<=h.y+h.h);if(!h)return;if(M.phase==='pick')mPick(h.i);else if(h.i===M.pick)mDecide(false);else if(h.i===M.keep)mDecide(true);else toast('That door is already open')}
+mNew();
+
+/* =====================================================================
+   7. SAMPLE MEANS (CLT)
+   ===================================================================== */
+const PAR={
+ uni:{name:'Uniform',lo:0,hi:10,mu:5,sd:10/Math.sqrt(12),pdf:x=>x>=0&&x<=10?0.1:0,s:()=>Math.random()*10,desc:'Every value from 0 to 10 equally likely. Flat, no peak at all.'},
+ skew:{name:'Right-skewed',lo:0,hi:12,mu:2,sd:2,pdf:x=>x<0?0:0.5*Math.exp(-x/2),s:()=>-2*Math.log(1-Math.random()),desc:'Exponential waiting times: mostly small values with a long tail to the right.'},
+ bi:{name:'Bimodal',lo:0,hi:10,mu:5,sd:Math.sqrt(0.64+6.25),pdf:x=>0.5*npdf(x,2.5,0.8)+0.5*npdf(x,7.5,0.8),s:()=>(Math.random()<.5?2.5:7.5)+0.8*gauss(),desc:'Two separate humps with almost nothing in the middle — where the mean sits.'},
+ u:{name:'U-shaped',lo:0,hi:10,mu:5,sd:Math.sqrt(12.5),pdf:x=>x<=0.02||x>=9.98?0:1/(Math.PI*Math.sqrt(x/10*(1-x/10)))/10,s:()=>10*Math.sin(Math.random()*Math.PI/2)**2,desc:'Values pile up at both ends (a Beta(½, ½) shape).'},
+ die:{name:'Die roll',lo:0.5,hi:6.5,disc:[1,2,3,4,5,6],mu:3.5,sd:Math.sqrt(35/12),pmf:()=>1/6,s:()=>1+Math.floor(Math.random()*6),desc:'One fair die: the values 1 to 6, each with probability 1/6.'},
+ coin:{name:'Coin 0 / 1',lo:-0.25,hi:1.25,disc:[0,1],mu:.5,sd:.5,pmf:()=>.5,s:()=>Math.random()<.5?0:1,desc:'Tails = 0, heads = 1. The sample mean is the fraction of heads.'}};
+const LR=[1,3,10,50,200,1000],LB=60;
+const L={k:'skew',n:5,auto:false,rate:2,acc:0,bins:new Array(LB).fill(0),N:0,s:0,s2:0,last:[],lastM:NaN};
+function lReset(){L.bins=new Array(LB).fill(0);L.N=0;L.s=0;L.s2=0;L.last=[];L.lastM=NaN;L.acc=0}
+function lTake(k){const P=PAR[L.k];for(let j=0;j<k;j++){let t=0;const keep=j===k-1,arr=keep?[]:null;for(let i=0;i<L.n;i++){const v=P.s();t+=v;if(keep)arr.push([v,Math.random()])}const m=t/L.n;L.N++;L.s+=m;L.s2+=m*m;const b=Math.floor((m-P.lo)/(P.hi-P.lo)*LB);if(b>=0&&b<LB)L.bins[b]++;if(keep){L.last=arr;L.lastM=m}}lUI()}
+function lTick(dt){if(!L.auto)return;L.acc+=dt*LR[L.rate];const k=Math.floor(L.acc);L.acc-=k;if(k)lTake(k)}
+function lDraw(){const P=PAR[L.k],pad=12,top=52,hA=(H-top-pad*2)*0.4,A={x:pad,y:top,w:W-2*pad,h:hA},B={x:pad,y:top+hA+pad,w:W-2*pad,h:H-top-hA-pad*2};
+ const r={x:A.x+20,y:A.y+34,w:A.w-40,h:A.h-34-40},xs=v=>r.x+(v-P.lo)/(P.hi-P.lo)*r.w;
+ panel(A,'Population','μ = '+fn(P.mu,3)+'   σ = '+fn(P.sd,3));
+ let ym=0;if(P.disc)ym=P.pmf()*1.2;else{for(let i=1;i<200;i++)ym=Math.max(ym,P.pdf(P.lo+(P.hi-P.lo)*i/200));if(L.k==='u')ym=0.16;ym*=1.1}const ys=v=>r.y+r.h-Math.min(v,ym)/ym*r.h;
+ if(P.disc){const bw=r.w/(P.hi-P.lo)*.45;P.disc.forEach(v=>{rr(xs(v)-bw/2,ys(P.pmf(v)),bw,r.y+r.h-ys(P.pmf(v)),3);ctx.fillStyle='rgba(192,132,252,.5)';ctx.fill()})}
+ else{ctx.beginPath();ctx.moveTo(xs(P.lo),ys(0));for(let i=0;i<=300;i++){const x=P.lo+(P.hi-P.lo)*i/300;ctx.lineTo(xs(x),ys(P.pdf(x)))}ctx.lineTo(xs(P.hi),ys(0));ctx.closePath();ctx.fillStyle='rgba(192,132,252,.25)';ctx.fill();ctx.strokeStyle=C.purple;ctx.lineWidth=2;ctx.stroke()}
+ line(r.x,r.y+r.h,r.x+r.w,r.y+r.h,C.g600);line(xs(P.mu),r.y,xs(P.mu),r.y+r.h,C.amber,1.2,[4,3]);tx('μ',xs(P.mu)+5,r.y+r.h-6,{f:'700 11px '+MONO,c:C.amber});
+ const dy=r.y+r.h+12;L.last.forEach(([v,j])=>{const x=xs(clamp(v,P.lo,P.hi));ctx.beginPath();ctx.arc(x,dy+(j-.5)*10*(P.disc?1.4:1)+(P.disc?(j*8|0):0),3,0,7);ctx.fillStyle=C.pink;ctx.fill()});
+ if(isFinite(L.lastM)){const x=xs(clamp(L.lastM,P.lo,P.hi));line(x,r.y+4,x,dy+12,C.pink,2);tx('x̄ = '+fn(L.lastM,3),x+(x>r.x+r.w-90?-6:6),r.y+14,{f:'700 11px '+MONO,c:C.pink,a:x>r.x+r.w-90?'right':'left'})}
+ tx(L.last.length?'pink dots: the latest sample of n = '+L.n:'take a sample to draw n values from the population',r.x,A.y+A.h-6,{f:'10.5px '+SANS,c:C.g500});
+ // means
+ const se=P.sd/Math.sqrt(L.n);panel(B,'Distribution of sample means x̄',L.N?fmt(L.N)+' means':'');
+ const r2={x:B.x+52,y:B.y+40,w:B.w-70,h:B.h-40-30},bw=(P.hi-P.lo)/LB,xs2=v=>r2.x+(v-P.lo)/(P.hi-P.lo)*r2.w;let mx=0;L.bins.forEach(v=>mx=Math.max(mx,v));
+ const peak=S.theory&&L.N?L.N*bw*npdf(P.mu,P.mu,se):0;let ymax=Math.max(mx,Math.min(peak,mx*3||peak),1)*1.12;const st=niceStep(ymax,4);ymax=Math.ceil(ymax/st)*st;const y2=v=>r2.y+r2.h-Math.min(v,ymax)/ymax*r2.h;
+ yGrid(r2,ymax,st,v=>fmt(v));const xt=niceStep(P.hi-P.lo,6);for(let v=Math.ceil(P.lo/xt)*xt;v<=P.hi+1e-9;v+=xt)tx(fn(v,2),xs2(v),r2.y+r2.h+15,{f:'10.5px '+MONO,c:C.g400,a:'center'});
+ const pw=r2.w/LB;L.bins.forEach((c,i)=>{if(!c)return;ctx.fillStyle=C.blue5;ctx.fillRect(r2.x+i*pw+.5,y2(c),Math.max(1,pw-1),r2.y+r2.h-y2(c))});
+ if(S.theory&&L.N){ctx.beginPath();for(let i=0;i<=300;i++){const x=P.lo+(P.hi-P.lo)*i/300;ctx.lineTo(xs2(x),Math.max(r2.y-6,y2(L.N*bw*npdf(x,P.mu,se))))}ctx.strokeStyle=C.amber;ctx.lineWidth=2;ctx.stroke()}
+ line(xs2(P.mu),r2.y,xs2(P.mu),r2.y+r2.h,C.amber,1,[4,3]);
+ if(B.w>520){let lx=B.x+Math.min(330,B.w*.45);lx=swatch(lx,B.y+19,C.blue5,'sample means');if(S.theory)swatch(lx,B.y+19,C.amber,'normal, SD = σ/√n = '+fn(se,3))}
+ if(!L.N)tx('Each sample adds one mean here. Press Play.',r2.x+r2.w/2,r2.y+r2.h/2,{f:'13px '+SANS,c:C.g500,a:'center'})}
+function lUI(){const P=PAR[L.k],m=L.N?L.s/L.N:NaN,sd=L.N>1?Math.sqrt(Math.max(0,(L.s2-L.N*m*m)/(L.N-1))):NaN,se=P.sd/Math.sqrt(L.n);
+ $('#lBig').textContent=fmt(L.N);$('#lM').textContent=fn(m,4);$('#lMu').textContent=fn(P.mu,4);$('#lS').textContent=fn(sd,4);$('#lSe').textContent=fn(se,4);
+ $('#lEq').innerHTML=`σ<sub>x̄</sub> = σ / √n = ${fn(P.sd,3)} / √${L.n} = ${fn(se,4)}<span>Quadruple n to halve the spread of the means.</span>`;
+ $('#lPill').textContent='μ '+fn(P.mu,2)+' · σ '+fn(P.sd,2);$('#lRunP').textContent=L.auto?LR[L.rate]+' samples / s':'paused';$('#lRunP').className='pill'+(L.auto?' hi':'');playBtn('lPlay',L.auto)}
+chips('lChips',Object.entries(PAR).map(([k,v])=>[k,v.name]),'skew',k=>{L.k=k;$('#lDesc').textContent=PAR[k].desc;lReset();lUI()});$('#lDesc').textContent=PAR.skew.desc;
+rng('lN',v=>v,v=>{L.n=v;lReset();lUI()});rng('lRate',v=>LR[v]+' / s',v=>{L.rate=v;lUI()});
+$$('[data-ln]').forEach(b=>b.onclick=()=>lTake(+b.dataset.ln));$('#lPlay').onclick=()=>{L.auto=!L.auto;lUI()};$('#lReset').onclick=()=>{lReset();lUI()};
+
+/* =====================================================================
+   MODES, IDEAS, LOOP
+   ===================================================================== */
+const MODES={
+ dice:{name:'Dice & coins',tick:dTick,draw:dDraw,ui:dUI,reset:()=>{dReset();dUI()},count:()=>DX[D.exp].name+' · '+fmt(D.n)+' trials',live:()=>D.auto,space:()=>{D.auto=!D.auto;D.acc=1;dUI()},enter:()=>dRoll1(.55),
+  click(x,y){const h=D.hits.find(h=>x>=h.x&&x<=h.x+h.w&&y>=h.y&&y<=h.y+h.h);if(h&&h.i!==D.track){D.track=h.i;dRetrack();dUI()}},hover:(x,y)=>D.hits.some(h=>x>=h.x&&x<=h.x+h.w&&y>=h.y&&y<=h.y+h.h),
+  keys:'Enter one trial · Space play / pause<br>Tap a bar to track that outcome'},
+ galton:{name:'Galton board',tick:gTick,draw:gDraw,ui:gUI,reset:()=>{gReset();gUI()},count:()=>fmt(G.total)+' balls',live:()=>G.auto||G.balls.length>0,space:()=>{G.auto=!G.auto;gUI()},enter:()=>{G.queue++},keys:'Enter drop one ball · Space play / pause'},
+ dist:{name:'Distributions',draw:xDraw,ui:xUI,reset:()=>{DD.Ps[DD.key]={};xX().ps.forEach(p=>DD.Ps[DD.key][p[0]]=p[5]);xBuild();xClear();xRange(true);xUI()},count:()=>xX().name,live:()=>false,enter:()=>xSample(100),keys:'Drag a and b to shade a probability<br>Enter add 100 random samples'},
+ events:{name:'Events & Venn',draw:eDraw,ui:eUI,reset:()=>{EV.pa=.5;EV.pb=.4;EV.ab=.15;eA.set(.5);eB.set(.4);eSet()},count:()=>fmt(sum(EV.cnt))+' darts',live:()=>false,enter:()=>eThrow(100),keys:'Enter throw 100 darts'},
+ bayes:{name:"Bayes' test",draw:bDraw,ui:bUI,reset:()=>{bSetPreset(BY.k)},count:()=>BP[BY.k].name,live:()=>false,keys:'Try the base rate slider: rare conditions give mostly false positives'},
+ monty:{name:'Monty Hall',tick:mTick,draw:mDraw,ui:mUI,reset:()=>{M.you={s:[0,0],w:[0,0]};M.sim={s:[0,0],w:[0,0]};mNew()},count:()=>fmt(M.you.s[1]+M.you.w[1])+' played · '+fmt(M.sim.s[1]+M.sim.w[1])+' simulated',live:()=>false,click:mClick,
+  hover:(x,y)=>M.phase==='done'||M.hits.some(h=>x>=h.x&&x<=h.x+h.w&&y>=h.y&&y<=h.y+h.h),enter:mNew,keys:'1–9 pick a door · S stay · W switch · N new game'},
+ clt:{name:'Sample means',tick:lTick,draw:lDraw,ui:lUI,reset:()=>{lReset();lUI()},count:()=>PAR[L.k].name+' · n = '+L.n,live:()=>L.auto,space:()=>{L.auto=!L.auto;lUI()},enter:()=>lTake(1),keys:'Enter one sample · Space play / pause'}};
+const IDEAS={
+ dice:[['Theoretical vs experimental','Theoretical probability comes from counting: <b>P = favorable ÷ possible</b> when outcomes are equally likely. Experimental probability is what actually happened: <b>count ÷ trials</b>.'],
+  ['Law of large numbers','With a few trials the observed frequency jumps around. As trials pile up it settles toward the theoretical value. The purple band narrows like <b>1/√n</b>: 100× more trials, 10× less wobble.'],
+  ['Not all sums are equal','Two dice have 36 equally likely ordered pairs. Six of them add to 7 but only one adds to 2, so <b>P(7) = 6/36</b> and <b>P(2) = 1/36</b>.'],
+  ['The standard dice set','A tabletop set has a <b>d4, d6, d8, d10, d12 and d20</b>, plus a percentile d10 marked 00–90. The d4, d6, d8, d12 and d20 are the five Platonic solids: every face is identical, so each face is equally likely, <b>P = 1/n</b>, and the average roll is <b>(n + 1)/2</b>.'],
+  ['Expected value','The long-run average: <b>E[X] = Σ x·P(x)</b>. For one die it is 3.5, a value you can never actually roll.'],
+  ['Gambler\'s fallacy','Coins have no memory. After five heads in a row the next flip is still 1/2. Early streaks are not corrected; they get <b>swamped</b> by thousands of later trials.']],
+ galton:[['Each peg is a coin flip','At every peg the ball goes right with probability <b>p</b> and left with <b>1 − p</b>. The bin it lands in is the number of rights.'],
+  ['Binomial distribution','With n rows, P(bin k) = <b>C(n,k)·pᵏ·(1−p)ⁿ⁻ᵏ</b>. C(n,k) counts the different paths that end in bin k.'],
+  ['Why the middle fills up','Many paths lead to the middle and just one leads to each edge. With 12 rows, 924 paths reach bin 6 but only 1 reaches bin 0.'],
+  ['The bell curve appears','With many rows the binomial is close to a normal curve with mean <b>np</b> and standard deviation <b>√(np(1−p))</b>: the pink curve.'],
+  ['Changing p','Push p away from 0.5 and the pile slides to one side and becomes lopsided (skewed). The normal approximation works well once np and n(1−p) are both about 10 or more.']],
+ dist:[['Discrete vs continuous','A discrete variable takes countable values (0, 1, 2 …), each with its own probability. A continuous variable can be any value in a range, so a single exact value has probability 0.'],
+  ['Area is probability','For a density curve, <b>P(a ≤ X ≤ b)</b> is the area under the curve from a to b. The total area is always 1.'],
+  ['Cumulative distribution','<b>F(x) = P(X ≤ x)</b> rises from 0 to 1. A range is a difference: <b>P(a ≤ X ≤ b) = F(b) − F(a)</b>, shown as the green bar on the CDF.'],
+  ['Mean and spread','The mean μ is the balance point. The standard deviation σ is the typical distance from the mean; the variance is σ².'],
+  ['68–95–99.7 rule','For a normal distribution about 68% of values lie within 1σ of μ, 95% within 2σ and 99.7% within 3σ. Use the μ ± kσ buttons, then compare with other shapes.']],
+ events:[['Sample space & complement','The rectangle S holds every outcome, with total probability 1. The complement of A is everything outside it: <b>P(not A) = 1 − P(A)</b>.'],
+  ['Addition rule','<b>P(A or B) = P(A) + P(B) − P(A and B)</b>. The overlap is subtracted because it was counted twice.'],
+  ['Conditional probability','<b>P(A | B) = P(A and B) ÷ P(B)</b>. Knowing B happened shrinks the world to circle B: what fraction of B is also A?'],
+  ['Independence','A and B are independent when knowing one tells you nothing about the other: <b>P(A and B) = P(A)·P(B)</b>, which makes P(A | B) = P(A).'],
+  ['Exclusive ≠ independent','Mutually exclusive events cannot happen together: P(A and B) = 0. If both are possible they are strongly <b>dependent</b>, because B happening makes A impossible.']],
+ bayes:[['Sensitivity & specificity','Sensitivity = <b>P(+ | condition)</b>: how often the test catches real cases. Specificity = <b>P(− | no condition)</b>: how often it clears people without it.'],
+  ['Bayes\' theorem','<b>P(C | +) = P(+ | C)·P(C) ÷ P(+)</b>, where P(+) adds both routes to a positive: <b>P(+|C)P(C) + P(+|not C)P(not C)</b>.'],
+  ['Base-rate fallacy','When a condition is rare, even an accurate test gives more false positives than true ones, because the group without it is so much bigger. Count the amber squares.'],
+  ['Natural frequencies','Thinking in people makes Bayes easy: among everyone who tests positive, what share really has the condition? <b>true + ÷ (true + + false +)</b>.'],
+  ['Testing again','After a positive, the chance you calculated becomes the new base rate for a second, independent test. Press the retest button and watch it climb.']],
+ monty:[['The game','A car is behind one door and goats behind the rest. You pick a door; the host, who knows where the car is, opens every other door but one, always showing goats. Stay or switch?'],
+  ['Why switching wins','Your first pick is right with probability <b>1/n</b>. The other doors together hold the car with probability <b>(n−1)/n</b>, and the host funnels all of that onto the one door he leaves shut.'],
+  ['The host\'s knowledge matters','If the host opened doors at random and just happened to show goats, staying and switching would be equally good. His knowledge is what makes the leftover door special.'],
+  ['Try 10 doors','You pick one door (1/10). The host opens 8 goat doors. Switching now wins 9 times out of 10, and the intuition becomes obvious.']],
+ clt:[['Population vs sample','The top chart is the population. Each sample draws n values from it (pink dots) and records their mean x̄. The bottom chart collects those means.'],
+  ['Central Limit Theorem','Whatever shape the population has, the distribution of <b>sample means</b> becomes close to normal as n grows, even for skewed or U-shaped populations.'],
+  ['Standard error','Means vary less than single values. Their standard deviation is <b>σ / √n</b>, so quadrupling the sample size halves the spread.'],
+  ['Centered on μ','The average of the sample means equals the population mean μ: the sample mean is an <b>unbiased</b> estimate.'],
+  ['How big is big enough?','Symmetric populations look normal by n ≈ 5–10. Strongly skewed ones need more, often 30 or larger. Compare Right-skewed at n = 2 and n = 30.']]};
+const CHEV='<svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M9 6l6 6l-6 6"/></svg>';
+function setMode(m){S.mode=m;$$('#modes .part').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.mode===m)));$$('[data-m]').forEach(el=>el.hidden=!el.dataset.m.split(' ').includes(m));
+ $('#ideas').innerHTML=IDEAS[m].map(([t,p])=>`<details class="idea"><summary>${CHEV}${t}</summary><p>${p}</p></details>`).join('');$('#keys').innerHTML=MODES[m].keys;$('#vpName').textContent=MODES[m].name;MODES[m].ui();cv.style.cursor='default'}
+$$('#modes .part').forEach(b=>b.onclick=()=>setMode(b.dataset.mode));
+const seg=(a,b,on)=>{$(a).onclick=()=>{$(a).setAttribute('aria-pressed','true');$(b).setAttribute('aria-pressed','false');on(true)};$(b).onclick=()=>{$(b).setAttribute('aria-pressed','true');$(a).setAttribute('aria-pressed','false');on(false)}};
+seg('#thOn','#thOff',v=>S.theory=v);seg('#nfPct','#nfDec',v=>{S.pct=v;MODES[S.mode].ui()});
+$('#resetAll').onclick=()=>{MODES[S.mode].reset();toast(MODES[S.mode].name+' reset')};
+function pt(e){const r=cv.getBoundingClientRect();return[e.clientX-r.left,e.clientY-r.top]}
+cv.addEventListener('pointerdown',e=>{const M2=MODES[S.mode];if(M2.click)M2.click(...pt(e))});
+cv.addEventListener('pointermove',e=>{const M2=MODES[S.mode];cv.style.cursor=M2.hover&&M2.hover(...pt(e))?'pointer':'default'});
+window.addEventListener('keydown',e=>{const t=e.target;if(t&&(t.tagName==='INPUT'||t.tagName==='BUTTON'||t.tagName==='SUMMARY')&&(e.key===' '||e.key==='Enter'))return;if(e.metaKey||e.ctrlKey||e.altKey)return;const M2=MODES[S.mode];
+ if(e.key===' '&&M2.space){e.preventDefault();M2.space()}else if(e.key==='Enter'&&M2.enter){e.preventDefault();M2.enter()}
+ else if(S.mode==='monty'){const k=e.key.toLowerCase();if(/^[1-9]$/.test(k)&&+k<=M.n)mPick(+k-1);else if(k==='0'&&M.n===10)mPick(9);else if(k==='s')mDecide(false);else if(k==='w')mDecide(true);else if(k==='n')mNew()}});
+let last=performance.now(),lastUI=0;
+function frame(t){const dt=Math.min(0.05,(t-last)/1000);last=t;const M2=MODES[S.mode];if(M2.tick)M2.tick(dt);
+ ctx.setTransform(DPR,0,0,DPR,0,0);ctx.clearRect(0,0,W,H);try{M2.draw()}catch(err){console.error(err)}
+ if(t-lastUI>150){lastUI=t;$('#vpCount').textContent='· '+M2.count();$('#vpDot').className='dot'+(M2.live()?'':' off');if(S.mode==='galton')gUI()}
+ requestAnimationFrame(frame)}
+setMode('dice');requestAnimationFrame(frame);
+})();
+</script>
+</body></html>

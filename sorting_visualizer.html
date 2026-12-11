@@ -1,0 +1,648 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Sorting Visualizer</title>
+<style>
+/* Layout: same shell as Circuit Builder / Logic Gate Designer — header bar, 384px control rail, framed viewport with floating glass overlays. Dark-only by design. */
+:root{color-scheme:dark;
+--g950:#030712;--g900:#111827;--g800:#1f2937;--g700:#374151;--g600:#4b5563;--g500:#6b7280;--g400:#9ca3af;--g300:#d1d5db;--g200:#e5e7eb;--g100:#f3f4f6;
+--blue7:#1d4ed8;--blue6:#2563eb;--blue5:#3b82f6;--blue4:#60a5fa;--blue3:#93c5fd;
+--purple6:#9333ea;--purple4:#c084fc;--pink4:#f472b6;
+--emerald6:#059669;--emerald5:#10b981;--emerald4:#34d399;
+--amber3:#fcd34d;--amber4:#fbbf24;--rose4:#fb7185;--rose6:#e11d48;
+--f-sans:ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+--f-mono:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,"Liberation Mono",monospace}
+[hidden]{display:none!important}
+html,body{height:100%;margin:0}
+body{background:var(--g950);color:var(--g100);font-family:var(--f-sans);font-size:14px;display:flex;flex-direction:column;overflow:hidden;padding-bottom:env(safe-area-inset-bottom,0px)}
+*,*:before,*:after{box-sizing:border-box}
+button,select,output,input{font:inherit;color:inherit}
+button:focus-visible,input:focus-visible{outline:2px solid var(--blue5);outline-offset:2px}
+::-webkit-scrollbar{width:6px;height:6px}::-webkit-scrollbar-track{background:var(--g900)}::-webkit-scrollbar-thumb{background:var(--g700);border-radius:3px}
+svg.i{width:14px;height:14px;flex:none}
+header{background:var(--g900);border-bottom:1px solid var(--g800);padding-top:max(10px,env(safe-area-inset-top,0px));padding-bottom:10px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;flex:none}
+.brand{display:flex;align-items:center;gap:12px;min-width:0}
+.logo{background:linear-gradient(to top right,var(--blue6),var(--purple6));padding:8px;border-radius:8px;box-shadow:0 10px 15px -3px #0006;display:grid;place-items:center}
+.logo svg{width:20px;height:20px;color:#fff}
+h1{margin:0;font-size:18px;font-weight:700;line-height:1.4;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+h1 .grad{background:linear-gradient(to right,var(--blue4),var(--purple4),var(--pink4));-webkit-background-clip:text;background-clip:text;color:transparent}
+.badge-v{font-size:12px;font-weight:600;padding:2px 8px;border-radius:4px;background:#1e3a8a99;color:var(--blue3);border:1px solid var(--blue7)}
+.hctl{display:flex;align-items:center;flex-wrap:wrap;justify-content:flex-end;gap:12px}
+.seg{display:flex;align-items:center;background:var(--g800);border:1px solid var(--g700);border-radius:8px;padding:4px;font-size:12px;flex-wrap:wrap}
+.seg .lbl{color:var(--g400);padding:0 8px;font-weight:500}
+.seg button{background:transparent;border:0;padding:4px 10px;border-radius:4px;color:var(--g300);cursor:pointer;transition:color .15s,background .15s}
+.seg button:hover{color:#fff}
+.seg button[aria-pressed=true]{background:var(--blue6);color:#fff;font-weight:600;box-shadow:0 1px 3px #0006}
+.btn-clear{background:var(--g700);color:var(--g100);border:0;padding:6px 14px;border-radius:8px;font-size:12px;font-weight:700;display:flex;align-items:center;gap:6px;cursor:pointer;transition:background .15s}
+.btn-clear:hover{background:var(--g600)}
+.row{flex:1;display:flex;overflow:hidden;min-height:0;padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inset-right,0px)}
+aside{width:384px;background:var(--g900);border-right:1px solid var(--g800);overflow-y:auto;flex:none}
+.stack{padding:16px;display:flex;flex-direction:column;gap:14px}
+.card{background:#1f293799;padding:14px;border-radius:12px;border:1px solid rgba(55,65,81,.6);display:flex;flex-direction:column;gap:12px}
+.card-h{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.card-h .t{font-size:12px;font-weight:700;color:var(--g200);text-transform:uppercase;letter-spacing:.05em;display:flex;align-items:center;gap:8px}
+.pill{font-size:10px;background:var(--g700);color:var(--g300);padding:2px 8px;border-radius:999px;font-family:var(--f-mono);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:190px}
+.pill.hi{background:#05966933;color:var(--emerald4)}
+.c-blue{color:var(--blue4)}.c-purple{color:var(--purple4)}.c-emerald{color:var(--emerald4)}.c-amber{color:var(--amber3)}.c-pink{color:var(--pink4)}
+.grp{font:600 10px var(--f-mono);color:var(--g500);text-transform:uppercase;letter-spacing:.08em;margin:0 0 -6px}
+.sublabel{font-size:11.5px;color:var(--g400);margin:0;line-height:1.55}
+.muted{color:var(--g500);font-size:11px;margin:0;line-height:1.5}
+.muted b{color:var(--g300);font-weight:600}
+.selname{font-size:20px;font-weight:700;color:#fff;margin:0;line-height:1.2}
+.desc{font-size:12px;color:var(--g300);margin:-6px 0 0;line-height:1.5}
+.ctl{display:grid;grid-template-columns:70px minmax(0,1fr) 84px;align-items:center;gap:10px;font-size:12px;color:var(--g300)}
+.ctl output{font:12px var(--f-mono);color:var(--blue3);text-align:right;white-space:nowrap}
+input[type=range]{width:100%;accent-color:var(--blue5);margin:0}
+.btns4{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.btn{font-size:11.5px;background:var(--g700);color:var(--g100);border:0;padding:7px 6px;border-radius:8px;font-weight:600;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:6px;transition:background .15s}
+.btn:hover{background:var(--g600)}
+.btn.go{background:#05966933;color:#a7f3d0;border:1px solid #05966977}
+.btn.go:hover{background:#05966955}
+.btn svg{width:13px;height:13px}
+.ot{font-size:10px;font-weight:700;color:var(--g400);text-transform:uppercase;letter-spacing:.05em}
+.chips{display:flex;flex-wrap:wrap;gap:5px}
+.chip{font-size:11.5px;font-weight:600;background:var(--g800);color:var(--g300);border:1px solid var(--g700);border-radius:999px;padding:4px 11px;cursor:pointer;white-space:nowrap}
+.chip:hover{border-color:var(--g600)}
+.chip[aria-pressed=true]{background:#9333ea40;border-color:var(--purple4);color:#f3e8ff}
+.chip.blue[aria-pressed=true]{background:#2563eb40;border-color:var(--blue4);color:#dbeafe}
+.chip i{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px;vertical-align:0}
+dl.stats{display:grid;grid-template-columns:1fr auto;margin:0;font-size:12px}
+dl.stats dt,dl.stats dd{padding:6px 0;border-top:1px solid rgba(55,65,81,.6);margin:0}
+dl.stats dt{color:var(--g400)}
+dl.stats dd{font-family:var(--f-mono);font-variant-numeric:tabular-nums;text-align:right;color:var(--g200);font-size:11.5px}
+dd.ok{color:var(--emerald4)}dd.mid{color:var(--amber3)}
+.tbl{width:100%;border-collapse:collapse;font:11px var(--f-mono);font-variant-numeric:tabular-nums}
+.tbl th{font:600 10px var(--f-mono);color:var(--g500);text-transform:uppercase;letter-spacing:.04em;text-align:right;padding:0 2px 5px;white-space:nowrap}
+.tbl th:first-child,.tbl td:first-child{text-align:left}
+.tbl td{padding:5px 2px 5px 6px;border-top:1px solid #1f2937;color:var(--g300);text-align:right;white-space:nowrap}
+.tbl td.nm{font-family:var(--f-sans);font-weight:600;color:var(--g200);font-size:11.5px}
+.tbl td.nm i{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px}
+.tbl td.y{color:var(--emerald4)}.tbl td.n{color:var(--rose4)}
+.tbl td.bad{color:var(--rose4)}.tbl td.good{color:var(--emerald4)}.tbl td.meh{color:var(--amber3)}
+.code{background:var(--g950);border:1px solid var(--g800);border-radius:8px;padding:8px 0;font:11.5px/1.7 var(--f-mono);color:var(--g400);overflow-x:auto}
+.code div{padding:0 12px;white-space:pre;border-left:2px solid transparent;transition:background .1s}
+.code div.on{background:#2563eb2e;color:#fff;border-left-color:var(--blue4)}
+.code div .ln{color:var(--g600);display:inline-block;width:18px}
+.grow{width:100%;height:170px;display:block;background:var(--g950);border:1px solid var(--g800);border-radius:8px}
+.tleg{display:flex;flex-wrap:wrap;gap:6px 14px;font:10.5px var(--f-mono);color:var(--g400);margin-top:-4px}
+.tleg i{display:inline-block;width:12px;height:3px;border-radius:2px;margin-right:5px;vertical-align:3px}
+.tleg i.dash{background:repeating-linear-gradient(90deg,var(--g500) 0 3px,transparent 3px 5px)!important}
+details.idea{border-top:1px solid rgba(55,65,81,.6);padding-top:8px}
+details.idea:first-of-type{border-top:0;padding-top:0}
+details.idea summary{cursor:pointer;font-size:12px;font-weight:600;color:var(--g200);list-style:none;display:flex;align-items:center;gap:8px}
+details.idea summary::-webkit-details-marker{display:none}
+details.idea summary .chev{width:11px;height:11px;transition:transform .2s;color:var(--g500)}
+details.idea[open] summary .chev{transform:rotate(90deg)}
+details.idea p{margin:8px 0 2px;font-size:11.5px;color:var(--g400);line-height:1.55}
+details.idea p b{color:var(--blue3);font-family:var(--f-mono)}
+.keys{font:10px/1.7 var(--f-mono);color:var(--g500);padding:0 4px;margin-top:-6px}
+main{flex:1;display:flex;min-width:0;background:#11182780;padding:8px}
+.vp{flex:1;position:relative;background:radial-gradient(ellipse at 50% 45%,#0b1424 0%,var(--g950) 70%);border:1px solid var(--g800);border-radius:12px;overflow:hidden;min-height:0}
+#cv{position:absolute;inset:0;display:block;width:100%;height:100%;touch-action:none}
+#cv.draw{cursor:crosshair}
+.float{position:absolute;z-index:2;background:#111827e6;-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);border:1px solid var(--g700);border-radius:8px;box-shadow:0 10px 15px -3px #00000080}
+.vp-title{top:12px;left:12px;padding:6px 12px;font-size:12px;display:flex;align-items:center;gap:8px;pointer-events:none;max-width:calc(100% - 24px)}
+.vp-title b{color:var(--g200)}
+.vp-title span{color:var(--g400)}
+.dot{width:10px;height:10px;border-radius:50%;background:var(--emerald4);flex:none;transition:background .3s}
+.dot.off{background:var(--g600)}.dot.run{background:var(--amber4)}
+.toast{top:58px;left:50%;padding:6px 12px;font-size:12px;color:var(--amber3);opacity:0;transform:translate(-50%,-4px);transition:opacity .2s,transform .2s;max-width:45%;pointer-events:none}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+.narr{left:12px;bottom:12px;padding:7px 12px;font:12px var(--f-mono);color:var(--g200);pointer-events:none;max-width:calc(100% - 24px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.narr .st{color:var(--g500);margin-right:8px}
+.insp{right:12px;top:12px;padding:7px 12px;display:flex;flex-wrap:wrap;justify-content:flex-end;gap:4px 12px;font-size:11px;color:var(--g300);pointer-events:none;max-width:calc(100% - 330px)}
+.lg{display:flex;align-items:center;gap:8px}
+.lg{gap:6px;white-space:nowrap}.lg i{width:10px;height:10px;border-radius:3px;flex:none}
+@media (max-width:820px){
+ html,body{height:auto}
+ body{overflow:auto}
+ .row{flex-direction:column;overflow:visible}
+ main{order:-1;flex:none;height:62vh;min-height:360px}
+ aside{width:100%;border-right:0;border-top:1px solid var(--g800);overflow:visible}
+ .narr{max-width:calc(100% - 24px);bottom:auto;top:50px}
+}
+@media (max-width:900px){.insp{display:none}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style></head><body>
+
+<header>
+  <div class="brand">
+    <div class="logo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 20v-3M9 20v-7M14 20v-10M19 20V5"/></svg></div>
+    <div><h1><span class="grad">Sorting Visualizer</span> <span class="badge-v">v1.0</span></h1></div>
+  </div>
+  <div class="hctl">
+    <div class="seg" role="group" aria-label="Mode"><span class="lbl">Mode</span><button id="mSingle" aria-pressed="true" title="Watch one algorithm step by step">Single</button><button id="mRace" aria-pressed="false" title="Race up to four algorithms on the same data">Race</button></div>
+    <div class="seg" role="group" aria-label="View"><span class="lbl">View</span><button data-view="bars" aria-pressed="true">Bars</button><button data-view="dots" aria-pressed="false">Dots</button><button data-view="colors" aria-pressed="false">Colors</button></div>
+    <div class="seg" role="group" aria-label="Sound"><span class="lbl">Sound</span><button id="sOff" aria-pressed="true">Off</button><button id="sOn" aria-pressed="false">On</button></div>
+    <button class="btn-clear" id="newBtn"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 3h5v5M4 20L21 3M21 16v5h-5M15 15l6 6M4 4l5 5"/></svg>New array</button>
+  </div>
+</header>
+
+<div class="row">
+  <aside>
+    <div class="stack">
+      <section class="card">
+        <div class="card-h"><span class="t"><svg class="i c-blue" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h10M4 18h6"/></svg>Algorithm</span><span class="pill" id="algPill">pick one</span></div>
+        <div id="algList" style="display:flex;flex-direction:column;gap:10px"></div>
+        <p class="selname" id="algName">Bubble sort</p>
+        <p class="desc" id="algDesc"></p>
+      </section>
+
+      <section class="card">
+        <div class="card-h"><span class="t"><svg class="i c-purple" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 20V10M10 20V4M15 20v-7M20 20v-4"/></svg>Data</span><span class="pill" id="dataPill">48 items</span></div>
+        <div class="ctl"><label for="nR">Items</label><input type="range" id="nR" min="0" max="10" step="1" value="5"><output id="nO">48</output></div>
+        <div class="chips" id="distChips"></div>
+        <p class="muted" id="drawHint">Tip: in <b>Single</b> mode, before you press Play, drag across the bars to draw your own array.</p>
+      </section>
+
+      <section class="card">
+        <div class="card-h"><span class="t"><svg class="i c-pink" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M10 8.5v7l5.5-3.5z" fill="currentColor" stroke="none"/></svg>Playback</span><span class="pill" id="stepPill">step 0 / 0</span></div>
+        <div class="btns4">
+          <button class="btn" id="resetBtn" title="Back to the start (R)"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M6 5h2v14H6zM20 5v14L9 12z"/></svg>Start</button>
+          <button class="btn" id="backBtn" title="One step back (←)"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M16 5v14L5 12z"/></svg>Back</button>
+          <button class="btn go" id="playBtn" title="Play / pause (Space)"><svg viewBox="0 0 24 24" fill="currentColor" id="playIco"><path d="M7 5v14l12-7z"/></svg><span id="playTxt">Play</span></button>
+          <button class="btn" id="fwdBtn" title="One step forward (→)">Step<svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg></button>
+        </div>
+        <div class="ctl"><label for="spdR">Speed</label><input type="range" id="spdR" min="0" max="12" step="1" value="6"><output id="spdO">60 /s</output></div>
+        <div class="ctl"><label for="scrub">Scrub</label><input type="range" id="scrub" min="0" max="1" step="1" value="0"><output id="scrubO">0%</output></div>
+        <p class="muted">One <b>step</b> is one comparison, one swap, one read or one write. In a race every algorithm gets the same number of steps per tick, so the one that needs fewest steps wins.</p>
+      </section>
+
+      <section class="card" id="codeCard">
+        <div class="card-h"><span class="t"><svg class="i c-emerald" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 7l-5 5 5 5M16 7l5 5-5 5"/></svg>Pseudocode</span><span class="pill" id="codePill"></span></div>
+        <div class="code" id="code"></div>
+      </section>
+
+      <section class="card">
+        <div class="card-h"><span class="t"><svg class="i c-amber" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 12h4l3-7 4 14 3-7h4"/></svg>Counters</span><span class="pill" id="statPill">ready</span></div>
+        <table class="tbl" id="statTbl"></table>
+        <dl class="stats">
+          <dt>Items out of place</dt><dd id="stInv">0</dd>
+          <dt>Status</dt><dd id="stStatus">ready</dd>
+        </dl>
+      </section>
+
+      <section class="card">
+        <div class="card-h"><span class="t"><svg class="i c-blue" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 20h16M4 20V4M4 16c5 0 9-3 14-12"/></svg>Complexity</span><span class="pill">Big-O</span></div>
+        <table class="tbl" id="cxTbl"></table>
+        <p class="muted"><span style="color:var(--emerald4)">Green</span> grows slowly, <span style="color:var(--amber3)">amber</span> in between, <span style="color:var(--rose4)">red</span> grows fast. <b>k</b> is the range of values, <b>d</b> the number of digits. With 3–4 algorithms the O( ) is left off to save space.</p>
+      </section>
+
+      <section class="card">
+        <div class="card-h"><span class="t"><svg class="i c-purple" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 3v18h18"/><path d="M7 16l4-4 3 3 6-7"/></svg>How it scales</span><span class="pill" id="growPill">steps vs n</span></div>
+        <canvas class="grow" id="grow"></canvas>
+        <div class="tleg" id="growLeg"></div>
+        <p class="muted">Each selected algorithm is run on fresh arrays of 8 to 256 items with the chosen pattern. Dashed lines show <b>n²</b> and <b>n log₂ n</b> for comparison.</p>
+      </section>
+
+      <section class="card">
+        <div class="card-h"><span class="t"><svg class="i c-amber" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 4h14v16H5z"/><path d="M9 9h6M9 13h6M9 17h3"/></svg>Try this</span></div>
+        <div class="chips" id="presets"></div>
+        <p class="muted" id="presetNote">Each experiment sets up the algorithms and data for you.</p>
+      </section>
+
+      <section class="card">
+        <div class="card-h"><span class="t"><svg class="i c-blue" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 18h6M10 22h4M12 2a7 7 0 0 0-4 12.7V17h8v-2.3A7 7 0 0 0 12 2z"/></svg>Key ideas</span></div>
+        <details class="idea"><summary><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M9 6l6 6l-6 6"/></svg>What an algorithm is</summary><p>An algorithm is an exact list of steps that always finishes with the right answer. Every algorithm here produces the same sorted list; they differ in <b>how many steps</b> they take and how much extra memory they use.</p></details>
+        <details class="idea"><summary><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M9 6l6 6l-6 6"/></svg>Big-O notation</summary><p>Big-O describes how the work grows as the list gets longer. Double n and an <b>O(n²)</b> sort does about 4× the work; an <b>O(n log n)</b> sort does only a bit more than 2×. For 1,000,000 items that is roughly 10¹² steps versus 2×10⁷.</p></details>
+        <details class="idea"><summary><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M9 6l6 6l-6 6"/></svg>Best, average and worst case</summary><p>The same algorithm can be fast or slow depending on the input. Insertion sort is <b>O(n)</b> on an already-sorted list but <b>O(n²)</b> on a reversed one. Quick sort is usually <b>O(n log n)</b>, but picking a bad pivot every time makes it <b>O(n²)</b>.</p></details>
+        <details class="idea"><summary><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M9 6l6 6l-6 6"/></svg>Divide and conquer</summary><p>Merge sort and quick sort split the list into smaller pieces, sort each piece, and combine them. Halving the problem over and over takes only <b>log₂ n</b> levels, which is where the "log n" comes from.</p></details>
+        <details class="idea"><summary><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M9 6l6 6l-6 6"/></svg>Stable sorting</summary><p>A sort is <b>stable</b> if items with equal values keep their original order. It matters when you sort by one thing after another, for example sorting students by name, then by grade, and wanting each grade still in name order.</p></details>
+        <details class="idea"><summary><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M9 6l6 6l-6 6"/></svg>In place vs extra memory</summary><p>An <b>in-place</b> sort only swaps items inside the list (O(1) extra memory). Merge sort, counting sort and radix sort need a second list to copy into, which costs memory but buys speed or stability.</p></details>
+        <details class="idea"><summary><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M9 6l6 6l-6 6"/></svg>Can anything beat n log n?</summary><p>Any sort that only learns about the data by comparing two items needs at least about <b>n log₂ n</b> comparisons in the worst case. Counting and radix sort get around this by never comparing: they use the values themselves as positions.</p></details>
+      </section>
+      <div class="keys">Space play/pause · ← → step · R back to start · N new array<br>1 2 3 switch view · drag the bars (Single, before playing) to draw</div>
+    </div>
+  </aside>
+
+  <main>
+    <div class="vp" id="vp">
+      <canvas id="cv" aria-label="Array being sorted"></canvas>
+      <div class="float vp-title"><i class="dot off" id="vpDot"></i><b id="vpName">Bubble sort</b><span id="vpCount"></span></div>
+      <div class="float toast" id="toast"></div>
+      <div class="float narr" id="narr"><span class="st" id="narrStep">0</span><span id="narrTxt">Press Play or Step to begin.</span></div>
+      <div class="float insp">
+        <div class="lg"><i style="background:#fbbf24"></i>comparing</div>
+        <div class="lg"><i style="background:#fb7185"></i>swap / write</div>
+        <div class="lg"><i style="background:#93c5fd"></i>reading</div>
+        <div class="lg"><i style="background:#c084fc"></i>pivot / key / min</div>
+        <div class="lg"><i style="background:#10b981"></i>in final place</div>
+        <div class="lg"><i style="background:#1e3a8a;border:1px solid #3b82f6"></i>active section</div>
+      </div>
+    </div>
+  </main>
+</div>
+
+<script>
+(()=>{
+'use strict';
+const $=s=>document.querySelector(s);
+
+/*ALGO-START*/
+const rnd=k=>Math.floor(Math.random()*k);
+function bubble(R){const a=R.a,n=a.length;
+  for(let end=n-1;end>=1;end--){let sw=false;
+    R.rng(0,end,`Pass ${n-end}: bubble the largest item up to position ${end}`,0);
+    for(let i=0;i<end;i++){if(R.cmp(i,i+1,3)>0){R.swap(i,i+1,4);sw=true}}
+    R.done(end,5);
+    if(!sw){R.note('No swaps in this pass, so the list is already sorted',6);break}}}
+function cocktail(R){const a=R.a;let lo=0,hi=a.length-1;
+  while(lo<hi){let sw=false;R.rng(lo,hi,'Forward pass: carry the largest item right',2);
+    for(let i=lo;i<hi;i++){if(R.cmp(i,i+1,3)>0){R.swap(i,i+1,3);sw=true}}
+    R.done(hi,4);hi--;if(!sw)break;sw=false;
+    R.rng(lo,hi,'Backward pass: carry the smallest item left',5);
+    for(let i=hi;i>lo;i--){if(R.cmp(i-1,i,6)>0){R.swap(i-1,i,6);sw=true}}
+    R.done(lo,7);lo++;if(!sw)break}}
+function selection(R){const a=R.a,n=a.length;
+  for(let i=0;i<n-1;i++){let m=i;R.rng(i,n-1,`Find the smallest item in a[${i}..${n-1}]`,0);R.piv(m,null,1);
+    for(let j=i+1;j<n;j++){if(R.cmp(j,m,3)<0){m=j;R.piv(m,`New smallest so far: ${a[m]}`,3)}}
+    if(m!==i)R.swap(i,m,4);R.piv(-1,null,4);R.done(i,5)}}
+function insertion(R){const a=R.a,n=a.length;
+  for(let i=1;i<n;i++){const key=a[i];R.rng(0,i,null,0);R.piv(i,`Key = ${key}: slide it left into the sorted part`,1);
+    let j=i-1;while(j>=0&&R.cmpK(j,key,3)>0){R.set(j+1,a[j],4);R.piv(j,null,5);j--}
+    if(j+1!==i)R.set(j+1,key,6);R.piv(-1,null,6)}}
+function shell(R){const a=R.a,n=a.length;let gap=n>>1;
+  while(gap>0){R.rng(-1,-1,`Gap = ${gap}: insertion sort on items ${gap} apart`,gap===n>>1?0:7);
+    for(let i=gap;i<n;i++){const key=a[i];R.piv(i,null,3);let j=i;
+      while(j>=gap&&R.cmpK(j-gap,key,4)>0){R.set(j,a[j-gap],5);j-=gap;R.piv(j,null,5)}
+      if(j!==i)R.set(j,key,6);R.piv(-1,null,6)}
+    gap>>=1}}
+function merge(R){const a=R.a;
+  const ms=(lo,hi)=>{if(lo>=hi)return;const mid=(lo+hi)>>1;ms(lo,mid);ms(mid+1,hi);
+    R.rng(lo,hi,`Merge a[${lo}..${mid}] with a[${mid+1}..${hi}]`,4);
+    const tmp=a.slice(lo,hi+1);let i=0,j=mid+1-lo;const im=mid-lo,jm=hi-lo;
+    for(let k=lo;k<=hi;k++){
+      if(i>im)R.set(k,tmp[j++],7);else if(j>jm)R.set(k,tmp[i++],7);
+      else if(R.cmpV(k,tmp[i],tmp[j],5)<=0)R.set(k,tmp[i++],6);else R.set(k,tmp[j++],6)}};
+  ms(0,a.length-1)}
+function quick(R){const a=R.a;
+  const qs=(lo,hi)=>{if(lo>hi)return;if(lo===hi){R.done(lo,1);return}
+    R.rng(lo,hi,`Partition a[${lo}..${hi}] around pivot ${a[hi]}`,0);R.piv(hi,null,2);
+    let i=lo;for(let j=lo;j<hi;j++){if(R.cmp(j,hi,5)<0){if(i!==j)R.swap(i,j,6);i++}}
+    if(i!==hi)R.swap(i,hi,7);R.piv(-1,null,7);R.done(i,7);qs(lo,i-1);qs(i+1,hi)};
+  qs(0,a.length-1)}
+function heap(R){const a=R.a,n=a.length;
+  const sift=(i,size)=>{for(;;){const l=2*i+1;if(l>=size)return;let c=l;const r=l+1;
+    if(r<size&&R.cmp(r,l,6)>0)c=r;
+    if(R.cmp(c,i,7)>0){R.swap(i,c,7);i=c}else return}};
+  R.rng(0,n-1,'Build a max-heap: every parent ≥ its two children',0);
+  for(let i=(n>>1)-1;i>=0;i--){R.piv(i,null,0);sift(i,n)}
+  R.piv(-1,null,0);
+  for(let end=n-1;end>=1;end--){R.swap(0,end,2);R.done(end,3);R.rng(0,end-1,'Largest item moved to the back; repair the heap',4);sift(0,end)}
+  R.done(0,3)}
+function counting(R){const a=R.a,n=a.length;let mx=0;for(const v of a)if(v>mx)mx=v;
+  const cnt=new Array(mx+1).fill(0);R.note('Make one tally box for every possible value',0);
+  for(let i=0;i<n;i++){cnt[R.read(i,1)]++}
+  R.note('Tallies done. Now write each value out as many times as it was counted',2);
+  let k=0;for(let v=0;v<=mx;v++)for(let c=0;c<cnt[v];c++)R.set(k++,v,5)}
+function radix(R){const a=R.a,n=a.length;let mx=0;for(const v of a)if(v>mx)mx=v;
+  const names=['ones','tens','hundreds','thousands'];let place=1,p=0;
+  while(Math.floor(mx/place)>0){R.note(`Pass ${p+1}: sort by the ${names[p]} digit`,0);
+    const cnt=new Array(10).fill(0);for(let i=0;i<n;i++){const v=R.read(i,1);cnt[Math.floor(v/place)%10]++}
+    const start=[];let s=0;for(let d=0;d<10;d++){start[d]=s;s+=cnt[d]}
+    R.note('Bucket start positions for digits 0–9: '+start.join(', '),2);
+    const out=new Array(n);for(let i=0;i<n;i++){const v=R.read(i,3);out[start[Math.floor(v/place)%10]++]=v}
+    R.note(`Copy the ${names[p]}-digit buckets back`,4);
+    for(let i=0;i<n;i++)if(a[i]!==out[i])R.set(i,out[i],4);
+    place*=10;p++}}
+function bogo(R){const a=R.a,n=a.length;
+  for(;;){let ok=true;for(let i=0;i<n-1;i++){if(R.cmp(i,i+1,2)>0){ok=false;break}}
+    if(ok)break;R.note('Not sorted. Shuffle everything and hope!',1);
+    for(let i=n-1;i>0;i--){const j=rnd(i+1);if(j!==i)R.swap(i,j,1)}}}
+
+const ALGOS={
+ bubble:{name:'Bubble sort',grp:'Simple · O(n²)',best:'n',avg:'n²',worst:'n²',space:'1',stable:1,run:bubble,
+  desc:'Walks the list comparing neighbours and swapping any pair that is out of order. Each pass carries the largest remaining item to the end, like a bubble rising.',
+  code:['for end = n−1 down to 1:','  swapped ← false','  for i = 0 to end−1:','    if a[i] > a[i+1]:','      swap a[i], a[i+1]; swapped ← true','  a[end] is now in its final place','  if not swapped: stop early']},
+ cocktail:{name:'Cocktail shaker',grp:'Simple · O(n²)',best:'n',avg:'n²',worst:'n²',space:'1',stable:1,run:cocktail,
+  desc:'Bubble sort that alternates direction: a forward pass carries the largest item right, then a backward pass carries the smallest item left.',
+  code:['lo ← 0, hi ← n−1','while lo < hi:','  for i = lo to hi−1:     (forward)','    if a[i] > a[i+1]: swap them','  hi ← hi − 1  (a[hi] is placed)','  for i = hi down to lo+1:  (backward)','    if a[i−1] > a[i]: swap them','  lo ← lo + 1  (a[lo] is placed)']},
+ selection:{name:'Selection sort',grp:'Simple · O(n²)',best:'n²',avg:'n²',worst:'n²',space:'1',stable:0,run:selection,
+  desc:'Scans the unsorted part for its smallest item and swaps it to the front. It always makes the same number of comparisons, but very few swaps.',
+  code:['for i = 0 to n−2:','  min ← i','  for j = i+1 to n−1:','    if a[j] < a[min]: min ← j','  swap a[i], a[min]','  a[i] is now in its final place']},
+ insertion:{name:'Insertion sort',grp:'Simple · O(n²)',best:'n',avg:'n²',worst:'n²',space:'1',stable:1,run:insertion,
+  desc:'Builds a sorted section on the left. Each new item (the key) slides left past larger items until it fits, like sorting a hand of cards. Very fast on nearly-sorted lists.',
+  code:['for i = 1 to n−1:','  key ← a[i]','  j ← i − 1','  while j ≥ 0 and a[j] > key:','    a[j+1] ← a[j]     (shift right)','    j ← j − 1','  a[j+1] ← key']},
+ shell:{name:'Shell sort',grp:'Efficient',best:'n log n',avg:'n^1.5',worst:'n²',space:'1',stable:0,run:shell,
+  desc:'Insertion sort on items far apart first, then closer and closer. Big early jumps move items most of the way home, so the final gap-1 pass has little left to do.',
+  code:['gap ← n / 2','while gap > 0:','  for i = gap to n−1:','    key ← a[i]; j ← i','    while j ≥ gap and a[j−gap] > key:','      a[j] ← a[j−gap]; j ← j − gap','    a[j] ← key','  gap ← gap / 2']},
+ merge:{name:'Merge sort',grp:'Efficient',best:'n log n',avg:'n log n',worst:'n log n',space:'n',stable:1,run:merge,
+  desc:'Divide and conquer: split the list in half, sort each half, then merge the two sorted halves by repeatedly taking the smaller front item. Always O(n log n).',
+  code:['mergeSort(lo, hi):','  if lo ≥ hi: return','  mid ← (lo + hi) / 2','  mergeSort(lo, mid); mergeSort(mid+1, hi)','  copy a[lo..hi] into temp','  compare the front items of both halves','  write the smaller one into a[k]','  copy any leftovers into a']},
+ quick:{name:'Quick sort',grp:'Efficient',best:'n log n',avg:'n log n',worst:'n²',space:'log n',stable:0,run:quick,
+  desc:'Picks a pivot (here, the last item) and partitions: smaller items go left, larger go right, and the pivot lands in its final place. Then it sorts each side the same way.',
+  code:['quickSort(lo, hi):','  if lo ≥ hi: return','  pivot ← a[hi]','  i ← lo','  for j = lo to hi−1:','    if a[j] < pivot:','      swap a[i], a[j]; i ← i + 1','  swap a[i], a[hi]   (pivot is placed)','  quickSort(lo, i−1); quickSort(i+1, hi)']},
+ heap:{name:'Heap sort',grp:'Efficient',best:'n log n',avg:'n log n',worst:'n log n',space:'1',stable:0,run:heap,
+  desc:'Arranges the list as a max-heap, a tree where every parent is larger than its children, so the largest item is at the front. Swap it to the back, repair the heap, repeat.',
+  code:['build a max-heap, from the bottom up','for end = n−1 down to 1:','  swap a[0], a[end]   (largest → back)','  a[end] is now in its final place','  siftDown(0, end)','siftDown(i, size):','  c ← the larger child of i','  if a[c] > a[i]: swap them; i ← c','  else: stop']},
+ counting:{name:'Counting sort',grp:'No comparisons',best:'n + k',avg:'n + k',worst:'n + k',space:'k',stable:1,run:counting,
+  desc:'Never compares two items. It tallies how many times each value appears, then writes the values back out in order. Only works when values are whole numbers in a small range.',
+  code:['make count[v] ← 0 for every value v','for i = 0 to n−1: count[a[i]] ← count[a[i]] + 1','k ← 0','for v = smallest to largest value:','  repeat count[v] times:','    a[k] ← v; k ← k + 1']},
+ radix:{name:'Radix sort',grp:'No comparisons',best:'d·n',avg:'d·n',worst:'d·n',space:'n',stable:1,run:radix,
+  desc:'Sorts by one digit at a time, starting with the ones digit, using stable bucket passes. After the last digit the whole list is sorted, still without a single comparison.',
+  code:['for each digit (ones, tens, hundreds …):','  count how many items have each digit 0–9','  work out where each digit\'s bucket starts','  place every item into its bucket, in order','  copy the buckets back into a']},
+ bogo:{name:'Bogo sort',grp:'Just for fun',best:'n',avg:'n·n!',worst:'∞',space:'1',stable:0,run:bogo,cap:20000,
+  desc:'Checks whether the list is sorted and, if not, shuffles it completely at random and tries again. A joke algorithm: hopeless for more than a handful of items.',
+  code:['while a is not sorted:','  shuffle a randomly','  (sorted means every a[i] ≤ a[i+1])']}
+};
+const STOP={};
+function record(key,base){
+  const A=ALGOS[key],a=base.slice(),ops=[],done=new Uint8Array(a.length),CAP=A.cap||400000;
+  let rlo=-1,rhi=-1,pv=-1,cost=0;
+  const chk=()=>{if(cost>=CAP)throw STOP;cost++};
+  const R={a,
+    cmp(i,j,l){chk();ops.push({k:0,i,j,l});return a[i]-a[j]},
+    cmpK(i,v,l){chk();ops.push({k:1,i,v,l});return a[i]-v},
+    cmpV(d,x,y,l){chk();ops.push({k:9,i:d,x,y,l});return x-y},
+    swap(i,j,l){chk();ops.push({k:2,i,j,l});const t=a[i];a[i]=a[j];a[j]=t},
+    set(i,v,l){chk();ops.push({k:3,i,v,o:a[i],l});a[i]=v},
+    read(i,l){chk();ops.push({k:8,i,l});return a[i]},
+    done(i,l){ops.push({k:4,i,o:done[i],l});done[i]=1},
+    rng(lo,hi,note,l){ops.push({k:5,lo,hi,olo:rlo,ohi:rhi,note,l});rlo=lo;rhi=hi},
+    piv(i,note,l){ops.push({k:6,i,o:pv,note,l});pv=i},
+    note(note,l){ops.push({k:7,note,l})}};
+  let capped=false;
+  try{A.run(R)}catch(e){if(e===STOP)capped=true;else throw e}
+  R.rng(-1,-1);R.piv(-1);
+  if(!capped){for(let i=0;i<a.length;i++)if(!done[i])R.done(i);R.note(`Sorted ✓ in ${cost.toLocaleString()} steps`)}
+  else R.note(`Gave up after ${cost.toLocaleString()} steps, still not sorted`);
+  const L=ops.length,cum=new Int32Array(L+1),cmpC=new Int32Array(L+1),wrC=new Int32Array(L+1);
+  for(let k=0;k<L;k++){const o=ops[k],t=o.k;
+    cum[k+1]=cum[k]+(t<=3||t>=8?1:0);cmpC[k+1]=cmpC[k]+(t===0||t===1||t===9?1:0);wrC[k+1]=wrC[k]+(t===2?2:t===3?1:0)}
+  return {key,ops,len:L,cum,cmpC,wrC,capped,total:cost,final:a};
+}
+function gen(dist,n){const a=Array.from({length:n},(_,i)=>i+1);
+  const shuf=()=>{for(let i=n-1;i>0;i--){const j=rnd(i+1),t=a[i];a[i]=a[j];a[j]=t}};
+  if(dist==='random')shuf();
+  else if(dist==='reversed')a.reverse();
+  else if(dist==='nearly'){const m=Math.max(1,Math.round(n/10));for(let k=0;k<m;k++){const i=rnd(n),j=Math.min(n-1,i+1+rnd(3)),t=a[i];a[i]=a[j];a[j]=t}}
+  else if(dist==='few'){for(let i=0;i<n;i++)a[i]=Math.max(1,Math.round((1+(i*4/n|0))*n/4));shuf()}
+  return a}
+/*ALGO-END*/
+
+const LANE_COL=['#60a5fa','#c084fc','#34d399','#fbbf24'];
+const SIZES=[8,12,16,24,32,48,64,96,128,192,256];
+const SPEEDS=[1,2,4,8,15,30,60,120,250,500,1000,3000,10000];
+const DISTS=[['random','Random'],['nearly','Nearly sorted'],['reversed','Reversed'],['few','Few unique'],['sorted','Sorted']];
+const GROUPS=['Simple · O(n²)','Efficient','No comparisons','Just for fun'];
+const PRESETS=[
+ {name:'n² vs n log n',mode:'race',algs:['bubble','insertion','merge','quick'],dist:'random',n:96,note:'Four algorithms, the same 96 numbers. The two O(n²) sorts fall far behind as soon as the list gets long.'},
+ {name:'Quick sort\'s bad day',mode:'single',algs:['quick'],dist:'sorted',n:64,note:'The pivot is always the last item. On a list that is already sorted, every partition is lopsided and quick sort slows to O(n²). Compare the step count with a Random list.'},
+ {name:'Insertion loves order',mode:'race',algs:['insertion','merge','quick'],dist:'nearly',n:128,note:'On a nearly-sorted list each key only slides a short way, so insertion sort beats the "fast" sorts.'},
+ {name:'Sorting without comparing',mode:'race',algs:['counting','radix','merge'],dist:'random',n:128,note:'Counting and radix sort make zero comparisons: watch the Compares column stay at 0.'},
+ {name:'Heap sort up close',mode:'single',algs:['heap'],dist:'random',n:16,note:'Step through slowly. First the list is arranged into a heap, then the largest item is swapped to the back again and again.'},
+ {name:'Merge sort up close',mode:'single',algs:['merge'],dist:'reversed',n:16,note:'The blue band shows which section is being merged. Notice the sections double in size: 2, 4, 8, 16.'},
+ {name:'Bogo sort (don\'t!)',mode:'single',algs:['bogo'],dist:'random',n:6,note:'Six items have 720 possible orders, so random shuffling needs hundreds of tries on average. Try 8 items and it usually gives up.'}
+];
+
+const cv=$('#cv'),ctx=cv.getContext('2d'),vp=$('#vp');
+const MONO='ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace';
+const SANS='ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif';
+let mode='single',view='bars',sound=false,dist='random',nIdx=5,n=48,base=gen('random',48);
+let sel=['bubble'],lanes=[],t=0,T=0,playing=false,acc=0,lastTs=0,dirty=true,spIdx=6;
+let geom=null,drawing=false,lastDrawI=-1;
+
+function makeLane(key,ci){const rec=record(key,base);
+  return {key,rec,col:LANE_COL[ci],a:base.slice(),done:new Uint8Array(base.length),lo:-1,hi:-1,pv:-1,pos:0,hl:null,narr:'',line:-1}}
+function apply(L,o){switch(o.k){
+  case 2:{const x=L.a[o.i];L.a[o.i]=L.a[o.j];L.a[o.j]=x;break}
+  case 3:L.a[o.i]=o.v;break;case 4:L.done[o.i]=1;break;
+  case 5:L.lo=o.lo;L.hi=o.hi;break;case 6:L.pv=o.i;break}}
+function undo(L,o){switch(o.k){
+  case 2:{const x=L.a[o.i];L.a[o.i]=L.a[o.j];L.a[o.j]=x;break}
+  case 3:L.a[o.i]=o.o;break;case 4:L.done[o.i]=o.o;break;
+  case 5:L.lo=o.olo;L.hi=o.ohi;break;case 6:L.pv=o.o;break}}
+const isCost=o=>o.k<=3||o.k>=8;
+function seekLane(L,tt){const c=L.rec.cum;let lo=0,hi=L.rec.len;
+  while(lo<hi){const m=(lo+hi+1)>>1;if(c[m]<=tt)lo=m;else hi=m-1}
+  const ops=L.rec.ops;
+  while(L.pos<lo)apply(L,ops[L.pos++]);
+  while(L.pos>lo)undo(L,ops[--L.pos]);
+  let note=null,line=-1,hl=null;
+  for(let k=L.pos-1;k>=0;k--){const o=ops[k];if(line<0&&o.l!=null)line=o.l;
+    if(isCost(o)){hl=o;break}if(note==null&&o.note)note=o.note}
+  L.line=line;L.fin=L.pos>=L.rec.len;L.hl=L.fin?null:hl;
+  L.narr=note||(hl?msg(L,hl):(L.pos===0?'Press Play or Step to begin.':''))}
+function rel(x,y){return x<y?'<':x>y?'>':'='}
+function msg(L,o){const a=L.a;switch(o.k){
+  case 0:return `Compare a[${o.i}] = ${a[o.i]} with a[${o.j}] = ${a[o.j]}   (${a[o.i]} ${rel(a[o.i],a[o.j])} ${a[o.j]})`;
+  case 1:return `Compare a[${o.i}] = ${a[o.i]} with key ${o.v}   (${a[o.i]} ${rel(a[o.i],o.v)} ${o.v})`;
+  case 9:return `Compare left front ${o.x} with right front ${o.y}: take ${o.x<=o.y?o.x:o.y}`;
+  case 2:return `Swap a[${o.i}] = ${a[o.j]} with a[${o.j}] = ${a[o.i]}`;
+  case 3:return `Write ${o.v} into a[${o.i}]`;
+  case 8:return `Read a[${o.i}] = ${a[o.i]}`}return ''}
+
+function rebuild(){playing=false;acc=0;
+  lanes=sel.map((k,i)=>makeLane(k,i));T=Math.max(...lanes.map(L=>L.rec.total));t=0;
+  $('#scrub').max=Math.max(1,T);seekAll();renderStatic();scheduleGrow()}
+function seekAll(){for(const L of lanes)seekLane(L,t);updateDyn();dirty=true}
+
+/* ---------- static UI ---------- */
+function buildAlgList(){const box=$('#algList');box.innerHTML='';
+  for(const g of GROUPS){const p=document.createElement('p');p.className='grp';p.textContent=g;box.appendChild(p);
+    const c=document.createElement('div');c.className='chips';
+    for(const k in ALGOS){if(ALGOS[k].grp!==g)continue;const b=document.createElement('button');b.className='chip blue';b.dataset.k=k;b.textContent=ALGOS[k].name.replace(' sort','');
+      b.onclick=()=>pickAlg(k);c.appendChild(b)}box.appendChild(c)}}
+function pickAlg(k){if(mode==='single')sel=[k];
+  else{const i=sel.indexOf(k);if(i>=0){if(sel.length>1)sel.splice(i,1);else{toast('A race needs at least one algorithm');return}}
+    else{if(sel.length>=4){toast('Up to four algorithms can race at once');return}sel.push(k)}}
+  rebuild()}
+function buildDist(){const box=$('#distChips');box.innerHTML='';
+  for(const [k,lab] of DISTS){const b=document.createElement('button');b.className='chip';b.dataset.d=k;b.textContent=lab;
+    b.onclick=()=>{dist=k;base=gen(k,n);rebuild()};box.appendChild(b)}}
+function buildPresets(){const box=$('#presets');
+  PRESETS.forEach(p=>{const b=document.createElement('button');b.className='chip';b.textContent=p.name;
+    b.onclick=()=>{setMode(p.mode,true);sel=p.algs.slice();nIdx=SIZES.indexOf(p.n);n=p.n;$('#nR').value=nIdx;dist=p.dist;base=gen(dist,n);
+      $('#presetNote').textContent=p.note;[...box.children].forEach(c=>c.setAttribute('aria-pressed',c===b));rebuild()};box.appendChild(b)})}
+const cxClass=s=>/^(1|n|log n|n \+ k|d·n|k)$/.test(s)?'good':/log/.test(s)?'good':/1\.5/.test(s)?'meh':'bad';
+function bigO(s){return s==='∞'||sel.length>2?s:'O('+s+')'}
+function renderStatic(){
+  document.querySelectorAll('#algList .chip').forEach(b=>{const i=sel.indexOf(b.dataset.k);b.setAttribute('aria-pressed',i>=0);
+    b.innerHTML=(mode==='race'&&i>=0?`<i style="background:${LANE_COL[i]}"></i>`:'')+ALGOS[b.dataset.k].name.replace(' sort','')});
+  document.querySelectorAll('#distChips .chip').forEach(b=>b.setAttribute('aria-pressed',b.dataset.d===dist));
+  const A=ALGOS[sel[0]];
+  if(mode==='single'){$('#algName').textContent=A.name;$('#algDesc').textContent=A.desc;$('#algPill').textContent='pick one'}
+  else{$('#algName').textContent='Race: '+sel.length+' algorithm'+(sel.length>1?'s':'');$('#algDesc').textContent='Tap algorithms to add or remove them (up to four). Each one sorts its own copy of the same data. '+A.name+': '+A.desc;$('#algPill').textContent=sel.length+' of 4'}
+  $('#nO').textContent=n;$('#dataPill').textContent=dist==='drawn'?`${n} items · drawn`:`${n} items`;
+  $('#vpName').textContent=mode==='single'?A.name:'Race';
+  $('#vpCount').textContent=`n = ${n} · ${dist==='drawn'?'hand-drawn':DISTS.find(d=>d[0]===dist)[1].toLowerCase()}`;
+  $('#codePill').textContent=A.name;
+  $('#code').innerHTML=A.code.map((c,i)=>`<div data-l="${i}"><span class="ln">${i+1}</span>${c.replace(/&/g,'&amp;').replace(/</g,'&lt;')}</div>`).join('');
+  const rows=[['Best','best'],['Average','avg'],['Worst','worst'],['Extra memory','space']];
+  let h='<tr><th></th>'+sel.map((k,i)=>`<th style="color:${mode==='race'?LANE_COL[i]:'var(--g500)'}">${ALGOS[k].name.replace(' sort','').replace('Cocktail shaker','Cocktail')}</th>`).join('')+'</tr>';
+  for(const [lab,f] of rows)h+=`<tr><td>${lab}</td>`+sel.map(k=>{const v=ALGOS[k][f];return `<td class="${f==='space'?(v==='1'?'good':v==='log n'?'good':'meh'):cxClass(v)}">${bigO(v)}</td>`}).join('')+'</tr>';
+  h+='<tr><td>Stable</td>'+sel.map(k=>ALGOS[k].stable?'<td class="y">yes</td>':'<td class="n">no</td>').join('')+'</tr>';
+  h+='<tr><td>In place</td>'+sel.map(k=>ALGOS[k].space==='1'||ALGOS[k].space==='log n'?'<td class="y">yes</td>':'<td class="n">no</td>').join('')+'</tr>';
+  $('#cxTbl').innerHTML=h;
+  $('#drawHint').style.opacity=mode==='single'?1:.5;
+}
+let lastLine=-2;
+function updateDyn(){
+  $('#stepPill').textContent=`step ${t.toLocaleString()} / ${T.toLocaleString()}`;
+  $('#scrub').value=t;$('#scrubO').textContent=T?Math.round(t/T*100)+'%':'0%';
+  const L0=lanes[0];
+  const line=L0.line;if(line!==lastLine){document.querySelectorAll('#code div').forEach(d=>d.classList.toggle('on',+d.dataset.l===line));lastLine=line}
+  const sorted=[...lanes].filter(L=>!L.rec.capped).sort((a,b)=>a.rec.total-b.rec.total);
+  let h='<tr><th>Algorithm</th><th>Compares</th><th>Writes</th><th>Steps</th></tr>';
+  lanes.forEach(L=>{const p=L.pos;h+=`<tr><td class="nm"><i style="background:${mode==='race'?L.col:'var(--blue4)'}"></i>${ALGOS[L.key].name.replace(' sort','').replace('Cocktail shaker','Cocktail')}</td><td>${L.rec.cmpC[p].toLocaleString()}</td><td>${L.rec.wrC[p].toLocaleString()}</td><td style="color:${L.fin?(L.rec.capped?'var(--rose4)':'var(--emerald4)'):'var(--g200)'}">${L.rec.cum[p].toLocaleString()}</td></tr>`});
+  $('#statTbl').innerHTML=h;
+  let inv=0;for(let i=0;i<L0.a.length;i++)if(L0.a[i]!==L0.rec.final[i])inv++;
+  if(L0.rec.capped){inv=0;const s=[...L0.a].sort((x,y)=>x-y);for(let i=0;i<s.length;i++)if(s[i]!==L0.a[i])inv++}
+  $('#stInv').textContent=`${inv} of ${n}`+(mode==='race'?` (${ALGOS[L0.key].name.replace(' sort','')})`:'');
+  const allFin=lanes.every(L=>L.fin);
+  let st=t===0?'ready':allFin?'finished':playing?'running':'paused';
+  if(allFin&&lanes.some(L=>L.rec.capped))st=lanes.length===1?'gave up':'finished';
+  const dd=$('#stStatus');dd.textContent=allFin&&mode==='race'&&sorted.length?`${ALGOS[sorted[0].key].name} wins`:st;dd.className=allFin?'ok':playing?'mid':'';
+  $('#statPill').textContent=st;$('#statPill').className='pill'+(allFin?' hi':'');
+  $('#vpDot').className='dot'+(t===0?' off':allFin?'':' run');
+  $('#narr').hidden=mode!=='single';
+  $('#narrStep').textContent=t.toLocaleString();$('#narrTxt').textContent=L0.narr;
+  $('#playTxt').textContent=playing?'Pause':(t>=T&&T>0?'Replay':'Play');
+  $('#playIco').innerHTML=playing?'<path d="M6 5h4v14H6zM14 5h4v14h-4z"/>':'<path d="M7 5v14l12-7z"/>';
+  cv.classList.toggle('draw',canDraw());
+}
+function setMode(m,quiet){if(m===mode)return;mode=m;
+  $('#mSingle').setAttribute('aria-pressed',m==='single');$('#mRace').setAttribute('aria-pressed',m==='race');
+  if(quiet)return;
+  if(m==='single')sel=[sel[0]];else if(sel.length===1)sel.push(sel[0]==='quick'?'merge':'quick');
+  rebuild()}
+
+/* ---------- drawing ---------- */
+function fit(){const r=vp.getBoundingClientRect(),d=devicePixelRatio||1;cv.width=Math.round(r.width*d);cv.height=Math.round(r.height*d);ctx.setTransform(d,0,0,d,0,0);dirty=true}
+function baseCol(v){return `hsl(217,${58}%,${26+34*v/n}%)`}
+function hue(v){return `hsl(${Math.round((v-1)/Math.max(1,n-1)*300)},78%,58%)`}
+function draw(){
+  const W=cv.clientWidth,H=cv.clientHeight;ctx.clearRect(0,0,W,H);
+  const race=mode==='race',padX=16,top=legendBottom()+10,bot=race?14:52;
+  const nl=lanes.length,gap=race?14:0,lh=(H-top-bot-gap*(nl-1))/nl;
+  const rank=[...lanes].filter(L=>!L.rec.capped).sort((a,b)=>a.rec.total-b.rec.total);
+  lanes.forEach((L,li)=>{let y0=top+li*(lh+gap),h=lh;
+    if(race){ctx.font=`600 12px ${SANS}`;ctx.textBaseline='middle';ctx.fillStyle=L.col;ctx.beginPath();ctx.arc(padX+5,y0+8,4.5,0,7);ctx.fill();
+      ctx.fillStyle='#e5e7eb';const nm=ALGOS[L.key].name;ctx.fillText(nm,padX+16,y0+8);
+      let s=`${L.rec.cum[L.pos].toLocaleString()} steps`;
+      if(L.fin){const r=rank.indexOf(L);s+=L.rec.capped?'  ·  gave up':`  ·  finished #${r+1}`}
+      const sx=padX+28+measure(nm);
+      ctx.font=`11px ${MONO}`;ctx.fillStyle=L.fin?(L.rec.capped?'#fb7185':'#34d399'):'#9ca3af';ctx.fillText(s,sx,y0+8);
+      if(!L.fin&&L.pos>0){const x=sx+ctx.measureText(s).width+24;if(x<W-120){ctx.fillStyle='#6b7280';ctx.fillText(clip(L.narr,W-padX-x),x,y0+8)}}
+      y0+=20;h-=20}
+    drawLane(L,padX,y0,W-padX*2,h);if(li===0)geom={x0:padX,y0,w:W-padX*2,h}});
+  if(!race&&canDraw()&&t===0&&!drawing){}
+}
+function legendBottom(){const a=document.querySelector('.insp'),b=document.querySelector('.vp-title'),v=vp.getBoundingClientRect();let m=0;for(const e of [a,b])if(e&&e.offsetParent){const r=e.getBoundingClientRect();m=Math.max(m,r.bottom-v.top)}return Math.max(44,m)}
+function measure(s){ctx.save();ctx.font=`600 12px ${SANS}`;const w=ctx.measureText(s).width;ctx.restore();return w}
+function clip(s,w){ctx.font=`11px ${MONO}`;if(ctx.measureText(s).width<=w)return s;while(s.length>3&&ctx.measureText(s+'…').width>w)s=s.slice(0,-1);return s+'…'}
+function drawLane(L,x0,y0,w,h){const a=L.a,N=a.length,bw=w/N,g=bw>7?2:bw>3.5?1:0;
+  ctx.fillStyle='#0b1220';ctx.fillRect(x0,y0,w,h);
+  if(L.lo>=0){ctx.fillStyle='#1e3a8a55';ctx.fillRect(x0+L.lo*bw,y0,(L.hi-L.lo+1)*bw,h);ctx.fillStyle='#3b82f6';ctx.fillRect(x0+L.lo*bw,y0,(L.hi-L.lo+1)*bw,2)}
+  const hl=L.hl,mark=new Map();
+  if(hl){const c=(hl.k===0||hl.k===1||hl.k===9)?'#fbbf24':hl.k===8?'#93c5fd':'#fb7185';mark.set(hl.i,c);if(hl.k===0||hl.k===2)mark.set(hl.j,c)}
+  const sh=h-6;
+  for(let i=0;i<N;i++){const v=a[i],x=x0+i*bw;let col=mark.get(i);const isPv=i===L.pv&&!L.fin;
+    if(view==='colors'){ctx.fillStyle=hue(v);ctx.fillRect(x,y0+4,Math.max(1,bw-(g?1:0)),h-4);
+      if(col||isPv){ctx.fillStyle=col||'#c084fc';ctx.fillRect(x,y0-2,Math.max(2,bw-(g?1:0)),6);ctx.strokeStyle=col||'#c084fc';ctx.lineWidth=Math.max(2,Math.min(4,bw/4));ctx.strokeRect(x+0.5,y0+4.5,Math.max(1,bw-1-(g?1:0)),h-5)}
+      continue}
+    if(!col)col=isPv?'#c084fc':L.done[i]?'#10b981':baseCol(v);
+    const bh=Math.max(2,v/n*sh);
+    if(view==='bars'){ctx.fillStyle=col;ctx.fillRect(x+g/2,y0+h-bh,Math.max(1,bw-g),bh)}
+    else{const r=Math.max(1.5,Math.min(6,bw*0.42));ctx.fillStyle=col;ctx.beginPath();ctx.arc(x+bw/2,y0+h-bh+r,r,0,7);ctx.fill();
+      if(mark.has(i)||isPv){ctx.strokeStyle=col;ctx.globalAlpha=.35;ctx.lineWidth=Math.max(1,bw*0.3);ctx.beginPath();ctx.moveTo(x+bw/2,y0+h);ctx.lineTo(x+bw/2,y0+h-bh+r);ctx.stroke();ctx.globalAlpha=1}}}
+  if(N<=32&&view!=='colors'){ctx.font=`${N<=16?11:9.5}px ${MONO}`;ctx.textAlign='center';ctx.textBaseline='bottom';
+    for(let i=0;i<N;i++){const bh=Math.max(2,a[i]/n*sh);const yy=y0+h-bh-3;ctx.fillStyle='#9ca3af';if(yy>y0+12)ctx.fillText(a[i],x0+i*bw+bw/2,yy)}
+    ctx.textAlign='left'}
+}
+
+/* ---------- growth chart ---------- */
+let growTimer=0,growData=[];
+function scheduleGrow(){clearTimeout(growTimer);growTimer=setTimeout(computeGrow,80)}
+function computeGrow(){const ns=[8,16,32,64,128,256],d=dist==='drawn'?'random':dist;
+  growData=sel.map((k,i)=>{if(k==='bogo')return {k,col:mode==='race'?LANE_COL[i]:'#60a5fa',skip:true};
+    const pts=ns.map(nn=>{const reps=d==='random'||d==='nearly'||d==='few'?3:1;let s=0;for(let r=0;r<reps;r++)s+=record(k,gen(d,nn)).total;return [nn,s/reps]});
+    return {k,col:mode==='race'?LANE_COL[i]:'#60a5fa',pts}});
+  drawGrow()}
+function fmtK(v){return v>=1e6?(v/1e6).toFixed(v>=1e7?0:1)+'M':v>=1e3?(v/1e3).toFixed(v>=1e4?0:1)+'k':Math.round(v)+''}
+function drawGrow(){const c=$('#grow'),d=devicePixelRatio||1,W=c.clientWidth,H=c.clientHeight;if(!W)return;
+  c.width=W*d;c.height=H*d;const g=c.getContext('2d');g.setTransform(d,0,0,d,0,0);g.clearRect(0,0,W,H);
+  const pl=38,pr=10,pt=10,pb=20,cw=W-pl-pr,ch=H-pt-pb;
+  let ym=10;for(const s of growData)if(s.pts)for(const p of s.pts)ym=Math.max(ym,p[1]);ym*=1.1;
+  const X=x=>pl+x/256*cw,Y=y=>pt+ch-y/ym*ch;
+  g.font=`9.5px ${MONO}`;g.textBaseline='middle';
+  for(let k=0;k<=4;k++){const v=ym*k/4,y=Y(v);g.strokeStyle='#1f2937';g.lineWidth=1;g.beginPath();g.moveTo(pl,y);g.lineTo(W-pr,y);g.stroke();g.fillStyle='#6b7280';g.textAlign='right';g.fillText(fmtK(v),pl-5,y)}
+  g.textAlign='center';g.textBaseline='top';for(const x of [0,64,128,192,256]){g.fillStyle='#6b7280';g.fillText(x,X(x),H-pb+5)}
+  g.save();g.beginPath();g.rect(pl,pt,cw,ch);g.clip();
+  const refs=[['n²',x=>x*x],['n log₂ n',x=>x*Math.log2(Math.max(1,x))]];
+  g.setLineDash([3,3]);g.strokeStyle='#6b7280';g.lineWidth=1.2;g.textAlign='left';g.textBaseline='bottom';
+  for(const [lab,f] of refs){g.beginPath();let lx=0,ly=0;for(let x=1;x<=256;x+=2){const y=f(x);g.lineTo(X(x),Y(y));if(y<=ym){lx=x;ly=y}}g.stroke();
+    if(lx){g.fillStyle='#9ca3af';const tw=g.measureText(lab).width;
+      if(lx<250){g.textBaseline='top';g.fillText(lab,Math.min(X(lx)+5,W-pr-tw-2),Y(ly)+2);g.textBaseline='bottom'}
+      else g.fillText(lab,W-pr-tw-4,Y(ly)-4)}}
+  g.setLineDash([]);
+  for(const s of growData){if(!s.pts)continue;g.strokeStyle=s.col;g.lineWidth=2;g.beginPath();s.pts.forEach(([x,y],i)=>i?g.lineTo(X(x),Y(y)):g.moveTo(X(x),Y(y)));g.stroke();
+    g.fillStyle=s.col;for(const [x,y] of s.pts){g.beginPath();g.arc(X(x),Y(y),2.6,0,7);g.fill()}}
+  g.restore();
+  $('#growLeg').innerHTML=growData.map(s=>`<span><i style="background:${s.col}"></i>${ALGOS[s.k].name.replace(' sort','')}${s.skip?' (too slow to measure)':''}: ${s.pts?fmtK(s.pts[s.pts.length-1][1])+' @256':'—'}</span>`).join('')+'<span><i class="dash"></i>reference</span>';
+  $('#growPill').textContent=(dist==='drawn'?'random':DISTS.find(x=>x[0]===dist)[1].toLowerCase())+' data';
+}
+
+/* ---------- playback ---------- */
+function setT(v){t=Math.max(0,Math.min(T,v));seekAll();beep()}
+function play(){if(playing){playing=false;updateDyn();return}if(t>=T)setT(0);playing=true;acc=0;lastTs=performance.now();updateDyn()}
+function loop(ts){const dt=Math.min(0.1,(ts-lastTs)/1000);lastTs=ts;
+  if(playing){acc+=dt*SPEEDS[spIdx];const adv=Math.floor(acc);if(adv>0){acc-=adv;t=Math.min(T,t+adv);seekAll();beep();if(t>=T){playing=false;updateDyn();done()}}}
+  if(dirty){dirty=false;draw()}requestAnimationFrame(loop)}
+function done(){const L=lanes[0];if(mode==='single'){toast(L.rec.capped?'Bogo sort gave up':'Sorted!');}else{const w=[...lanes].filter(x=>!x.rec.capped).sort((a,b)=>a.rec.total-b.rec.total)[0];if(w)toast(ALGOS[w.key].name+' wins');}
+  if(sound&&actx){[0,1,2].forEach(i=>tone(440*Math.pow(1.26,i),actx.currentTime+i*0.07,.15))}}
+
+/* ---------- sound ---------- */
+let actx=null,lastBeep=0;
+function tone(f,at,dur){const o=actx.createOscillator(),g=actx.createGain();o.type='triangle';o.frequency.value=f;
+  g.gain.setValueAtTime(0.0001,at);g.gain.exponentialRampToValueAtTime(0.07,at+0.006);g.gain.exponentialRampToValueAtTime(0.0001,at+dur);
+  o.connect(g).connect(actx.destination);o.start(at);o.stop(at+dur+0.02)}
+function beep(){if(!sound||!actx)return;const L=lanes[0];if(!L.hl)return;const now=actx.currentTime;if(now-lastBeep<0.028)return;lastBeep=now;
+  tone(160+L.a[L.hl.i]/n*1100,now,0.08)}
+
+/* ---------- draw your own ---------- */
+function canDraw(){return mode==='single'&&t===0&&!playing&&view!=='colors'}
+function drawAt(e){if(!geom)return;const r=cv.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;
+  const i=Math.max(0,Math.min(n-1,Math.floor((x-geom.x0)/geom.w*n)));
+  const v=Math.max(1,Math.min(n,Math.round((geom.y0+geom.h-y)/(geom.h-6)*n)));
+  const from=lastDrawI<0?i:lastDrawI,step=i>=from?1:-1;
+  for(let k=from;k!==i+step;k+=step){base[k]=v;lanes[0].a[k]=v}lastDrawI=i;dirty=true}
+cv.addEventListener('pointerdown',e=>{if(!canDraw()){if(mode==='single'&&t>0&&!playing)toast('Press Start (R) to draw your own array');return}
+  drawing=true;lastDrawI=-1;cv.setPointerCapture(e.pointerId);drawAt(e)});
+cv.addEventListener('pointermove',e=>{if(drawing)drawAt(e)});
+const endDraw=()=>{if(!drawing)return;drawing=false;dist='drawn';rebuild()};
+cv.addEventListener('pointerup',endDraw);cv.addEventListener('pointercancel',endDraw);
+
+/* ---------- toast ---------- */
+let tT=0;function toast(s){const el=$('#toast');el.textContent=s;el.classList.add('show');clearTimeout(tT);tT=setTimeout(()=>el.classList.remove('show'),1800)}
+
+/* ---------- wiring ---------- */
+$('#mSingle').onclick=()=>setMode('single');$('#mRace').onclick=()=>setMode('race');
+document.querySelectorAll('[data-view]').forEach(b=>b.onclick=()=>setView(b.dataset.view));
+function setView(v){view=v;document.querySelectorAll('[data-view]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.view===v));dirty=true;updateDyn()}
+$('#sOff').onclick=()=>{sound=false;$('#sOff').setAttribute('aria-pressed',true);$('#sOn').setAttribute('aria-pressed',false)};
+$('#sOn').onclick=()=>{sound=true;$('#sOn').setAttribute('aria-pressed',true);$('#sOff').setAttribute('aria-pressed',false);
+  try{if(!actx)actx=new (window.AudioContext||window.webkitAudioContext)();actx.resume()}catch(e){sound=false;toast('Sound is not available here')}};
+const newArr=()=>{if(dist==='drawn')dist='random';base=gen(dist,n);rebuild();toast('New '+DISTS.find(d=>d[0]===dist)[1].toLowerCase()+' array')};
+$('#newBtn').onclick=newArr;
+$('#nR').oninput=e=>{nIdx=+e.target.value;n=SIZES[nIdx];if(dist==='drawn')dist='random';base=gen(dist,n);rebuild()};
+$('#spdR').oninput=e=>{spIdx=+e.target.value;const s=SPEEDS[spIdx];$('#spdO').textContent=(s>=1000?s/1000+'k':s)+' /s'};
+$('#scrub').oninput=e=>{playing=false;setT(+e.target.value)};
+$('#playBtn').onclick=play;
+$('#fwdBtn').onclick=()=>{playing=false;setT(t+1)};
+$('#backBtn').onclick=()=>{playing=false;setT(t-1)};
+$('#resetBtn').onclick=()=>{playing=false;setT(0)};
+document.addEventListener('keydown',e=>{const tag=e.target.tagName;
+  if(e.key===' '){if(tag==='BUTTON')return;e.preventDefault();play()}
+  else if(tag==='INPUT')return;
+  else if(e.key==='ArrowRight'){e.preventDefault();playing=false;setT(t+1)}
+  else if(e.key==='ArrowLeft'){e.preventDefault();playing=false;setT(t-1)}
+  else if(e.key==='r'||e.key==='R'){playing=false;setT(0)}
+  else if(e.key==='n'||e.key==='N')newArr();
+  else if(e.key==='1')setView('bars');else if(e.key==='2')setView('dots');else if(e.key==='3')setView('colors')});
+new ResizeObserver(fit).observe(vp);
+new ResizeObserver(()=>drawGrow()).observe($('#grow'));
+buildAlgList();buildDist();buildPresets();fit();rebuild();
+requestAnimationFrame(ts=>{lastTs=ts;loop(ts)});
+})();
+</script>
+</body></html>

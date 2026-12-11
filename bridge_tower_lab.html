@@ -82,6 +82,8 @@ input[type=range]{width:100%;accent-color:var(--blue5);margin:0}
 .btn.solo{grid-column:span 2}
 .btn.go{background:var(--emerald6);color:#fff;font-size:13px;padding:10px 8px}
 .btn.go:hover{background:var(--emerald5)}
+.btn.go.fire{background:#b45309}
+.btn.go.fire:hover{background:#d97706}
 .btn.go.stop{background:var(--rose6)}
 .btn.go.stop:hover{background:#f43f5e}
 .lawbox{background:var(--g950);border:1px solid var(--g800);border-radius:8px;padding:10px 12px;display:flex;flex-direction:column;gap:6px}
@@ -104,10 +106,19 @@ input[type=range]{width:100%;accent-color:var(--blue5);margin:0}
 .chip{font-size:11.5px;font-weight:600;background:var(--g800);color:var(--g300);border:1px solid var(--g700);border-radius:999px;padding:4px 10px;cursor:pointer;white-space:nowrap}
 .chip:hover{border-color:var(--g600)}
 .chip[aria-pressed=true]{background:#9333ea40;border-color:var(--purple4);color:#f3e8ff}
+.chip .sw{display:inline-block;width:12px;height:6px;border-radius:2px;margin-right:6px;vertical-align:middle}
+.chip:disabled{opacity:.35;cursor:not-allowed}
 .chip .sub{color:var(--g500);font-weight:500;margin-left:2px}
 .eq{display:grid;gap:5px;font:11.5px/1.5 var(--f-mono);color:var(--g300)}
 .eq div{display:flex;justify-content:space-between;gap:10px}
 .eq span{color:var(--g500);font-family:var(--f-sans);font-size:11px;text-align:right}
+.ftab{background:var(--g950);border:1px solid var(--g800);border-radius:8px;padding:8px 10px;display:flex;flex-direction:column;gap:4px}
+.ftab .fh{font:600 9.5px var(--f-mono);color:var(--g500);text-transform:uppercase;letter-spacing:.07em}
+.frow{display:grid;grid-template-columns:10px minmax(0,1fr) auto;gap:8px;align-items:center;font-size:11.5px;color:var(--g300)}
+.frow i{width:10px;height:3px;border-radius:2px}
+.frow b{font:600 11px var(--f-mono);color:var(--g100);font-variant-numeric:tabular-nums;white-space:nowrap}
+.fsum{font:11px/1.45 var(--f-mono);margin-top:4px;padding-top:6px;border-top:1px dashed var(--g700);color:var(--g300)}
+.fsum.ok{color:var(--emerald4)}.fsum.warn{color:var(--amber3)}
 .log{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:4px;max-height:230px;overflow:auto;font-size:11.5px}
 .log li{display:grid;grid-template-columns:42px minmax(0,1fr);gap:8px;padding:5px 8px;background:var(--g950);border:1px solid var(--g800);border-radius:6px;line-height:1.45;color:var(--g300)}
 .log li .tt{font:600 10.5px var(--f-mono);color:var(--g500);padding-top:1px}
@@ -161,7 +172,7 @@ main{flex:1;display:flex;min-width:0;background:#11182780;padding:8px}
 <header>
   <div class="brand">
     <div class="logo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 16h20"/><path d="M3 16l3-6 3 6 3-6 3 6 3-6 3 6"/><path d="M6 10h12"/><path d="M4 20v-4M20 20v-4"/></svg></div>
-    <div><h1><span class="grad">Bridge &amp; Tower Lab</span> <span class="badge-v">v1.4</span></h1></div>
+    <div><h1><span class="grad">Bridge &amp; Tower Lab</span> <span class="badge-v">v1.8</span></h1></div>
   </div>
   <div class="hctl">
     <div class="seg" role="group" aria-label="Simulation speed"><span class="lbl">Motion</span><button data-sp="0" aria-pressed="false" title="Pause">❚❚</button><button data-sp="0.25" aria-pressed="false">¼×</button><button data-sp="1" aria-pressed="true">1×</button></div>
@@ -203,6 +214,8 @@ main{flex:1;display:flex;min-width:0;background:#11182780;padding:8px}
           <button class="part" data-tool="anchor" aria-pressed="false"><svg viewBox="0 0 40 24" fill="none" stroke="#fbbf24" stroke-width="1.5" stroke-linejoin="round"><circle cx="20" cy="6" r="2.5" fill="#fbbf24"/><path d="M20 8l-7 10h14z"/><path d="M9 20.5h22M12 23l2-2.5M17 23l2-2.5M22 23l2-2.5M27 23l2-2.5" stroke-linecap="round"/></svg>Anchor</button>
           <button class="part" data-tool="erase" aria-pressed="false"><svg viewBox="0 0 40 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"><path d="M11 17l10-12 9 7.5-8 8.5h-7z"/><path d="M16 11l8.5 7"/><path d="M8 22h24" stroke-linecap="round"/></svg>Erase</button>
         </div>
+        <div style="font:600 10px var(--f-mono);color:var(--g500);text-transform:uppercase;letter-spacing:.08em;margin:0 0 -6px">More materials</div>
+        <div class="chips" id="moreMats"><button class="chip" data-tool="glulam" aria-pressed="false"><i class="sw" style="background:#dcaa6c"></i>Glulam</button><button class="chip" data-tool="aluminum" aria-pressed="false"><i class="sw" style="background:#d6dbe2"></i>Aluminum</button><button class="chip" data-tool="carbon" aria-pressed="false"><i class="sw" style="background:#3f3f46;box-shadow:inset 0 0 0 1px #2dd4bf"></i>Carbon fiber</button><button class="chip" data-tool="masonry" aria-pressed="false"><i class="sw" style="background:#b8a48a"></i>Stone</button><button class="chip" data-tool="rope" aria-pressed="false"><i class="sw" style="background:#d9b26a;height:3px"></i>Rope</button></div>
         <div class="ctl amber" id="newWRow"><label for="newW">New weight</label><input type="range" id="newW" min="100" max="10000" step="100" value="1000"><output id="oNewW">1 t</output></div>
         <div class="btns2"><button class="btn" id="snapBtn" aria-pressed="true">Snap to 0.5 m grid</button><button class="btn" id="fitBtn">Fit view</button></div>
         <p class="muted" id="toolHelp"></p>
@@ -212,11 +225,16 @@ main{flex:1;display:flex;min-width:0;background:#11182780;padding:8px}
 
       <section class="card">
         <div class="card-h"><span class="t"><svg class="i c-emerald" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3h6M10 3v6L4 20h16L14 9V3"/></svg>Load test</span><span class="pill idle" id="testPill">building</span></div>
-        <div class="seg wide" role="group" aria-label="Test type"><button data-test="truck" aria-pressed="true">Truck</button><button data-test="weights" aria-pressed="false">Weights</button><button data-test="ramp" aria-pressed="false">Ramp to failure</button></div>
-        <div class="ctl" id="truckRow"><label for="truckM">Truck</label><input type="range" id="truckM" min="0.5" max="20" step="0.5" value="3"><output id="oTruck">3 t</output></div>
+        <div class="seg wide" role="group" aria-label="Test type"><button data-test="truck" aria-pressed="true">Vehicles</button><button data-test="weights" aria-pressed="false">Weights</button><button data-test="ramp" aria-pressed="false">Ramp to failure</button></div>
+        <div id="truckRow" style="display:flex;flex-direction:column;gap:10px">
+          <div class="chips" id="vehChips"><button class="chip" data-veh="car">Car</button><button class="chip" data-veh="truck" aria-pressed="true">Truck</button><button class="chip" data-veh="bus">Bus</button><button class="chip" data-veh="semi">Semi truck</button><button class="chip" data-veh="convoy">Car convoy ×3</button></div>
+          <div class="ctl"><label for="truckM" id="truckML">Mass</label><input type="range" id="truckM" min="0.5" max="40" step="0.5" value="3"><output id="oTruck">3 t</output></div>
+          <div class="ctl"><label for="vSpeed">Speed</label><input type="range" id="vSpeed" min="1" max="20" step="1" value="4"><output id="oSpeed">4 m/s</output></div>
+        </div>
         <div class="ctl pink"><label for="wind">Wind</label><input type="range" id="wind" min="0" max="50" step="1" value="0"><output id="oWind">calm</output></div>
         <div class="ctl pink"><label for="quake">Quake</label><input type="range" id="quake" min="0" max="0.2" step="0.01" value="0"><output id="oQuake">none</output></div>
         <div class="seg wide" role="group" aria-label="Deflection exaggeration"><span class="lbl">Show sag</span><button data-defl="1" aria-pressed="true">true size</button><button data-defl="10" aria-pressed="false">×10</button><button data-defl="50" aria-pressed="false">×50</button></div>
+        <div class="seg wide" role="group" aria-label="Force arrows"><span class="lbl">Arrows</span><button data-arr="off" aria-pressed="false">Off</button><button data-arr="sel" aria-pressed="true">Selected joint</button><button data-arr="all" aria-pressed="false">All joints</button></div>
         <button class="btn go" id="runBtn">▶ Run test</button>
         <div class="lawbox">
           <div class="big idle" id="tStatus">Ready to test</div>
@@ -229,6 +247,21 @@ main{flex:1;display:flex;min-width:0;background:#11182780;padding:8px}
           <div class="ubar" title="Highest member use"><i id="tBar"></i></div>
         </div>
         <p class="muted" id="testHelp"></p>
+      </section>
+
+      <section class="card" id="catCard">
+        <div class="card-h"><span class="t"><svg class="i c-amber" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 20h12M5 20l4-8 4 8"/><path d="M9 12L19 5"/><circle cx="19.5" cy="4.5" r="2"/></svg>Catapult</span><span class="pill idle" id="catPill">off</span></div>
+        <button class="btn" id="catToggle" aria-pressed="false">Show catapult</button>
+        <div id="catBody" hidden style="display:flex;flex-direction:column;gap:12px">
+        <div class="seg wide" role="group" aria-label="Catapult side"><button data-cs="L" aria-pressed="true">Fire from left</button><button data-cs="R" aria-pressed="false">Fire from right</button></div>
+        <div class="ctl amber"><label for="rockM">Rock mass</label><input type="range" id="rockM" min="50" max="3000" step="50" value="400"><output id="oRockM">400 kg</output></div>
+        <div class="ctl amber"><label for="rockV">Launch speed</label><input type="range" id="rockV" min="5" max="45" step="1" value="13"><output id="oRockV">13 m/s</output></div>
+        <div class="ctl amber"><label for="rockA">Angle</label><input type="range" id="rockA" min="5" max="80" step="1" value="30"><output id="oRockA">30°</output></div>
+        <div class="ctl"><label for="catD">Distance</label><input type="range" id="catD" min="4" max="30" step="1" value="10"><output id="oCatD">10 m</output></div>
+        <div class="lawbox"><div class="lawrow"><span>Launch energy  ½·m·v²</span><b class="am" id="catE">—</b></div><div class="lawrow"><span>Rock diameter</span><b class="wh" id="catR">—</b></div></div>
+        <button class="btn go fire" id="fireBtn">Fire rock</button>
+        <p class="muted">The dashed arc shows the aim (it ignores anything in the way). Firing starts a test if one isn't running. Rocks are solid: they bounce off, rest on, or smash through members. Press <b>F</b> to fire again.</p>
+        </div>
       </section>
 
       <section class="card" id="logCard" hidden>
@@ -250,13 +283,13 @@ main{flex:1;display:flex;min-width:0;background:#11182780;padding:8px}
           <div>P_cr = π²·E·I / L²<span>Euler buckling load</span></div>
           <div>M = E·I·κ<span>bending moment from curvature κ</span></div>
           <div>use = |F|/F_cap + |M|/M_cap<span>member breaks above 100%</span></div>
-          <div>ΣFx = 0,  ΣFy = 0<span>at every joint, when at rest</span></div>
+          <div>ΣFx = 0,  ΣFy = 0<span>at every joint at rest — see the arrows</span></div>
           <div>m + r ≥ 2j<span>pin = 2, footing = 3; a continuous joint adds 1 to m</span></div>
           <div>q = ½·ρ·v²·C_d<span>wind pressure on a 0.3 m-wide face</span></div>
         </div>
         <p class="muted">Every joint you place is a <b>pin</b>: it lets members rotate freely, which is why a square folds into a parallelogram while a <b>triangle</b> holds its shape. Members themselves are simulated as chains of ~1 m pieces with bending stiffness, so a long beam <b>sags</b> under its own weight and bends under loads placed along it. <b class="c-rose">Red</b> = pulled (tension), <b class="c-blue">blue</b> = pushed (compression), <b class="c-amber">amber</b> = mostly bending. Long members in compression bow sideways and <b>buckle</b> well below their crushing strength. Cables are treated as straight, tight lines that carry tension only and go slack (dashed) when pushed. When you attach a member to the <b>middle of a beam</b>, a new joint (green square) is made there and the beam stays <b>continuous</b> through it, so it still resists bending; use “Make it a hinge” to cut that continuity. <b>Concrete pillars</b> are the other exception to pinned joints: where a pillar meets the ground its <b>footing</b> grips it rigidly, so the base resists bending like a tree trunk.</p>
       </section>
-      <p class="keys">Drag empty space to pan · scroll or pinch to zoom<br>1–9 pick tools · Space runs/resets · Ctrl+Z undo · Del removes · Esc ends a chain</p>
+      <p class="keys">Drag empty space to pan · scroll or pinch to zoom<br>1–9 pick tools · Space runs/resets · F fires the catapult · Ctrl+Z undo · Del removes · Esc ends a chain</p>
     </div>
   </aside>
 
@@ -275,6 +308,7 @@ main{flex:1;display:flex;min-width:0;background:#11182780;padding:8px}
         <div class="lg"><i style="background:#8fa3bf"></i>Steel beam</div>
         <div class="lg"><i style="background:#c084fc;height:2px"></i>Cable</div>
         <div class="lg"><i style="background:#a8a29e;height:7px"></i>Concrete pillar</div>
+        <div class="lg"><i style="background:linear-gradient(to right,#dcaa6c 0 20%,#d6dbe2 20% 40%,#3f3f46 40% 60%,#b8a48a 60% 80%,#d9b26a 80%)"></i>Glulam · aluminum · carbon · stone · rope</div>
         <div class="lg"><i class="an"></i>Anchor (pinned to ground)</div>
         <div class="lg"><i style="width:10px;height:10px;margin:0 4px;background:#111827;box-shadow:inset 0 0 0 2px #34d399"></i>Continuous joint (beam passes through)</div>
         <div class="lg"><i style="background:#57534e;height:6px;box-shadow:inset 0 0 0 1px #a8a29e"></i>Footing (grips pillar rigidly)</div>
@@ -282,6 +316,9 @@ main{flex:1;display:flex;min-width:0;background:#11182780;padding:8px}
         <div class="sbar"></div>
         <div class="sbl"><span>push 100%</span><span>0</span><span>pull 100%</span></div>
         <div class="lg"><i style="background:linear-gradient(to right,#6b7280,#fbbf24)"></i>Mostly bending</div>
+        <span class="ot" style="margin-top:4px">Force arrows (test)</span>
+        <div class="lg"><span style="color:#fb7185;font-weight:700">●→</span>pull leaves joint <span style="color:#60a5fa;font-weight:700;margin-left:4px">→●</span>push arrives</div>
+        <div class="lg"><span style="color:#fbbf24">↓</span>load <span style="color:#f472b6;margin-left:4px">→</span>wind <span style="color:#34d399;margin-left:4px">↑</span>ground</div>
       </div>
     </div>
   </main>
@@ -291,7 +328,8 @@ main{flex:1;display:flex;min-width:0;background:#11182780;padding:8px}
 (()=>{
 const $=id=>document.getElementById(id);
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),lerp=(a,b,t)=>a+(b-a)*t,smooth=t=>{t=clamp(t,0,1);return t*t*(3-2*t)};
-const GRAV=9.81,SUB=40,PI2=Math.PI*Math.PI,TRUCK_V=4,WHEELBASE=3.4;
+const GRAV=9.81,SUB=40,PI2=Math.PI*Math.PI;
+const VEH={car:{name:'Car',axles:[0,2.6],frac:[.45,.55]},truck:{name:'Truck',axles:[0,3.4],frac:[.5,.5]},bus:{name:'Bus',axles:[0,6],frac:[.62,.38]},semi:{name:'Semi truck',axles:[0,1.3,7.6,11],frac:[.3,.3,.3,.1]},convoy:{name:'Car convoy',base:'car',count:3}};
 
 /* ---------- materials (toy-scale cross sections, real physics) ---------- */
 const MAT={
@@ -302,7 +340,13 @@ const MAT={
  cable:{name:'Steel cable',short:'Cable',col:'#c084fc',edge:'#7e22ce',w:0.06,EA:5e7,T:120e3,Cr:0,EI:0,Mc:0,kgm:3,cost:8,max:30,cable:true}};
 const SEG=1.0; // long members are simulated as chains of ~1 m pieces with bending stiffness
 const perpD=(A,C,B)=>{const ex=B.x-A.x,ey=B.y-A.y,l=Math.hypot(ex,ey)||1e-9;return((C.x-(A.x+B.x)/2)*-ey+(C.y-(A.y+B.y)/2)*ex)/l};
-const MATS=['road','wood','steel','cable','concrete'];
+MAT.aluminum={name:'Aluminum beam',short:'Aluminum',col:'#d6dbe2',edge:'#6b7684',w:0.22,EA:4e7,T:150e3,Cr:150e3,EI:5.5e4,Mc:5e3,kgm:10,cost:40,max:30};
+MAT.glulam={name:'Glulam beam',short:'Glulam',col:'#dcaa6c',edge:'#8a5a2b',w:0.28,EA:3.5e7,T:140e3,Cr:120e3,EI:1.2e5,Mc:9e3,kgm:18,cost:22,max:30};
+MAT.carbon={name:'Carbon-fiber tube',short:'Carbon fiber',col:'#3f3f46',edge:'#0f0f12',w:0.16,EA:1.4e8,T:500e3,Cr:200e3,EI:1.8e5,Mc:12e3,kgm:6,cost:150,max:30};
+MAT.masonry={name:'Stone masonry',short:'Stone',col:'#b8a48a',edge:'#5e4f3c',w:0.5,EA:3e8,T:3e3,Cr:600e3,EI:2e6,Mc:2e3,Mn:0.35,kgm:250,cost:12,max:30};
+MAT.rope={name:'Nylon rope',short:'Rope',col:'#d9b26a',edge:'#7c5d22',w:0.05,EA:2e6,T:40e3,Cr:0,EI:0,Mc:0,kgm:1,cost:3,max:30,cable:true};
+const MATS=['road','wood','glulam','steel','aluminum','carbon','concrete','masonry','cable','rope'];
+const MORE=['glulam','aluminum','carbon','masonry','rope'];
 const buck=(mt,L)=>PI2*mt.EI/(L*L);
 const capC=(mt,L)=>mt.cable?0:Math.min(mt.Cr,buck(mt,L));
 const kNm=M=>(Math.abs(M)/1000).toFixed(Math.abs(M)<9950?2:1);
@@ -311,7 +355,7 @@ const fmtKg=w=>w>=1000?(Math.round(w/100)/10)+' t':Math.round(w)+' kg';
 const pct=u=>Math.round(u*100)+'%';
 
 /* ---------- state ---------- */
-const S={scene:'bridge',span:12,goal:12,J:[],M:[],links:[],nid:1,tool:'select',sel:null,draw:null,hover:null,mode:'build',test:'truck',truckT:3,wind:0,quake:0,defl:1,color:'stress',labels:false,speed:1,newW:1000,snap:true,preset:''};
+const S={arrows:'sel',scene:'bridge',span:12,goal:12,J:[],M:[],links:[],nid:1,tool:'select',sel:null,draw:null,hover:null,mode:'build',test:'truck',veh:'truck',vehM:{car:1.5,truck:3,bus:12,semi:20,convoy:1.5},vspeed:4,catOn:false,cat:{side:'L',m:400,v:13,a:30,d:10},wind:0,quake:0,defl:1,color:'stress',labels:false,speed:1,newW:1000,snap:true,preset:''};
 let SIM=null,PM=new Map(),dirty=true;
 const undo=[];
 
@@ -407,6 +451,14 @@ const PRESETS={
  'Valley arch':{scene:'valley',span:16,test:'truck',note:'A steel arch springs from anchors partway down the valley walls and meets the road at mid-span. The sloping rock takes the arch’s outward thrust. Short concrete stilts carry the road near the edges.',
   make(){const xa=-slopeX(-6),ay=x=>-6*(x/xa)**2;const A=[-xa,-4,-2,0,2,4,xa];for(let i=0;i<A.length-1;i++)Mk([A[i],Math.abs(A[i])===xa?-6:ay(A[i])],[A[i+1],Math.abs(A[i+1])===xa?-6:ay(A[i+1])],'steel');
    for(let x=-8;x<8;x+=2)Mk([x,0],[x+2,0],'road');for(const x of[-4,-2,2,4])Mk([x,0],[x,ay(x)],'steel');for(const sg of[-1,1]){Mk([4*sg,0],[2*sg,ay(2)],'wood');Mk([6*sg,0],[4*sg,ay(4)],'wood');const ys=-9*(8-6)/(8-0.35*8);Anc(6*sg,ys);Mk([6*sg,ys],[6*sg,0],'concrete')}}},
+ 'Featherweight truss':{scene:'bridge',span:12,test:'ramp',note:'The Warren truss again, but with carbon-fiber chords and aluminum diagonals. The truss members weigh about the same as the wooden ones, but they are far stronger — at roughly six times the price. Run Ramp to failure, then load the wooden Warren truss with the same 2 t weight and compare.',
+  make(){for(let x=-6;x<6;x+=2)Mk([x,0],[x+2,0],'road');for(let x=-5;x<5;x+=2)Mk([x,2],[x+2,2],'carbon');for(let x=-5;x<=5;x+=2){Mk([x-1,0],[x,2],'aluminum');Mk([x,2],[x+1,0],'aluminum')}Wt(0,0,2000)}},
+ 'Rope footbridge':{scene:'bridge',span:12,test:'weights',note:'A simple hanging rope bridge with one hiker (90 kg) in the middle. Rope only pulls and stretches a lot, so the bridge takes up a sag shape that follows the load. Drag the hiker’s weight to another joint, or swap the rope for steel cable to see how much less it stretches.',
+  make(){const yy=x=>-1.5*(1-(x/6)**2);for(let x=-6;x<6;x+=1.5)Mk([x,yy(x)],[x+1.5,yy(x+1.5)],'rope');Wt(0,yy(0),90)}},
+ 'Stone arch':{scene:'bridge',span:12,test:'truck',note:'A flat stone arch springing from the cliff faces, with stone columns carrying the road. Stone barely resists pulling, so the arch only works while every block stays squeezed: its own great weight pushes the blocks together, and that squeeze is what lets it resist bending. The road runs continuously over the columns (green squares), spreading each axle load over several columns. It carries 3 t; try heavier trucks to find where a block finally cracks.',
+  make(){const ay=x=>-0.5-2.5*(x/6)**2,X=[-6,-4.5,-3,-1.5,0,1.5,3,4.5,6],P=X.map(x=>[x,Math.abs(x)===6?-3:ay(x)]);
+   for(let i=0;i<P.length-1;i++)Mk(P[i],P[i+1],'masonry');for(let i=1;i<P.length-1;i++){const P0=jointAt(P[i][0],P[i][1]);S.links.push({j:P0.id,m1:findMem(jointAt(P[i-1][0],P[i-1][1]).id,P0.id).id,m2:findMem(P0.id,jointAt(P[i+1][0],P[i+1][1]).id).id})}
+   for(let i=0;i<X.length-1;i++)Mk([X[i],0],[X[i+1],0],'road');for(let i=1;i<X.length-1;i++){const P0=jointAt(X[i],0);S.links.push({j:P0.id,m1:findMem(jointAt(X[i-1],0).id,P0.id).id,m2:findMem(P0.id,jointAt(X[i+1],0).id).id})}for(const p of P.slice(1,-1))Mk([p[0],0],p,'masonry')}},
  'Unbraced frame':{scene:'tower',goal:12,test:'weights',note:'Columns and floor beams with pinned corners. A rectangle can lean into a parallelogram with no member changing length, so the slightest nudge brings it down. Run it, then add one diagonal per storey.',
   make(){for(let y=0;y<12;y+=4){Mk([-2,y],[-2,y+4],'wood');Mk([2,y],[2,y+4],'wood');Mk([-2,y+4],[2,y+4],'wood')}Wt(-2,12,400);Wt(2,12,400)}},
  'X-braced tower':{scene:'tower',goal:12,test:'weights',note:'The same frame with crossed cables in every storey. Whichever cable is stretched does the work while the other goes slack (dashed). Turn up the wind or the quake and watch them swap.',
@@ -417,14 +469,14 @@ const PRESETS={
   make(){Anc(0,0);Mk([0,0],[0,12],'concrete');Wt(0,12,3000)}},
  'Guyed mast':{scene:'tower',goal:12,test:'weights',note:'One slender steel mast held upright by cable guys. The guys stop it moving sideways, so the mast only has to resist buckling between guy points — try deleting the middle guys.',
   make(){Anc(0,0);for(const s of[-1,1]){Anc(4*s,0);Anc(6*s,0)}for(let y=0;y<12;y+=4)Mk([0,y],[0,y+4],'steel');for(const s of[-1,1]){Mk([0,4],[4*s,0],'cable');Mk([0,8],[6*s,0],'cable');Mk([0,12],[6*s,0],'cable')}Wt(0,12,800)}}};
-function loadPreset(name){const P=PRESETS[name];if(!P)return;if(S.mode==='test')stopTest();pushUndo();S.scene=P.scene;if(P.span)S.span=P.span;if(P.goal)S.goal=P.goal;resetScene();P.make();S.test=P.test;S.preset=name;S.sel=null;syncScene();fit();changed()}
+function loadPreset(name){const P=PRESETS[name];if(!P)return;if(S.mode==='test')stopTest();pushUndo();S.scene=P.scene;if(P.span)S.span=P.span;if(P.goal)S.goal=P.goal;resetScene();P.make();S.test=P.test;if(P.truck){S.veh='truck';S.vehM.truck=P.truck}S.preset=name;S.sel=null;syncScene();fit();changed()}
 
 /* ---------- simulation (XPBD with small substeps) ---------- */
 function startTest(){
  if(!S.M.length){toast('Build something first');return}
  const long=S.M.find(m=>memLen(m)>MAT[m.mat].max+1e-6);if(long){S.sel={k:'m',id:long.id};refreshSel();toast('A member is longer than its material allows');dirty=true;return}
  if(S.test==='ramp'&&!S.J.some(j=>j.w>0&&!j.fixed)){toast('Ramp to failure needs weights — add some with the Weight tool');return}
- if(S.test==='truck'&&isBr()&&!S.M.some(m=>m.mat==='road')){toast('The truck needs a road deck to drive on');}
+ if(S.test==='truck'&&isBr()&&!S.M.some(m=>m.mat==='road')){toast('Vehicles need a road deck to drive on');}
  S.draw=null;const ji=new Map(),mi=new Map();
  const node=(x,y,fixed,w,id)=>({id,x,y,rx:x,ry:y,px:x,py:y,vx:0,vy:0,m0:0,w,m:1,fixed,trib:0,fx:0,fy:0,live:false});
  const J=S.J.map((j,i)=>{ji.set(j.id,i);return node(j.x,j.y,j.fixed,j.fixed?0:j.w,j.id)});
@@ -444,7 +496,7 @@ function startTest(){
  const h=S.span/2;
  SIM={J,M,links,ji,mi,DP:[],t:0,fac:S.test==='ramp'?0:1,gshift:0,poly:groundPoly(),water:waterY(),log:[],flash:[],broken:0,peak:0,peakId:null,maxU:0,maxD:0,top:0,collapsed:false,failFac:null,rampMax:false,held:false,
   totalW:S.J.reduce((s,j)=>s+(j.fixed?0:j.w),0),
-  truck:isBr()&&S.test==='truck'?{x:-h-5.5,ys:[0,0],sup:[null,null],state:'wait',vy:0,ang:0,y:0,m:S.truckT*1000}:null};
+  vehs:makeVehicles(),rocks:[],pendingLog:[],catT:-9,fireQ:0};
  updateMass();
  S.mode='test';logE('note','Gravity switched on — structure settling');
  refreshSel();syncMode();dirty=true}
@@ -457,29 +509,55 @@ function supportAt(xa,prevY){const s=SIM;let best=null;
  {const y=gy(xa-s.gshift,s.poly);if(ok(y))best={y,i:-1,j:-1,t:0}}
  for(const e of s.M){if(e.mat!=='road')continue;for(const g of e.segs){if(g.cut)continue;const A=s.J[g.i],B=s.J[g.j],dx=B.x-A.x;if(Math.abs(dx)<0.05)continue;const t=(xa-A.x)/dx;if(t<0||t>1)continue;const y=A.y+t*(B.y-A.y);if(ok(y))best={y,i:g.i,j:g.j,t}}}
  return best}
-function truckPre(gs){const s=SIM,T=s.truck;for(const j of s.J){j.fx=0;j.fy=0}if(!T||T.state==='fall'||T.state==='sunk')return;
- const xs=[T.x,T.x+WHEELBASE];
- for(let k=0;k<2;k++){const sp=supportAt(xs[k],T.ys[k]);T.sup[k]=sp;if(!sp){T.state='fall';T.vy=0;T.y=Math.min(T.ys[0],T.ys[1]);T.ang=Math.atan2(T.ys[1]-T.ys[0],WHEELBASE);logE('bad',`The truck fell off at x = ${xs[k].toFixed(1)} m`);return}T.ys[k]=sp.y}
- const F=T.m/2*GRAV*gs;for(const sp of T.sup){if(sp.i<0)continue;s.J[sp.i].fy-=F*(1-sp.t);s.J[sp.j].fy-=F*sp.t}}
-function truckPost(dt){const s=SIM,T=s.truck;if(!T)return;const h=S.span/2;
- if(T.state==='wait'&&s.t>1.8){T.state='drive';logE('note',`${fmtKg(T.m)} truck starts across`)}
- if(T.state==='drive'||T.state==='done'){if(T.x<h+10)T.x+=TRUCK_V*dt;if(T.state==='drive'&&T.x>h+0.5){T.state='done';logE(s.broken?'note':'ok',s.broken?'Truck made it across — but the bridge is damaged':'Truck crossed safely ✓')}}
- if(T.state==='fall'){T.vy-=GRAV*dt;T.y+=T.vy*dt;T.ang+=dt*0.9*Math.sign(T.ang||1);if(T.y<s.water-0.6||T.y<gy(T.x+WHEELBASE/2-s.gshift,s.poly)+0.3){T.state='sunk'}}}
-
+function vehDesc(){const d=VEH[S.veh],m=S.vehM[S.veh]*1000;return d.count?`${d.count} × ${fmtKg(m)} car convoy`:`${fmtKg(m)} ${d.name.toLowerCase()}`}
+function makeVehicles(){if(!isBr()||S.test!=='truck')return[];const h=S.span/2,P=groundPoly(),d=VEH[S.veh],kind=d.base||S.veh,B=VEH[kind],n=d.count||1,L=B.axles[B.axles.length-1],out=[];
+ for(let i=0;i<n;i++){const x=-h-L-2-i*(L+5);out.push({kind,x,ys:B.axles.map(a=>gy(x+a,P)),sup:B.axles.map(()=>null),axles:B.axles,frac:B.frac,L,state:'wait',vy:0,ang:0,y:0,m:S.vehM[S.veh]*1000})}
+ return out}
+function truckPre(gs){const s=SIM;for(const j of s.J){j.fx=0;j.fy=0}
+ for(const T of s.vehs){if(T.state==='fall'||T.state==='sunk')continue;let ok=true;
+  for(let k=0;k<T.axles.length;k++){const xa=T.x+T.axles[k],sp=supportAt(xa,T.ys[k]);T.sup[k]=sp;if(!sp){ok=false;T.state='fall';T.vy=0;T.av=0;T.y=Math.min(...T.ys);T.ang=Math.atan2(T.ys[T.ys.length-1]-T.ys[0],T.L);T.pv={x:T.x,y:T.ys[0]};T.mode=k>0&&gy(T.x+T.L*0.35-s.gshift,s.poly)>T.ys[0]-1.5?'tip':'drop';logE('bad',`The ${VEH[T.kind].name.toLowerCase()} fell off at x = ${xa.toFixed(1)} m`);break}T.ys[k]=sp.y}
+  if(!ok)continue;
+  for(let k=0;k<T.axles.length;k++){const sp=T.sup[k];if(sp.i<0)continue;const F=T.m*T.frac[k]*GRAV*gs;s.J[sp.i].fy-=F*(1-sp.t);s.J[sp.j].fy-=F*sp.t}}}
+function truckPost(dt){const s=SIM,h=S.span/2;
+ for(const T of s.vehs){
+  if(T.state==='wait'&&s.t>1.8)T.state='drive';
+  if(T.state==='drive'||T.state==='done'){if(T.x<h+14)T.x+=S.vspeed*dt;if(T.state==='drive'&&T.x>h+0.5)T.state='done'}
+  if(T.state==='fall'&&T.mode==='tip'){T.av-=4*dt;T.ang=Math.max(-0.75,T.ang+T.av*dt);if(T.ang<=-0.75)T.state='sunk'}
+  else if(T.state==='fall'){T.vy-=GRAV*dt;T.y+=T.vy*dt;T.ang+=dt*0.9*Math.sign(T.ang||1);if(T.y<s.water-0.6||T.y<gy(T.x+T.L/2-s.gshift,s.poly)+0.3)T.state='sunk'}}
+ if(s.vehs.length&&!s.vstart&&s.t>1.8){s.vstart=true;logE('note',`${vehDesc()} starts across at ${S.vspeed} m/s`)}
+ if(s.vehs.length&&!s.vdone&&s.vehs.every(T=>T.state==='done')){s.vdone=true;logE(s.broken?'note':'ok',s.broken?'Made it across — but the bridge is damaged':`The ${vehDesc()} crossed safely ✓`)}}
+function catPos(){const sg=S.cat.side==='L'?-1:1,x=sg*((isBr()?S.span/2:0)+S.cat.d),y=gy(x,groundPoly()),pv={x,y:y+1.6},fa=(90-10)*Math.PI/180;return{x,y,sg,dir:-sg,pv,lx:x-sg*Math.cos(fa)*2.2,ly:pv.y+Math.sin(fa)*2.2}}
+const rockR=M=>Math.cbrt(3*M/(4*Math.PI*2600));
+function updCat(){$('oRockM').textContent=fmtKg(S.cat.m);$('oRockV').textContent=S.cat.v+' m/s';$('oRockA').textContent=S.cat.a+'°';$('oCatD').textContent=S.cat.d+' m';$('catE').textContent=`${(0.5*S.cat.m*S.cat.v*S.cat.v/1000).toFixed(0)} kJ`;$('catR').textContent=`${(2*rockR(S.cat.m)).toFixed(2)} m`;dirty=true}
+function fitKeep(){dirty=true}
+function fireRock(){if(!S.catOn){toast('Turn on the catapult first (Catapult panel)');return}if(S.mode!=='test'){startTest();if(S.mode!=='test')return}const s=SIM;if(s.t<1.5){s.fireQ++;toast('The rock flies once the structure has settled');return}launch()}
+function launch(){const s=SIM,c=catPos(),a=S.cat.a*Math.PI/180,M=S.cat.m;s.rocks.push({x:c.lx+s.gshift,y:c.ly,px:c.lx,py:c.ly,vx:c.dir*S.cat.v*Math.cos(a),vy:S.cat.v*Math.sin(a),M,r:rockR(M),hits:new Set(),rot:0,ground:false});s.catT=s.t;
+ logE('note',`Catapult fires a ${fmtKg(M)} rock at ${S.cat.v} m/s, ${S.cat.a}° (${(0.5*M*S.cat.v*S.cat.v/1000).toFixed(0)} kJ)`)}
+function rockContacts(R,s){for(const e of s.M){const rr=R.r+e.mt.w/2;for(const g of e.segs){if(g.cut)continue;const A=s.J[g.i],B=s.J[g.j];
+ if(R.x<Math.min(A.x,B.x)-rr||R.x>Math.max(A.x,B.x)+rr||R.y<Math.min(A.y,B.y)-rr||R.y>Math.max(A.y,B.y)+rr)continue;
+ const dx=B.x-A.x,dy=B.y-A.y,l2=dx*dx+dy*dy||1e-9,t=clamp(((R.x-A.x)*dx+(R.y-A.y)*dy)/l2,0,1),px=A.x+t*dx,py=A.y+t*dy;let nx=R.x-px,ny=R.y-py;const d=Math.hypot(nx,ny),C=d-rr;if(C>=0)continue;
+ if(d<1e-6){const l=Math.sqrt(l2);nx=-dy/l;ny=dx/l}else{nx/=d;ny/=d}
+ const wa=A.fixed?0:1/A.m,wb=B.fixed?0:1/B.m,wr=1/R.M,W=wr+(1-t)*(1-t)*wa+t*t*wb,lam=-C/W;
+ R.x+=wr*lam*nx;R.y+=wr*lam*ny;A.x-=wa*(1-t)*lam*nx;A.y-=wa*(1-t)*lam*ny;B.x-=wb*t*lam*nx;B.y-=wb*t*lam*ny;R.touch=true;
+ e.hit=true;if(!R.hits.has(e.id)){R.hits.add(e.id);const sp=Math.hypot(R.vx,R.vy);if(sp>2){s.flash.push({x:px,y:py,t0:s.t,amber:true});s.pendingLog.push(`Rock hit ${e.mt.name} #${e.id} at ${sp.toFixed(1)} m/s`)}}}}}
+function rockGround(R,s){const xs=R.x-s.gshift,c=closestOnPoly(xs,R.y,s.poly),ins=R.y<Math.min(gy(xs-1e-4,s.poly),gy(xs+1e-4,s.poly));if(!ins&&c.d>=R.r)return;
+ let nx=xs-c.x,ny=R.y-c.y;const d=Math.hypot(nx,ny)||1e-9;nx/=d;ny/=d;if(ins){nx=-nx;ny=-ny}R.x=c.x+nx*R.r+s.gshift;R.y=c.y+ny*R.r;R.ground=true}
 function simFrame(dt){const s=SIM,h=dt/SUB,h2=h*h;
+ if(s.fireQ&&s.t>1.5){while(s.fireQ){launch();s.fireQ--}}
  if(S.test==='ramp'&&s.failFac==null&&!s.rampMax){if(s.t>1.5)s.fac+=dt*Math.max(0.3,0.15*s.fac);if(s.fac>=20){s.fac=20;s.rampMax=true;logE('ok','Held 20× the weights — stopping the ramp')}}
  if(S.test==='ramp')updateMass();
  truckPre(smooth(s.t/1.0));
- for(const e of s.M)for(const g of e.segs)g.acc=0;
+ for(const e of s.M){for(const g of e.segs)g.acc=0;for(const bd of e.bends)bd.acc=0}for(const bd of s.links)bd.acc=0;
  for(let n=0;n<SUB;n++){
   s.t+=h;const t=s.t,gs=smooth(t/1.0),damp=t<1.4?6:0.6,dd=1/(1+damp*h);
   s.gshift=S.quake>0?S.quake*Math.sin(2*Math.PI*1.4*t)*smooth((t-1.5)/1.5):0;
-  const wv=S.wind*smooth((t-1)/1.5)*(1+0.22*Math.sin(1.1*t)+0.12*Math.sin(3.3*t+1)),q=0.5*1.2*wv*wv*1.3;
+  const wv=S.wind*smooth((t-1)/1.5)*(1+0.22*Math.sin(1.1*t)+0.12*Math.sin(3.3*t+1)),q=0.5*1.2*wv*wv*1.3;s.q=q;s.gs=gs;
   for(const j of s.J){
    if(j.fixed){j.px=j.x;j.py=j.y;j.x=j.rx+s.gshift;j.y=j.ry;continue}
    let ax=j.fx/j.m,ay=-GRAV*gs+j.fy/j.m;
    if(q>0&&j.y>-1)ax+=Math.min(25,q*j.trib*0.3/j.m);
    j.vx=(j.vx+ax*h)*dd;j.vy=(j.vy+ay*h)*dd;j.px=j.x;j.py=j.y;j.x+=j.vx*h;j.y+=j.vy*h}
+  for(const R of s.rocks){R.px=R.x;R.py=R.y;R.vy-=GRAV*h;if(R.y<s.water){const w=1-2*h;R.vx*=w;R.vy*=w}R.x+=R.vx*h;R.y+=R.vy*h}
   for(const e of s.M){
    for(const g of e.segs){if(g.cut)continue;const A=s.J[g.i],B=s.J[g.j];
     const wa=A.fixed?0:1/A.m,wb=B.fixed?0:1/B.m,dx=A.x-B.x,dy=A.y-B.y,len=Math.hypot(dx,dy)||1e-9,C=len-g.L0;
@@ -489,24 +567,27 @@ function simFrame(dt){const s=SIM,h=dt/SUB,h2=h*h;
    for(const bd of e.bends){if(bd.off)continue;const A=s.J[bd.a],B=s.J[bd.b],C=s.J[bd.m];
     const wa=A.fixed?0:1/A.m,wb=B.fixed?0:1/B.m,wm=1/C.m,ex=B.x-A.x,ey=B.y-A.y,l=Math.hypot(ex,ey)||1e-9,nx=-ey/l,ny=ex/l;
     const d=(C.x-(A.x+B.x)/2)*nx+(C.y-(A.y+B.y)/2)*ny-bd.d0,dl=-d/(wm+(wa+wb)/4+bd.alpha/h2);
-    C.x+=wm*dl*nx;C.y+=wm*dl*ny;A.x-=wa*dl*nx/2;A.y-=wa*dl*ny/2;B.x-=wb*dl*nx/2;B.y-=wb*dl*ny/2}}
+    C.x+=wm*dl*nx;C.y+=wm*dl*ny;A.x-=wa*dl*nx/2;A.y-=wa*dl*ny/2;B.x-=wb*dl*nx/2;B.y-=wb*dl*ny/2;bd.acc+=dl/h2}}
   for(const bd of s.links){if(bd.off||bd.s1.cut||bd.s2.cut)continue;const A=s.J[bd.a],B=s.J[bd.b],C=s.J[bd.m];
     const wa=A.fixed?0:1/A.m,wb=B.fixed?0:1/B.m,wm=C.fixed?0:1/C.m,ex=B.x-A.x,ey=B.y-A.y,l=Math.hypot(ex,ey)||1e-9,nx=-ey/l,ny=ex/l;
     const d=(C.x-(A.x+B.x)/2)*nx+(C.y-(A.y+B.y)/2)*ny-bd.d0,dl=-d/(wm+(wa+wb)/4+bd.alpha/h2);
-    C.x+=wm*dl*nx;C.y+=wm*dl*ny;A.x-=wa*dl*nx/2;A.y-=wa*dl*ny/2;B.x-=wb*dl*nx/2;B.y-=wb*dl*ny/2}
+    C.x+=wm*dl*nx;C.y+=wm*dl*ny;A.x-=wa*dl*nx/2;A.y-=wa*dl*ny/2;B.x-=wb*dl*nx/2;B.y-=wb*dl*ny/2;bd.acc+=dl/h2}
+  for(const R of s.rocks){R.touch=false;R.ground=false;rockContacts(R,s);rockGround(R,s);const vx=(R.x-R.px)/h,vy=(R.y-R.py)/h;R.vx=vx;R.vy=vy;if(R.ground||R.touch){const f=1-3*h;R.vx*=f}R.rot+=R.vx*h/R.r*-1}
   for(const j of s.J){if(j.fixed)continue;
    {const xs=j.x-s.gshift;if(j.y<Math.min(gy(xs-1e-4,s.poly),gy(xs+1e-4,s.poly))-1e-6){const c=closestOnPoly(xs,j.y,s.poly);j.x=c.x+s.gshift;j.y=c.y;if(!c.steep)j.x=lerp(j.x,j.px,0.6)}}
    j.vx=(j.x-j.px)/h;j.vy=(j.y-j.py)/h}}
  const k=Math.min(1,dt/0.05);let mu=0,mid=null;
+ for(const e of s.M)for(const bd of e.bends)bd.f=(bd.f||0)+(bd.acc/SUB-(bd.f||0))*k;for(const bd of s.links)bd.f=(bd.f||0)+(bd.acc/SUB-(bd.f||0))*k;
  for(const e of s.M){e.lm=0;e.lmk=-1}
  for(const bd of s.links){if(bd.off||bd.s1.cut||bd.s2.cut)continue;const M=2*bd.EI*Math.abs(perpD(s.J[bd.a],s.J[bd.m],s.J[bd.b])-bd.d0)/(bd.sl*bd.sl);
   if(M>bd.e1.lm){bd.e1.lm=M;bd.e1.lmk=bd.k1}if(M>bd.e2.lm){bd.e2.lm=M;bd.e2.lmk=bd.k2}}
  for(const e of s.M){if(e.broken)continue;let F=0;
   for(const g of e.segs){g.f+=(g.acc/SUB-g.f)*k;if(Math.abs(g.f)>Math.abs(F))F=g.f}
+  if(e.hit)for(const g of e.segs){const v=g.acc/SUB;if(Math.abs(v)>Math.abs(F))F=v}
   e.f=F;e.slack=e.mt.cable&&e.segs.every(g=>g.slack);
   let Mx=0,mk=-1;for(const bd of e.bends){const M=2*e.mt.EI*Math.abs(perpD(s.J[bd.a],s.J[bd.m],s.J[bd.b])-bd.d0)/(e.sl*e.sl);if(M>Mx){Mx=M;mk=bd.k}}if(e.lm>Mx){Mx=e.lm;mk=e.lmk}
-  e.mom+=(Mx-e.mom)*k;e.mk=mk;
-  const ua=F>=0?F/e.mt.T:(e.mt.cable?0:-F/e.cap),ub=e.mt.cable?0:e.mom/e.mt.Mc,u=ua+ub;e.ua=ua;e.ub=ub;e.u=F>=0?u:-u;
+  e.mom+=(Mx-e.mom)*k;if(e.hit&&Mx>e.mom)e.mom=Mx;e.hit=false;e.mk=mk;
+  e.mcap=0;const mc0=0,ua=F>=0?F/e.mt.T:(e.mt.cable?0:-F/e.cap),mc=e.mt.Mc+(e.mt.Mn&&F<0?-F*e.mt.Mn:0),ub=e.mt.cable?0:e.mom/mc,u=ua+ub;e.ua=ua;e.ub=ub;e.mcap=mc;e.u=F>=0?u:-u;
   if(s.t>0.3&&u>1){breakMem(e);continue}
   if(u>mu){mu=u;mid=e.id}}
  s.maxU=mu;if(mu>s.peak){s.peak=mu;s.peakId=mid}
@@ -515,10 +596,10 @@ function simFrame(dt){const s=SIM,h=dt/SUB,h2=h*h;
  if(!s.collapsed&&md>1.5&&s.t>0.5){s.collapsed=true;if(!s.broken)logE('bad','Collapsed without breaking anything — the shape is a mechanism. Add triangles.')}
  truckPost(dt);
  if(!s.held&&s.t>5&&!s.broken&&!s.collapsed&&S.test==='weights'){s.held=true;logE('ok',`Holding ✓ — peak member use ${pct(s.peak)}`)}
- s.flash=s.flash.filter(f=>s.t-f.t0<0.8)}
+ s.flash=s.flash.filter(f=>s.t-f.t0<0.8);s.rocks=s.rocks.filter(R=>Math.abs(R.x)<120&&R.y>-60);while(s.pendingLog.length)logE('note',s.pendingLog.shift())}
 function breakMem(e){const s=SIM;e.broken=true;s.broken++;let cut=0,how;const n=e.segs.length;
  if(e.ub>e.ua&&e.mk>=0){cut=e.mk<=0?0:e.mk>=n?n-1:Math.abs(e.segs[e.mk-1].f)>Math.abs(e.segs[e.mk].f)?e.mk-1:e.mk;
-  how=`broke in bending — ${kNm(e.mom)} kN·m, limit ${kNm(e.mt.Mc)}${Math.abs(e.f)>500?` (plus ${kN(e.f)} kN ${e.f>=0?'pull':'push'})`:''}`}
+  how=`broke in bending — ${kNm(e.mom)} kN·m, limit ${kNm(e.mcap||e.mt.Mc)}${Math.abs(e.f)>500?` (plus ${kN(e.f)} kN ${e.f>=0?'pull':'push'})`:''}`}
  else{let mx=-1;e.segs.forEach((g,i)=>{if(g.cut)return;const v=Math.abs(g.f)*(1+0.01*Math.min(i,n-1-i));if(v>mx){mx=v;cut=i}});
   const extra=e.ub>0.05?` plus ${kNm(e.mom)} kN·m bending`:'';
   if(e.f>=0)how=`snapped — pulled ${kN(e.f)} kN, limit ${kN(e.mt.T)}${extra}`;else{const bk=buck(e.mt,e.L0)<e.mt.Cr;how=`${bk?'buckled':'crushed'} — pushed ${kN(-e.f)} kN, limit ${kN(e.cap)}${extra}`}}
@@ -531,8 +612,8 @@ const cv=$('cv'),ctx=cv.getContext('2d');let W=0,H=0,DPR=1;
 const V={x:0,y:-2,sc:30};
 const sx=x=>W/2+(x-V.x)*V.sc,sy=y=>H/2-(y-V.y)*V.sc,wx=p=>V.x+(p-W/2)/V.sc,wy=p=>V.y-(p-H/2)/V.sc;
 function resize(){const r=$('vp').getBoundingClientRect();DPR=window.devicePixelRatio||1;W=r.width;H=r.height;cv.width=Math.round(W*DPR);cv.height=Math.round(H*DPR);dirty=true}
-function fit(){let x0,x1,y0,y1,my=S.J.reduce((m,j)=>Math.max(m,j.y),0);if(isBr()){const h=S.span/2;x0=-h-6;x1=h+6;y0=SITES[S.scene].floor-0.5;y1=Math.max(6,my+2)}else{const mx=S.J.reduce((m,j)=>Math.max(m,Math.abs(j.x)),4);x0=-mx-4;x1=mx+4;y0=-1.5;y1=Math.max(S.goal,my)+2.5}
- V.sc=clamp(Math.min(W/(x1-x0),H/(y1-y0))*0.94,4,200);V.x=(x0+x1)/2;V.y=(y0+y1)/2;updZoom();dirty=true}
+function fit(){let x0,x1,y0,y1,cp=catPos(),my=S.J.reduce((m,j)=>Math.max(m,j.y),0);if(isBr()){const h=S.span/2;x0=-h-6;x1=h+6;y0=SITES[S.scene].floor-0.5;y1=Math.max(6,my+2)}else{const mx=S.J.reduce((m,j)=>Math.max(m,Math.abs(j.x)),4);x0=-mx-4;x1=mx+4;y0=-1.5;y1=Math.max(S.goal,my)+2.5}
+ if(S.catOn){x0=Math.min(x0,cp.x-2.5);x1=Math.max(x1,cp.x+2.5);y1=Math.max(y1,cp.y+5)}V.sc=clamp(Math.min(W/(x1-x0),H/(y1-y0))*0.94,4,200);V.x=(x0+x1)/2;V.y=(y0+y1)/2;updZoom();dirty=true}
 function zoomAt(px,py,f){const x=wx(px),y=wy(py);V.sc=clamp(V.sc*f,4,200);V.x=x-(px-W/2)/V.sc;V.y=y+(py-H/2)/V.sc;updZoom();dirty=true}
 function updZoom(){$('zPct').textContent=`1 m = ${Math.round(V.sc)} px`}
 
@@ -540,7 +621,7 @@ function stressCol(u,bend,a=1){const t=Math.pow(Math.min(1,Math.abs(u)),0.75),b=
  if(Math.abs(u)>0.85){const w=Math.min(1,(Math.abs(u)-0.85)/0.15);const hc=bend?[255,236,140]:u>=0?[255,45,85]:[191,219,254];r=lerp(r,hc[0],w);g=lerp(g,hc[1],w);bl=lerp(bl,hc[2],w)}
  return `rgba(${r|0},${g|0},${bl|0},${a})`}
 const wSize=w=>clamp(0.4+0.32*Math.sqrt(w/1000),0.35,1.7);
-function computePM(){PM=new Map();if(S.mode==='test'&&SIM){const s=SIM;let X=S.defl;if(s.broken||s.collapsed||(s.truck&&(s.truck.state==='fall'||s.truck.state==='sunk')))X=1;s.X=X;
+function computePM(){PM=new Map();if(S.mode==='test'&&SIM){const s=SIM;let X=S.defl;if(s.broken||s.collapsed||s.vehs.some(T=>T.state==='fall'||T.state==='sunk'))X=1;s.X=X;
   s.DP=s.J.map(j=>{const gx=j.rx+s.gshift;return{x:gx+(j.x-gx)*X,y:j.ry+(j.y-j.ry)*X}});S.J.forEach(j=>PM.set(j.id,s.DP[s.ji.get(j.id)]))}
  else for(const j of S.J)PM.set(j.id,{x:j.x,y:j.y})}
 // polyline points of a member: straight in build mode, its simulated pieces in test mode
@@ -562,11 +643,21 @@ function draw(){computePM();ctx.setTransform(DPR,0,0,DPR,0,0);ctx.clearRect(0,0,
   path();ctx.lineTo(sx(80+gs),sy(-40));ctx.lineTo(sx(-80+gs),sy(-40));ctx.closePath();const g=ctx.createLinearGradient(0,sy(0),0,sy(-12));g.addColorStop(0,'#232c3b');g.addColorStop(1,'#0c111b');ctx.fillStyle=g;ctx.fill();
   ctx.save();ctx.clip();ctx.strokeStyle='#1a2230';ctx.lineWidth=1;ctx.beginPath();for(let k=0;k<16;k++){const yy=sy(-0.65-1.3*k);if(yy<0||yy>H)continue;for(let x=Math.floor(xa/2)*2+(k%2);x<xb;x+=2){ctx.moveTo(sx(x+gs),yy);ctx.lineTo(sx(x+gs+0.9),yy)}}ctx.stroke();ctx.restore();
   path();ctx.strokeStyle='#4b5563';ctx.lineWidth=2;ctx.stroke()}
+ // catapult + aim arc
+ if(S.catOn){const c=catPos(),X0=c.x+gs,sc=V.sc,P=(x,y)=>[sx(X0+x*c.dir),sy(c.y+y)];ctx.save();ctx.lineCap='round';ctx.lineJoin='round';
+  ctx.strokeStyle='#8a5a2b';ctx.lineWidth=Math.max(2,.14*sc);ctx.beginPath();let q=P(-1.3,0.35);ctx.moveTo(...q);q=P(1.1,0.35);ctx.lineTo(...q);q=P(-0.9,0.35);ctx.moveTo(...q);q=P(0,1.6);ctx.lineTo(...q);q=P(0.9,0.35);ctx.lineTo(...q);ctx.stroke();
+  for(const wx_ of[-1,0.8]){q=P(wx_,0.32);ctx.fillStyle='#1f2937';ctx.strokeStyle='#b45309';ctx.lineWidth=1.5;ctx.beginPath();ctx.arc(q[0],q[1],Math.max(3,.3*sc),0,7);ctx.fill();ctx.stroke()}
+  const tt=S.mode==='test'&&SIM?SIM.t-SIM.catT:9,fired=80*Math.PI/180,ready=200*Math.PI/180;let aa=ready;if(tt>=0&&tt<0.25)aa=lerp(ready,fired,smooth(tt/0.25));else if(tt>=0.25&&tt<1.2)aa=fired;else if(tt>=1.2&&tt<2.2)aa=lerp(fired,ready,smooth(tt-1.2));
+  const tip=[Math.cos(aa)*2.2,1.6+Math.sin(aa)*2.2],tail=[-Math.cos(aa)*0.6,1.6-Math.sin(aa)*0.6];ctx.strokeStyle='#c99560';ctx.lineWidth=Math.max(2,.12*sc);ctx.beginPath();ctx.moveTo(...P(...tail));ctx.lineTo(...P(...tip));ctx.stroke();
+  ctx.fillStyle='#fbbf24';ctx.beginPath();ctx.arc(...P(0,1.6),Math.max(2,.08*sc),0,7);ctx.fill();
+  if(!(tt>=0&&tt<1.2)){const rp=P(...tip);ctx.fillStyle='#78716c';ctx.strokeStyle='#d6d3d1';ctx.lineWidth=1.2;ctx.beginPath();ctx.arc(rp[0],rp[1],Math.max(3,rockR(S.cat.m)*sc),0,7);ctx.fill();ctx.stroke()}
+  const a=S.cat.a*Math.PI/180;let x=c.lx,y=c.ly,vx=c.dir*S.cat.v*Math.cos(a),vy=S.cat.v*Math.sin(a);const Pp=groundPoly();ctx.setLineDash([5,6]);ctx.strokeStyle='#fbbf2499';ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(sx(x+gs),sy(y));
+  for(let i=0;i<400;i++){const d=0.02;vy-=GRAV*d;x+=vx*d;y+=vy*d;ctx.lineTo(sx(x+gs),sy(y));if(y<gy(x,Pp)||y<-40||Math.abs(x)>90)break}ctx.stroke();ctx.restore()}
  // goal (tower)
  if(S.scene==='tower'){const y=sy(S.goal);ctx.save();ctx.setLineDash([8,6]);ctx.strokeStyle='#34d39988';ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(W,y);ctx.stroke();ctx.restore();ctx.fillStyle='#34d399';ctx.font='600 11px ui-monospace,monospace';ctx.fillText(`goal ${S.goal} m`,10,y-6)}
  // members
  const test=S.mode==='test'&&SIM,useStress=test&&S.color==='stress';
- const order=['concrete','cable','steel','wood','road'];
+ const order=['masonry','concrete','cable','rope','carbon','aluminum','steel','glulam','wood','road'];
  const list=S.M.map((m,i)=>({m,sm:test?SIM.M[SIM.mi.get(m.id)]:null})).sort((a,b)=>order.indexOf(a.m.mat)-order.indexOf(b.m.mat));
  ctx.lineCap='round';
  ctx.lineJoin='round';
@@ -578,10 +669,14 @@ function draw(){computePM();ctx.setTransform(DPR,0,0,DPR,0,0);ctx.clearRect(0,0,
   let col=mt.col;if(useStress)col=stressCol(sm.u,sm.ub>sm.ua&&sm.ub>0.1);
   if(sel){ctx.strokeStyle='#60a5fa66';ctx.lineWidth=lw+8;tracePath(pts,sm,false);ctx.stroke()}
   ctx.save();if(useStress&&Math.abs(sm.u)>0.8){ctx.shadowColor=col;ctx.shadowBlur=12}
-  if(mt.cable){ctx.strokeStyle=col;ctx.lineWidth=lw;if(sm&&sm.slack)ctx.setLineDash([5,4]);tracePath(pts,sm,false);ctx.stroke()}
+  if(mt.cable){ctx.strokeStyle=col;ctx.lineWidth=lw;if(sm&&sm.slack)ctx.setLineDash([5,4]);tracePath(pts,sm,false);ctx.stroke();if(m.mat==='rope'&&!(sm&&sm.slack)&&lw>=2){ctx.strokeStyle='#7c5d22';ctx.lineWidth=lw*.6;ctx.setLineDash([2,3]);tracePath(pts,sm,false);ctx.stroke()}}
   else{if(!useStress){ctx.strokeStyle=mt.edge;ctx.lineWidth=lw+2;tracePath(pts,sm,false);ctx.stroke()}
    ctx.strokeStyle=col;ctx.lineWidth=lw;tracePath(pts,sm,false);ctx.stroke();ctx.shadowBlur=0;
    if(m.mat==='steel'&&lw>5){ctx.strokeStyle=useStress?'#0006':'#475569';ctx.lineWidth=Math.max(1,lw*.28);tracePath(pts,sm,false);ctx.stroke()}
+   if(m.mat==='glulam'&&lw>6){ctx.strokeStyle=useStress?'#0004':'#9a6a34';ctx.lineWidth=0.8;for(const o of[-0.22,0.22]){ctx.save();const a=pts[0],b=pts[pts.length-1],dx=sx(b.x)-sx(a.x),dy=sy(b.y)-sy(a.y),l=Math.hypot(dx,dy)||1;ctx.translate(-dy/l*lw*o,dx/l*lw*o);tracePath(pts,sm,false);ctx.stroke();ctx.restore()}}
+   if(m.mat==='carbon'){ctx.strokeStyle='#2dd4bf';ctx.globalAlpha=useStress?.5:.9;ctx.lineWidth=Math.max(1,lw*.18);ctx.setLineDash([3,3]);tracePath(pts,sm,false);ctx.stroke();ctx.setLineDash([]);ctx.globalAlpha=1}
+   if(m.mat==='masonry'&&lw>6){ctx.strokeStyle=useStress?'#0006':'#5e4f3c';ctx.lineWidth=lw;ctx.lineCap='butt';ctx.setLineDash([1.2,Math.max(6,0.55*V.sc)]);tracePath(pts,sm,false);ctx.stroke();ctx.setLineDash([]);ctx.lineCap='round'}
+   if(m.mat==='aluminum'&&lw>5){ctx.strokeStyle=useStress?'#0005':'#9aa4b2';ctx.lineWidth=Math.max(1,lw*.25);tracePath(pts,sm,false);ctx.stroke()}
    if(m.mat==='concrete'&&lw>6){ctx.strokeStyle=useStress?'#0005':'#78716c';ctx.lineWidth=1;ctx.setLineDash([4,3]);tracePath(pts,sm,false);ctx.stroke();ctx.setLineDash([])}
    if(m.mat==='road'){ctx.strokeStyle='#fbbf24aa';ctx.lineWidth=Math.max(1,lw*.12);ctx.setLineDash([Math.max(3,.5*V.sc),Math.max(3,.4*V.sc)]);ctx.lineCap='butt';tracePath(pts,sm,false);ctx.stroke();ctx.lineCap='round'}}
   ctx.restore();
@@ -603,7 +698,7 @@ function draw(){computePM();ctx.setTransform(DPR,0,0,DPR,0,0);ctx.clearRect(0,0,
   ctx.fillStyle='#1f2937';ctx.strokeStyle=sel?'#60a5fa':'#fbbf24';ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(x-px*.36,top);ctx.lineTo(x+px*.36,top);ctx.lineTo(x+px*.5,top+px);ctx.lineTo(x-px*.5,top+px);ctx.closePath();ctx.fill();ctx.stroke();
   if(px>16){ctx.fillStyle='#fcd34d';ctx.font=`600 ${clamp(px*.24,9,13)}px ui-monospace,monospace`;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(fmtKg(w),x,top+px*.58);ctx.textAlign='left';ctx.textBaseline='alphabetic'}}
  // truck
- if(test&&SIM.truck)drawTruck(SIM.truck);
+ if(test)for(const T of SIM.vehs)drawTruck(T);
  // build preview
  if(S.mode==='build'&&MAT[S.tool]&&S.hover){const from=S.draw?S.draw.from:(ptr&&ptr.kind==='mem'&&ptr.moved?ptr.a:null);const q=S.hover;
   if(q.on){ctx.strokeStyle='#34d399';ctx.lineWidth=2;ctx.beginPath();ctx.arc(sx(q.x),sy(q.y),7,0,7);ctx.stroke();ctx.fillStyle='#34d399';ctx.font='600 10px ui-monospace,monospace';ctx.fillText('join here',sx(q.x)+10,sy(q.y)-8)}
@@ -615,24 +710,67 @@ function draw(){computePM();ctx.setTransform(DPR,0,0,DPR,0,0);ctx.clearRect(0,0,
   for(const m of S.M){let A=PM.get(m.a),B=PM.get(m.b);let tx,c='#e5e7eb';if(test){const sm=SIM.M[SIM.mi.get(m.id)],q=sm.nodes.length>>1;if(sm.nodes.length>2){A=SIM.DP[sm.nodes[q]];B=SIM.DP[sm.nodes[sm.nodes.length%2?q+1:q]]}}if(test){const sm=SIM.M[SIM.mi.get(m.id)];if(sm.broken)continue;tx=sm.slack?'slack':(sm.f>=0?'+':'−')+kN(sm.f)+(sm.mom>200&&!sm.mt.cable?` · ${kNm(sm.mom)}kN·m`:'');c=sm.ub>sm.ua&&sm.ub>0.1?'#fcd34d':sm.f>=0?'#fda4af':'#bfdbfe';if(Math.abs(sm.f)<50&&sm.mom<200)c='#9ca3af'}else tx=memLen(m).toFixed(2)+'m';
    const x=(sx(A.x)+sx(B.x))/2,y=(sy(A.y)+sy(B.y))/2,tw=ctx.measureText(tx).width+8;ctx.fillStyle='#030712d9';ctx.fillRect(x-tw/2,y-7,tw,14);ctx.fillStyle=c;ctx.fillText(tx,x,y)}
   ctx.textAlign='left';ctx.textBaseline='alphabetic'}
+ if(test)for(const R of SIM.rocks){const x=sx(R.x),y=sy(R.y),r=Math.max(3,R.r*V.sc);ctx.save();ctx.translate(x,y);ctx.rotate(R.rot);ctx.fillStyle='#78716c';ctx.strokeStyle='#d6d3d1';ctx.lineWidth=1.5;ctx.beginPath();for(let k=0;k<9;k++){const a=k/9*Math.PI*2,rr=r*(0.88+0.12*Math.sin(k*2.7));k?ctx.lineTo(Math.cos(a)*rr,Math.sin(a)*rr):ctx.moveTo(Math.cos(a)*rr,Math.sin(a)*rr)}ctx.closePath();ctx.fill();ctx.stroke();ctx.strokeStyle='#57534e';ctx.beginPath();ctx.moveTo(-r*.4,-r*.2);ctx.lineTo(r*.1,r*.1);ctx.lineTo(r*.2,r*.5);ctx.stroke();ctx.restore()}
+ drawForces();
  // break flashes
- if(test)for(const f of SIM.flash){const a=(SIM.t-f.t0)/0.8;ctx.strokeStyle=`rgba(251,113,133,${1-a})`;ctx.lineWidth=3;ctx.beginPath();ctx.arc(sx(f.x),sy(f.y),8+a*30,0,7);ctx.stroke()}}
+ if(test)for(const f of SIM.flash){const a=(SIM.t-f.t0)/0.8;ctx.strokeStyle=f.amber?`rgba(251,191,36,${1-a})`:`rgba(251,113,133,${1-a})`;ctx.lineWidth=3;ctx.beginPath();ctx.arc(sx(f.x),sy(f.y),8+a*30,0,7);ctx.stroke()}}
 
-function drawTruck(T){const s=SIM;let p0,p1;
- if(T.state==='fall'||T.state==='sunk'){const cx=T.x+WHEELBASE/2;p0={x:cx-Math.cos(T.ang)*WHEELBASE/2,y:T.y-Math.sin(T.ang)*WHEELBASE/2};p1={x:cx+Math.cos(T.ang)*WHEELBASE/2,y:T.y+Math.sin(T.ang)*WHEELBASE/2}}
- else{const yy=k=>{const sp=T.sup[k];if(sp&&sp.i>=0&&s.DP[sp.i])return lerp(s.DP[sp.i].y,s.DP[sp.j].y,sp.t);return T.ys[k]};p0={x:T.x,y:yy(0)};p1={x:T.x+WHEELBASE,y:yy(1)}}
- const ang=Math.atan2(p1.y-p0.y,p1.x-p0.x),sc=V.sc,wr=0.42;if(T.state!=='fall'&&T.state!=='sunk'){const o=T.sup.some(q=>q&&q.i>=0)?0.15:0;p0.y+=o;p1.y+=o}
+// forces acting ON a user joint (N, world axes). Member forces include axial pull/push plus shear from bending.
+function jointForces(id){const s=SIM;const ix=s.ji.get(id);if(ix==null)return null;const J=s.J[ix],out=[];let sx_=0,sy_=0;
+ const bendF=(bd,node)=>{if(!bd.f)return[0,0];const A=s.J[bd.a],B=s.J[bd.b],ex=B.x-A.x,ey=B.y-A.y,l=Math.hypot(ex,ey)||1e-9,nx=-ey/l,ny=ex/l,c=node===bd.m?1:(node===bd.a||node===bd.b)?-0.5:0;return[nx*bd.f*c,ny*bd.f*c]};
+ for(const e of s.M){const n=e.segs.length;let g=null,oth=null;if(e.nodes[0]===ix){g=e.segs[0];oth=e.nodes[1]}else if(e.nodes[n]===ix){g=e.segs[n-1];oth=e.nodes[n-1]}if(!g||g.cut)continue;
+  const O=s.J[oth],dx=O.x-J.x,dy=O.y-J.y,l=Math.hypot(dx,dy)||1e-9;let fx=g.f*dx/l,fy=g.f*dy/l;
+  for(const bd of e.bends){if(bd.off)continue;if(bd.a===ix||bd.b===ix||bd.m===ix){const [bx,by]=bendF(bd,ix);fx+=bx;fy+=by}}
+  for(const bd of s.links){if(bd.off||bd.m!==ix||(bd.e1!==e&&bd.e2!==e))continue;const [bx,by]=bendF(bd,ix);fx+=bx/2;fy+=by/2}
+  const ax=g.f,u=e.mt.cable&&g.slack;out.push({kind:'mem',e,fx,fy,ux:dx/l,uy:dy/l,axial:ax,slack:u,label:`${e.mt.short} #${e.id}`})}
+ const W=J.m*GRAV*(s.gs??1);if(!J.fixed&&W>1)out.push({kind:'weight',fx:0,fy:-W,label:J.w?`Weight (incl. ${fmtKg(J.w*s.fac)} hanging)`:'Weight of members'});
+ if(J.fy||J.fx)out.push({kind:'truck',fx:J.fx,fy:J.fy,label:'Truck axle'});
+ if(!J.fixed&&s.q>0&&J.y>-1){const fw=Math.min(25*J.m,s.q*J.trib*0.3);if(fw>1)out.push({kind:'wind',fx:fw,fy:0,label:'Wind'})}
+ for(const f of out){sx_+=f.fx;sy_+=f.fy}
+ if(J.fixed){out.push({kind:'react',fx:-sx_,fy:-sy_,label:'Ground reaction'});return{list:out,net:[0,0],ix,fixed:true}}
+ return{list:out,net:[sx_,sy_],ix,fixed:false}}
+const ARRCOL={pull:'#fb7185',push:'#60a5fa',slack:'#6b7280',weight:'#fbbf24',truck:'#f59e0b',wind:'#f472b6',react:'#34d399',net:'#f3f4f6'};
+function arrowCol(f){return f.kind==='mem'?(f.slack?ARRCOL.slack:f.axial>=0?ARRCOL.pull:ARRCOL.push):ARRCOL[f.kind]}
+function drawArrow(x0,y0,x1,y1,col,w){const dx=x1-x0,dy=y1-y0,l=Math.hypot(dx,dy);if(l<3)return;const ux=dx/l,uy=dy/l,hl=Math.min(10,l*.45),hw=hl*.55;
+ ctx.strokeStyle=col;ctx.fillStyle=col;ctx.lineWidth=w;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(x0,y0);ctx.lineTo(x1-ux*hl*.8,y1-uy*hl*.8);ctx.stroke();
+ ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x1-ux*hl-uy*hw,y1-uy*hl+ux*hw);ctx.lineTo(x1-ux*hl+uy*hw,y1-uy*hl-ux*hw);ctx.closePath();ctx.fill()}
+function drawForces(){if(S.mode!=='test'||!SIM||S.arrows==='off')return;let ids=[];
+ if(S.arrows==='all')ids=S.J.filter(j=>memsOf(j.id).length).map(j=>j.id);
+ else if(S.sel){if(S.sel.k==='j')ids=[S.sel.id];else{const m=mById(S.sel.id);if(m)ids=[m.a,m.b]}}
+ if(!ids.length)return;const sets=ids.map(id=>[id,jointForces(id)]).filter(x=>x[1]);
+ const all=S.arrows==='all';let mx=1;for(const [,F] of sets)for(const f of F.list)mx=Math.max(mx,Math.hypot(f.fx,f.fy));
+ for(const [id,F] of sets){let lmx=mx;if(!all){lmx=1;for(const f of F.list)lmx=Math.max(lmx,Math.hypot(f.fx,f.fy))}
+  const P=PM.get(id);if(!P)continue;const jx=sx(P.x),jy=sy(P.y),L=all?58:85,sc=L/lmx;
+  ctx.save();ctx.shadowColor='#000';ctx.shadowBlur=4;
+  for(const f of F.list){const mag=Math.hypot(f.fx,f.fy);if(mag<lmx*0.02)continue;const len=Math.max(all?6:14,mag*sc),vx=f.fx/mag*len,vy=-f.fy/mag*len,col=arrowCol(f);
+   // pushes (compression, ground reaction) are drawn arriving at the joint; pulls and loads leave it
+   const arrive=(f.kind==='mem'&&f.axial<0)||f.kind==='react';
+   if(arrive)drawArrow(jx-vx,jy-vy,jx-(vx/len)*5,jy-(vy/len)*5,col,all?1.6:2.4);else drawArrow(jx+(vx/len)*5,jy+(vy/len)*5,jx+vx,jy+vy,col,all?1.6:2.4);
+   if(!all){const tx=arrive?jx-vx*1.08:jx+vx*1.12,ty=arrive?jy-vy*1.08:jy+vy*1.12;ctx.shadowBlur=0;ctx.font='600 10.5px ui-monospace,monospace';const t=kN(mag);const tw=ctx.measureText(t).width+8;ctx.fillStyle='#030712d9';ctx.fillRect(tx-tw/2,ty-7,tw,14);ctx.fillStyle=col;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(t,tx,ty);ctx.textAlign='left';ctx.textBaseline='alphabetic';ctx.shadowBlur=4}}
+  if(!all&&!F.fixed){const nm=Math.hypot(F.net[0],F.net[1]);if(nm>lmx*0.05){const len=Math.max(14,nm*sc);ctx.setLineDash([4,3]);drawArrow(jx,jy,jx+F.net[0]/nm*len,jy-F.net[1]/nm*len,ARRCOL.net,1.6);ctx.setLineDash([])}}
+  ctx.restore()}}
+function forceTable(id){const F=jointForces(id);if(!F)return'';const row=(c,l,v,cls='')=>`<div class="frow ${cls}"><i style="background:${c}"></i><span>${l}</span><b>${v}</b></div>`;
+ const dir=(fx,fy)=>{const a=Math.round(Math.atan2(fy,fx)*180/Math.PI);return `${a}°`};
+ let h='';for(const f of F.list){const mag=Math.hypot(f.fx,f.fy);if(mag<20&&f.kind!=='react')continue;const what=f.kind==='mem'?(f.slack?'slack':f.axial>=0?'pull':'push'):'';h+=row(arrowCol(f),f.label+(what?` · ${what}`:''),`${kN(mag)} kN ∠${dir(f.fx,f.fy)}`)}
+ const tot=F.list.reduce((m,f)=>Math.max(m,Math.hypot(f.fx,f.fy)),1),nm=Math.hypot(F.net[0],F.net[1]);
+ if(F.fixed)h+=`<div class="fsum ok">The ground supplies whatever force balances the members, so ΣF = 0 by definition.</div>`;
+ else h+=`<div class="fsum ${nm<tot*0.05?'ok':'warn'}">ΣF = (${kN(F.net[0])}, ${kN(F.net[1])}) kN → ${nm<tot*0.05?'≈ 0 ✓ balanced (equilibrium)':`not zero — the joint is accelerating (F = ma)`}</div>`;
+ return h}
+function drawTruck(T){const s=SIM;let p0,p1;const L=T.L,n=T.axles.length;
+ if((T.state==='fall'||T.state==='sunk')&&T.mode==='tip'){p0={x:T.pv.x,y:T.pv.y};p1={x:p0.x+Math.cos(T.ang)*L,y:p0.y+Math.sin(T.ang)*L}}
+ else if(T.state==='fall'||T.state==='sunk'){const cx=T.x+L/2;p0={x:cx-Math.cos(T.ang)*L/2,y:T.y-Math.sin(T.ang)*L/2};p1={x:cx+Math.cos(T.ang)*L/2,y:T.y+Math.sin(T.ang)*L/2}}
+ else{const yy=k=>{const sp=T.sup[k];if(sp&&sp.i>=0&&s.DP[sp.i])return lerp(s.DP[sp.i].y,s.DP[sp.j].y,sp.t);return T.ys[k]};p0={x:T.x,y:yy(0)};p1={x:T.x+L,y:yy(n-1)}}
+ const ang=Math.atan2(p1.y-p0.y,p1.x-p0.x),sc=V.sc,wr=T.kind==='car'?0.33:T.kind==='semi'||T.kind==='bus'?0.5:0.42;if(T.state!=='fall'&&T.state!=='sunk'){const o=T.sup.some(q=>q&&q.i>=0)?0.15:0;p0.y+=o;p1.y+=o}
  ctx.save();ctx.translate(sx(p0.x),sy(p0.y));ctx.rotate(-ang);
- const X=v=>v*sc,Y=v=>-v*sc;
- ctx.fillStyle='#1e3a8a';ctx.strokeStyle='#60a5fa';ctx.lineWidth=1.5;
- ctx.beginPath();ctx.rect(X(-0.9),Y(wr+1.75),X(3.4),X(1.5));ctx.fill();ctx.stroke(); // box
- ctx.fillStyle='#2563eb';ctx.beginPath();ctx.moveTo(X(2.7),Y(wr+0.25));ctx.lineTo(X(2.7),Y(wr+1.55));ctx.lineTo(X(3.6),Y(wr+1.55));ctx.lineTo(X(4.25),Y(wr+0.8));ctx.lineTo(X(4.25),Y(wr+0.25));ctx.closePath();ctx.fill();ctx.stroke();
- ctx.fillStyle='#93c5fd';ctx.beginPath();ctx.moveTo(X(3.0),Y(wr+1.35));ctx.lineTo(X(3.5),Y(wr+1.35));ctx.lineTo(X(3.95),Y(wr+0.85));ctx.lineTo(X(3.0),Y(wr+0.85));ctx.closePath();ctx.fill();
- ctx.fillStyle='#374151';ctx.fillRect(X(-0.9),Y(wr+0.25),X(5.15),X(0.12));
- for(const ax of[0,WHEELBASE]){ctx.fillStyle='#0b0f17';ctx.strokeStyle='#d1d5db';ctx.beginPath();ctx.arc(X(ax),Y(wr),wr*sc,0,7);ctx.fill();ctx.stroke();ctx.fillStyle='#6b7280';ctx.beginPath();ctx.arc(X(ax),Y(wr),wr*sc*.4,0,7);ctx.fill()}
- if(sc>14){ctx.fillStyle='#e0e7ff';ctx.font=`700 ${clamp(sc*.42,9,14)}px ui-sans-serif,system-ui`;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(fmtKg(T.m),X(0.8),Y(wr+1.0));ctx.textAlign='left';ctx.textBaseline='alphabetic'}
+ const X=v=>v*sc,Y=v=>-v*sc,poly=(pts,fill,stroke)=>{ctx.beginPath();pts.forEach(([x,y],i)=>i?ctx.lineTo(X(x),Y(y)):ctx.moveTo(X(x),Y(y)));ctx.closePath();ctx.fillStyle=fill;ctx.fill();if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=1.5;ctx.stroke()}};
+ const r=wr;let lab=[0.8,r+1.0],labc='#e0e7ff';
+ if(T.kind==='truck'){poly([[-0.9,r+0.25],[2.5,r+0.25],[2.5,r+1.75],[-0.9,r+1.75]],'#1e3a8a','#60a5fa');poly([[2.7,r+0.25],[2.7,r+1.55],[3.6,r+1.55],[4.25,r+0.8],[4.25,r+0.25]],'#2563eb','#60a5fa');poly([[3.0,r+1.35],[3.5,r+1.35],[3.95,r+0.85],[3.0,r+0.85]],'#93c5fd');ctx.fillStyle='#374151';ctx.fillRect(X(-0.9),Y(r+0.25),X(5.15),X(0.12))}
+ else if(T.kind==='car'){poly([[-0.8,r+0.15],[3.4,r+0.15],[3.45,r+0.6],[2.7,r+0.75],[2.1,r+1.25],[0.4,r+1.25],[-0.1,r+0.75],[-0.8,r+0.7]],'#0f766e','#2dd4bf');poly([[0.55,r+0.8],[1.2,r+0.8],[1.2,r+1.15],[0.55,r+1.15]],'#99f6e4');poly([[1.35,r+0.8],[2.45,r+0.8],[2.0,r+1.15],[1.35,r+1.15]],'#99f6e4');lab=[1.3,r+0.42]}
+ else if(T.kind==='bus'){poly([[-2.5,r+0.2],[8,r+0.2],[8.1,r+2.7],[-2.5,r+2.8]],'#ca8a04','#fde047');for(let x=-2;x<7;x+=1.3)poly([[x,r+1.6],[x+1,r+1.6],[x+1,r+2.4],[x,r+2.4]],'#1f2937');poly([[7.3,r+1.4],[8.05,r+1.4],[8.08,r+2.5],[7.3,r+2.5]],'#bae6fd');ctx.fillStyle='#111827';ctx.fillRect(X(-2.5),Y(r+1.05),X(10.5),X(0.15));lab=[2.5,r+0.75];labc='#111827'}
+ else if(T.kind==='semi'){poly([[-1.2,r+0.9],[8.6,r+0.9],[8.6,r+3.6],[-1.2,r+3.6]],'#e2e8f0','#94a3b8');ctx.fillStyle='#374151';ctx.fillRect(X(-1.2),Y(r+0.25),X(13.2),X(0.14));poly([[9.0,r+0.25],[9.0,r+2.9],[10.6,r+2.9],[12.0,r+1.6],[12.0,r+0.25]],'#b91c1c','#f87171');poly([[10.6,r+2.6],[11.7,r+1.65],[10.6,r+1.65]],'#bae6fd');lab=[3.7,r+2.2];labc='#1f2937'}
+ for(const ax of T.axles){ctx.fillStyle='#0b0f17';ctx.strokeStyle='#d1d5db';ctx.lineWidth=1.5;ctx.beginPath();ctx.arc(X(ax),Y(r),r*sc,0,7);ctx.fill();ctx.stroke();ctx.fillStyle='#6b7280';ctx.beginPath();ctx.arc(X(ax),Y(r),r*sc*.4,0,7);ctx.fill()}
+ if(sc>14){ctx.fillStyle=labc;ctx.font=`700 ${clamp(sc*.4,9,14)}px ui-sans-serif,system-ui`;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(fmtKg(T.m),X(lab[0]),Y(lab[1]));ctx.textAlign='left';ctx.textBaseline='alphabetic'}
  ctx.restore()}
-
 /* ---------- hit testing ---------- */
 function segD(p,a,b){const dx=b.x-a.x,dy=b.y-a.y,l2=dx*dx+dy*dy||1e-9;const t=clamp(((p.x-a.x)*dx+(p.y-a.y)*dy)/l2,0,1);return Math.hypot(p.x-a.x-t*dx,p.y-a.y-t*dy)}
 function hit(p){const tol=13/V.sc;let best=null,bd=tol;
@@ -696,15 +834,20 @@ const TOOLHELP={select:'Tap a member or joint to inspect it. Drag a free joint t
  road:'Road is what the truck drives on. Start or end any member on the middle of a beam to join it there. Any length works, but long pieces sag and bend between joints — the truck can snap an unsupported span. Drag point to point, or tap-tap-tap to lay a chain; tap the last point again to stop.',
  wood:'Cheap and light, but weak in compression, buckles when long, and has little bending strength. Drag between points or tap-tap to chain.',
  steel:'Strong and stiff in tension, compression and bending, but heavy and 3× the price of wood.',
+ glulam:'Glued-laminated timber: thin boards glued into one thick beam. About twice as strong and three times as stiff in bending as plain wood, for a little more weight and cost.',
+ aluminum:'As strong as mid-grade steel in tension at a third of the weight — but only a third as stiff, so long aluminum members sag and buckle far sooner. Pricey.',
+ carbon:'Carbon-fiber tube: astonishingly strong and stiff for its weight (6 kg/m), but it costs 5× steel and is weaker squeezed than pulled. Great for record-breaking strength-to-weight.',
+ masonry:'Stone blocks: enormous strength when squeezed, almost none when pulled (3 kN). It can only resist bending while it is squeezed — the harder it is pushed, the more bending it takes (the thrust line must stay inside the stone). Very heavy. Build arches and walls that stay in compression.',
+ rope:'Nylon rope: cheap and light, carries tension only, and stretches about 25× more than steel cable. Watch it sag and bounce under load.',
  concrete:'Reinforced concrete: steel rebar cast inside concrete. Enormously strong when squeezed; the rebar gives it some tension and bending strength. Very heavy. Start or end a pillar on the ground (riverbed, cliff top or cliff face) and it gets a footing that grips it rigidly, so it can stand on its own.',
  cable:'Light and strong in tension, but it goes slack the moment it is pushed. Any length works; cables are simulated as straight, tight lines.',
  weight:'Tap a free joint to hang the weight set below on it. Tap again to add more. Edit it exactly in the Selected panel.',
  anchor:'Tap the ground or a cliff face to pin a new anchor there, or tap a joint that sits on the ground to pin or release it.',
  erase:'Tap a member, joint or weight to remove it.'};
-const TOOLNAME={select:'Select',road:'Road deck',wood:'Wood beam',steel:'Steel beam',cable:'Cable',concrete:'Concrete pillar',weight:'Weight',anchor:'Anchor',erase:'Erase'};
-function setTool(t){S.tool=t;S.draw=null;S.hover=null;document.querySelectorAll('#tools .part').forEach(b=>b.setAttribute('aria-pressed',b.dataset.tool===t));$('toolHelp').textContent=TOOLHELP[t];$('newWRow').hidden=t!=='weight';cv.className=t==='select'?'sel':'';syncToolLabel();dirty=true}
-function syncToolLabel(){$('vpTool').innerHTML=S.mode==='test'?'Testing — tap a member to read its force':`Tool: <b>${TOOLNAME[S.tool]}</b>${S.draw?' · tap the next point (Esc to stop)':''}`}
-document.querySelectorAll('#tools .part').forEach(b=>b.onclick=()=>setTool(b.dataset.tool));
+const TOOLNAME={select:'Select',road:'Road deck',wood:'Wood beam',steel:'Steel beam',cable:'Cable',concrete:'Concrete pillar',glulam:'Glulam beam',aluminum:'Aluminum beam',carbon:'Carbon-fiber tube',masonry:'Stone masonry',rope:'Nylon rope',weight:'Weight',anchor:'Anchor',erase:'Erase'};
+function setTool(t){S.tool=t;S.draw=null;S.hover=null;document.querySelectorAll('#tools .part,#moreMats .chip').forEach(b=>b.setAttribute('aria-pressed',b.dataset.tool===t));$('toolHelp').textContent=TOOLHELP[t];$('newWRow').hidden=t!=='weight';cv.className=t==='select'?'sel':'';syncToolLabel();dirty=true}
+function syncToolLabel(){$('vpTool').innerHTML=S.mode==='test'?(S.arrows==='sel'?'Testing — tap a joint to see the forces on it':'Testing — tap a member or joint to read its forces'):`Tool: <b>${TOOLNAME[S.tool]}</b>${S.draw?' · tap the next point (Esc to stop)':''}`}
+document.querySelectorAll('#tools .part,#moreMats .chip').forEach(b=>b.onclick=()=>setTool(b.dataset.tool));
 
 function segBind(attr,fn){document.querySelectorAll(`[data-${attr}]`).forEach(b=>b.onclick=()=>{fn(b.dataset[attr]);document.querySelectorAll(`[data-${attr}]`).forEach(x=>x.setAttribute('aria-pressed',x===b))})}
 function segSet(attr,val){document.querySelectorAll(`[data-${attr}]`).forEach(x=>x.setAttribute('aria-pressed',x.dataset[attr]===String(val)))}
@@ -712,13 +855,20 @@ segBind('sp',v=>{S.speed=+v});
 segBind('col',v=>{S.color=v;dirty=true});
 segBind('lab',v=>{S.labels=v==='1';dirty=true});
 segBind('defl',v=>{S.defl=+v;dirty=true});
+segBind('arr',v=>{S.arrows=v;dirty=true;syncToolLabel()});
 segBind('scene',v=>{if(v===S.scene)return;if(S.mode==='test')stopTest();pushUndo();S.scene=v;if(SITES[v].span)S.span=SITES[v].span[2];resetScene();S.test=v!=='tower'?'truck':'weights';S.preset='';syncScene();fit();changed()});
 segBind('test',v=>{if(S.mode==='test')stopTest();S.test=v;syncScene()});
 
 let spanU=false;$('span').oninput=e=>{if(S.mode==='test')stopTest();if(!spanU){pushUndo();spanU=true}S.span=+e.target.value;resetScene();S.preset='';syncScene();fit();changed()};
 $('span').onchange=()=>{spanU=false;toast('Gap width changed — site cleared (Undo restores it)')};
 $('goal').oninput=e=>{S.goal=+e.target.value;$('oGoal').textContent=S.goal+' m';renderStats();dirty=true};
-$('truckM').oninput=e=>{S.truckT=+e.target.value;$('oTruck').textContent=S.truckT+' t'};
+$('truckM').oninput=e=>{S.vehM[S.veh]=+e.target.value;$('oTruck').textContent=S.vehM[S.veh]+' t'};
+$('vSpeed').oninput=e=>{S.vspeed=+e.target.value;$('oSpeed').textContent=S.vspeed+' m/s'};
+document.querySelectorAll('[data-veh]').forEach(b=>b.onclick=()=>{if(S.mode==='test')stopTest();S.veh=b.dataset.veh;syncScene()});
+segBind('cs',v=>{S.cat.side=v;fitKeep();updCat()});
+for(const [id,k] of[['rockM','m'],['rockV','v'],['rockA','a'],['catD','d']])$(id).oninput=e=>{S.cat[k]=+e.target.value;updCat();if(k==='d')fitKeep()};
+$('fireBtn').onclick=fireRock;
+$('catToggle').onclick=()=>{S.catOn=!S.catOn;$('catToggle').setAttribute('aria-pressed',S.catOn);$('catToggle').textContent=S.catOn?'Hide catapult':'Show catapult';$('catBody').hidden=!S.catOn;$('catPill').textContent=S.catOn?'ready':'off';$('catPill').className=S.catOn?'pill':'pill idle';fit()};
 $('wind').oninput=e=>{S.wind=+e.target.value;$('oWind').textContent=S.wind?`${S.wind} m/s`:'calm'};
 $('quake').oninput=e=>{S.quake=+e.target.value;const g=S.quake*(2*Math.PI*1.4)**2/GRAV;$('oQuake').textContent=S.quake?`${(S.quake*100).toFixed(0)} cm · ${g.toFixed(1)} g`:'none'};
 $('newW').oninput=e=>{S.newW=+e.target.value;$('oNewW').textContent=fmtKg(S.newW)};
@@ -733,10 +883,10 @@ let clrArm=0;$('clearBtn').onclick=()=>{const b=$('clearBtn');if(!b.classList.co
 
 function syncScene(){const br=isBr();if(br){const [a,b]=SITES[S.scene].span;$('span').min=a;$('span').max=b;S.span=clamp(S.span,a,b)}segSet('scene',S.scene);$('spanRow').hidden=!br;$('goalRow').hidden=br;$('span').value=S.span;$('oSpan').textContent=S.span+' m';$('goal').value=S.goal;$('oGoal').textContent=S.goal+' m';
  $('sitePill').textContent=br?`${S.span} m ${SITES[S.scene].name}`:'flat ground';
- if(!br&&S.test==='truck')S.test='weights';document.querySelector('[data-test=truck]').hidden=!br;segSet('test',S.test);$('truckRow').hidden=!(br&&S.test==='truck');
- $('testHelp').innerHTML={truck:'A truck drives across the road deck. Its two axles push down on whichever road segments they sit on.',weights:'Gravity is switched on gently, then the structure must hold its own weight plus every hanging weight. Add wind or a quake to shake things up.',ramp:'All hanging weights start at zero and keep growing, faster and faster, until something gives. The test reports the load factor when the first member fails.'}[S.test]+' <b>Space</b> starts and resets.';
+ if(!br&&S.test==='truck')S.test='weights';document.querySelector('[data-test=truck]').hidden=!br;segSet('test',S.test);$('truckRow').hidden=!(br&&S.test==='truck');document.querySelectorAll('[data-veh]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.veh===S.veh));$('truckM').value=S.vehM[S.veh];$('oTruck').textContent=S.vehM[S.veh]+' t';$('truckML').textContent=S.veh==='convoy'?'Mass each':'Mass';
+ $('testHelp').innerHTML={truck:'A vehicle drives across the road deck. Each axle pushes down on whichever road segment it sits on — a semi spreads its weight over four axles, a bus puts most of it on the rear axle. Faster vehicles shake the bridge more.',weights:'Gravity is switched on gently, then the structure must hold its own weight plus every hanging weight. Add wind or a quake to shake things up.',ramp:'All hanging weights start at zero and keep growing, faster and faster, until something gives. The test reports the load factor when the first member fails.'}[S.test]+' <b>Space</b> starts and resets.';
  renderPresets();renderStats();dirty=true}
-function syncMode(){const t=S.mode==='test';document.querySelectorAll('#tools .part').forEach(b=>b.disabled=t);$('buildPill').textContent=t?'reset to edit':'tap or drag';$('buildPill').className=t?'pill warn':'pill';
+function syncMode(){const t=S.mode==='test';document.querySelectorAll('#tools .part,#moreMats .chip').forEach(b=>b.disabled=t);$('buildPill').textContent=t?'reset to edit':'tap or drag';$('buildPill').className=t?'pill warn':'pill';
  for(const id of['runBtn','runBtn2']){$(id).textContent=t?'■ Reset':'▶ Run'+(id==='runBtn'?' test':'');$(id).classList.toggle('stop',t)}
  $('logCard').hidden=!t&&!(SIM&&SIM.log.length);if(!t){$('tStatus').className='big idle';$('tStatus').textContent='Ready to test';for(const id of['tTime','tUse','tPeak','tDefl','tBroke','tExtra'])$(id).textContent='—';$('tBar').style.width='0';$('testPill').className='pill idle';$('testPill').textContent='building';$('vpDot').className='dot idle';$('vpName').textContent='Building';$('log').innerHTML='';$('logCard').hidden=true}
  syncToolLabel();renderStats();if(t)updTestUI()}
@@ -752,13 +902,14 @@ function renderStats(){let mass=0,cost=0;for(const m of S.M){const L=memLen(m),m
  $('stTallRow').hidden=S.scene!=='tower';if(S.scene==='tower'){const t=S.J.filter(j=>used.has(j.id)).reduce((m,j)=>Math.max(m,j.y),0);$('stTall').textContent=`${t.toFixed(1)} m ${t>=S.goal-1e-6?'✓':'/ '+S.goal+' m goal'}`;$('stTall').style.color=t>=S.goal-1e-6?'var(--emerald4)':'var(--g100)'}
  $('vpInfo').textContent=S.mode==='build'?`${mm} members · ${fmtKg(mass)} · $${Math.round(cost).toLocaleString()}`:$('vpInfo').textContent}
 
-function status(){const s=SIM,T=s.truck;
- if(T&&(T.state==='fall'||T.state==='sunk'))return['bad','Truck fell — bridge failed'];
+function status(){const s=SIM,vn=VEH[S.veh].count?'A car':`The ${VEH[S.veh].name.toLowerCase()}`;
+ if(s.vehs.some(T=>T.state==='fall'||T.state==='sunk'))return['bad',`${vn} fell — bridge failed`];
  if(s.broken&&S.test==='ramp'&&s.failFac!=null)return['bad',`Failed at ${s.failFac.toFixed(2)}× load (${fmtKg(s.totalW*s.failFac)})`];
  if(s.broken)return['bad',`Failed — ${s.broken} member${s.broken>1?'s':''} broke`];
  if(s.collapsed)return['bad','Collapsed — not rigid'];
  if(s.t<1.5)return['warn','Settling…'];
- if(T){if(T.state==='done')return['hi','Truck crossed ✓'];return['warn',T.state==='wait'?'Truck approaching…':'Truck crossing…']}
+ if(s.vehs.length){if(s.vehs.every(T=>T.state==='done'))return['hi',`${VEH[S.veh].name} crossed ✓`];return['warn',s.vehs[0].state==='wait'?'Traffic approaching…':'Crossing…']}
+ if(s.rocks.length&&S.test!=='ramp'&&s.t>5)return['hi','Still standing ✓'];
  if(S.test==='ramp')return s.rampMax?['hi','Held 20× load ✓']:['warn',`Loading… ${s.fac.toFixed(2)}×`];
  if(S.scene==='tower'&&s.t>5)return s.top>=S.goal-0.05?['hi','Holding at goal height ✓']:['warn','Holding — but below goal'];
  return s.t>5?['hi','Holding ✓']:['warn','Loading…']}
@@ -772,7 +923,7 @@ function updTestUI(){const s=SIM;if(!s)return;const [c,txt]=status();const st=$(
  const b=$('tBar');b.style.width=Math.min(100,s.maxU*100)+'%';b.style.background=s.maxU>1?'var(--rose4)':s.maxU>0.8?'var(--amber4)':'var(--emerald4)';
  const er=$('tExtraRow');er.hidden=false;
  if(S.test==='ramp'){$('tExtraL').textContent='Load factor';$('tExtra').textContent=`${s.fac.toFixed(2)}× = ${fmtKg(s.totalW*s.fac)}`}
- else if(s.truck){$('tExtraL').textContent='Truck position';const h=S.span/2;$('tExtra').textContent=s.truck.state==='wait'?'waiting':`${clamp((s.truck.x+WHEELBASE/2+h)/S.span*100,0,100).toFixed(0)}% across`}
+ else if(s.vehs.length){const h=S.span/2,T=s.vehs[0];if(s.vehs.length>1){$('tExtraL').textContent='Cars across';$('tExtra').textContent=`${s.vehs.filter(T=>T.state==='done').length} of ${s.vehs.length}`}else{$('tExtraL').textContent='Vehicle position';$('tExtra').textContent=T.state==='wait'?'waiting':`${clamp((T.x+T.L/2+h)/S.span*100,0,100).toFixed(0)}% across`}}
  else if(S.scene==='tower'){$('tExtraL').textContent='Top height now';$('tExtra').textContent=`${s.top.toFixed(2)} m`}
  else er.hidden=true;
  updSelLive()}
@@ -795,7 +946,7 @@ function refreshSel(){const c=$('selCard'),s=S.sel;if(!s){c.hidden=true;c.innerH
   h=`<div class="card-h"><span class="t"><svg class="i c-blue" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/></svg>Selected</span><span class="pill">joint #${j.id}</span></div>
   <p class="selname">${j.fixed?(memsOf(j.id).some(m=>m.mat==='concrete')?'Footing':'Anchor'):'Joint'}${j.w&&!j.fixed?' + weight':''}</p><p class="desc">at (${j.x.toFixed(2)}, ${j.y.toFixed(2)}) m · ${nm} member${nm===1?'':'s'}${j.base?' · site anchor':''}${j.fixed?' · pinned: can rotate, can’t move':''}${S.links.some(l=>l.j===j.id)?' · <b style="color:var(--emerald4)">beam runs continuously through this joint</b>':''}</p>`;
   if(!j.fixed&&!test)h+=`<div class="ctl amber"><label for="selW">Weight</label><input type="range" id="selW" min="0" max="20000" step="100" value="${j.w}"><output id="oSelW">${j.w?fmtKg(j.w):'none'}</output></div>`;
-  if(test)h+=`<div class="lawbox"><div class="lawrow"><span>Moved from start</span><b class="wh" id="selD">—</b></div>${j.w&&!j.fixed?`<div class="lawrow"><span>Hanging load now</span><b class="am" id="selL">—</b></div>`:''}${j.fixed?`<div class="lawrow"><span>Ground reaction</span><b class="am" id="selR">—</b></div>`:''}</div>`;
+  if(test)h+=`<div class="lawbox"><div class="lawrow"><span>Moved from start</span><b class="wh" id="selD">—</b></div>${j.w&&!j.fixed?`<div class="lawrow"><span>Hanging load now</span><b class="am" id="selL">—</b></div>`:''}${j.fixed?`<div class="lawrow"><span>Ground reaction</span><b class="am" id="selR">—</b></div>`:''}</div><div class="ftab"><div class="fh">Forces on this joint · ∠ from +x, counter-clockwise</div><div id="selFT"></div></div>`;
   if(!test){const b=[];if(S.links.some(l=>l.j===j.id))b.push(`<button class="btn" id="selHinge">Make it a hinge</button>`);if(!j.base&&onSurf(j.x,j.y))b.push(`<button class="btn" id="selAnc">${j.fixed?'Release anchor':'Pin to ground'}</button>`);if(!j.base)b.push(`<button class="btn danger" id="selDelJ">Delete joint</button>`);if(b.length)h+=`<div class="btns2">${b.join('')}</div>`}}
  c.innerHTML=h;c.hidden=false;
  c.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{const m=mById(s.id);if(m.mat===b.dataset.m)return;pushUndo();m.mat=b.dataset.m;S.preset='';refreshSel();changed()});
@@ -805,7 +956,7 @@ function refreshSel(){const c=$('selCard'),s=S.sel;if(!s){c.hidden=true;c.innerH
  if($('selAnc'))$('selAnc').onclick=()=>{const j=jById(s.id);pushUndo();j.fixed=!j.fixed;if(j.fixed)j.w=0;prune();refreshSel();changed()};
  if($('selW')){let u=false;$('selW').oninput=e=>{const j=jById(s.id);if(!u){pushUndo();u=true}j.w=+e.target.value;$('oSelW').textContent=j.w?fmtKg(j.w):'none';S.preset='';renderStats();dirty=true};$('selW').onchange=()=>{prune();if(!jById(s.id)){S.sel=null;refreshSel()}}}
  if(test)updSelLive()}
-function updSelLive(){const s=S.sel;if(!s||!SIM)return;
+function updSelLive(){const s=S.sel;if(!s||!SIM)return;if(s.k==='j'&&$('selFT'))$('selFT').innerHTML=forceTable(s.id);
  if(s.k==='m'&&$('selF')){const sm=SIM.M[SIM.mi.get(s.id)];if(!sm)return;
   if(sm.broken){$('selF').textContent='broken';$('selF').style.color='var(--rose4)';$('selU').textContent='—';if($('selMo'))$('selMo').textContent='—';$('selBar').style.width='0';return}
   $('selF').textContent=sm.slack?'slack (0 kN)':`${kN(sm.f)} kN ${sm.f>=0?'pull':'push'}`;$('selF').style.color=sm.slack?'var(--g500)':sm.f>=0?'var(--rose4)':'var(--blue3)';
@@ -821,6 +972,7 @@ function changed(stats=true){if(stats)renderStats();renderPresets();dirty=true}
 
 /* ---------- keys ---------- */
 window.addEventListener('keydown',e=>{if(e.target.tagName==='INPUT')return;
+ if(e.key==='f'||e.key==='F'){fireRock();return}
  if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='z'){e.preventDefault();doUndo();return}
  if(e.key===' '){e.preventDefault();runToggle();return}
  if(e.key==='Escape'){if(S.draw){S.draw=null;syncToolLabel()}else setTool('select');dirty=true;return}
@@ -836,7 +988,7 @@ function loop(now){const dt=Math.min(0.05,(now-last)/1000);last=now;
  requestAnimationFrame(loop)}
 
 new ResizeObserver(()=>{const first=!W;resize();if(first)fit()}).observe($('vp'));
-renderMatTab();resetScene();setTool('select');loadPreset('Warren truss');undo.length=0;syncMode();
+renderMatTab();updCat();resetScene();setTool('select');loadPreset('Warren truss');undo.length=0;syncMode();
 requestAnimationFrame(loop);
 })();
 </script>
